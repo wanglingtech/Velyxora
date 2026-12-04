@@ -9,10 +9,5 @@ export default defineConfig({
       "@": "/src",
     },
   },
-  build: {
-    rollupOptions: {
-      external: ["pdfjs-dist"],
-    },
-  },
   // API calls use the absolute VITE_API_URL; no development proxy is mixed in.
 });
