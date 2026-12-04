@@ -1,0 +1,85 @@
+# Production stack for Oracle Cloud Always Free (ARM / Ampere A1).
+#
+# Usage on the VM (repo root):
+#   cp deploy/env.production.example .env.production   # fill secrets, chmod 600
+#   echo 'VELYXORA_DOMAIN=api.example.com' > .env      # domain for Caddy
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   docker compose -f docker-compose.prod.yml run --rm backend npx prisma migrate deploy
+#   docker compose -f docker-compose.prod.yml run --rm backend node prisma/seed.mjs
+
+services:
+  # YouTube PO-token provider required by server-side YouTube processing.
+  # It publishes no ports; only the backend reaches it over the internal network.
+  youtube-pot-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:2.0.0-node
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4416/ping').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - backend
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.arm
+    image: velyxora-backend:arm
+    env_file:
+      - .env.production
+    restart: unless-stopped
+    # Only Caddy reaches the backend; the port is not published publicly.
+    expose:
+      - "3000"
+    # Chromium can exhaust the default 64 MB /dev/shm during page capture.
+    shm_size: "1gb"
+    init: true
+    depends_on:
+      youtube-pot-provider:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 10s
+      start_period: 40s
+      retries: 3
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # Compose reads this from the shell or the project .env file.
+      VELYXORA_DOMAIN: ${VELYXORA_DOMAIN:?set VELYXORA_DOMAIN, for example api.example.com}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        # Start Caddy as soon as the backend container is up. If the health
+        # check is still warming up, Caddy simply proxies once it responds.
+        condition: service_started
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:
