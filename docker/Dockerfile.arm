@@ -19,12 +19,12 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY prisma ./prisma
-RUN npx prisma generate
+RUN ./node_modules/.bin/prisma generate
 
 COPY backend ./backend
 
 # Production backend bundle
-RUN npx esbuild backend/src/server.ts \
+RUN ./node_modules/.bin/esbuild backend/src/server.ts \
     --bundle \
     --platform=node \
     --format=esm \
@@ -33,7 +33,7 @@ RUN npx esbuild backend/src/server.ts \
     --outfile=backend/dist/server.mjs
 
 # Production seed bundle (avoids needing tsx at runtime)
-RUN npx esbuild prisma/seed.ts \
+RUN ./node_modules/.bin/esbuild prisma/seed.ts \
     --bundle \
     --platform=node \
     --format=esm \
@@ -88,7 +88,7 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 
 RUN npm ci --omit=dev \
-    && npx prisma generate \
+    && ./node_modules/.bin/prisma generate \
     && npm cache clean --force
 
 # Compiled backend
