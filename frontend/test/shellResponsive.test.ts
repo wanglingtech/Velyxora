@@ -21,13 +21,22 @@ test("la paleta de búsqueda bloquea el scroll de la página de fondo", () => {
 test("el Header conserva identidad, menú, cuenta y estado de servicio", () => {
   for (const required of [
     'aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}',
-    "VelyxoraLogo",
+    "BrandLogo",
     'aria-label="Menú de cuenta"',
     "Administración",
     "Estado del servicio",
   ]) {
     assert.ok(header.includes(required), `el Header debe conservar "${required}"`);
   }
+});
+
+test("la marca del Header se renderiza una sola vez", () => {
+  assert.equal(
+    header.split("<BrandLogo").length - 1,
+    1,
+    "el Header debe montar un único componente de marca para evitar el duplicado",
+  );
+  assert.equal(header.includes("VelyxoraLogo"), false, "el Header no debe montar dos variantes del logo");
 });
 
 test("el Header adapta densidad por breakpoint sin desbordar", () => {

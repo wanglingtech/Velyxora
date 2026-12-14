@@ -20,7 +20,7 @@ import {
   X
 } from 'lucide-react';
 import { TOOLKIT_GROUPS, getToolsForGroup } from '../../registry/tools';
-import { VelyxoraLogo } from '../logo/VelyxoraLogo';
+import { BrandLogoRotator } from '../logo/BrandLogoRotator';
 
 interface SidebarProps {
   activeView: string;
@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => handleNav('home')}
             className="cursor-pointer transition-opacity hover:opacity-90"
           >
-            <VelyxoraLogo variant="full" size="sm" />
+            <BrandLogoRotator size="md" />
           </div>
 
           <button

@@ -12,7 +12,9 @@ import {
   LogOut,
   MessageSquare,
 } from "lucide-react";
-import { VelyxoraLogo } from "../logo/VelyxoraLogo";
+import { BrandLogo } from "../logo/BrandLogo";
+import { ChristmasGarland } from "../theme/ChristmasGarland";
+import { useTheme } from "../../theme/themeContextValue";
 import { apiClient, BackendHealth } from "../../services/apiClient";
 import {
   SERVICE_STATE_DOTS,
@@ -44,6 +46,8 @@ export const Header: React.FC<HeaderProps> = ({
   currentUser,
   onLogout,
 }) => {
+  const { theme, preferences } = useTheme();
+  const isChristmas = theme === "christmas";
   const [backendHealth, setBackendHealth] = useState<BackendHealth | null>(
     null,
   );
@@ -116,8 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => onNavigate("home")}
             className="min-w-0 cursor-pointer transition-opacity hover:opacity-95"
           >
-            <VelyxoraLogo variant="full" size="md" className="max-[479px]:hidden" />
-            <VelyxoraLogo variant="isotype" size="md" className="hidden max-[479px]:inline-flex" />
+            <BrandLogo />
           </div>
         </div>
 
@@ -223,6 +226,12 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
       </div>
+
+      {isChristmas && preferences.lights && (
+        <div className="xm-garland-strip">
+          <ChristmasGarland />
+        </div>
+      )}
 
       {/* Compact mobile status row: keeps the full, non-truncated label visible
           on phones without competing with the header actions for width. */}
