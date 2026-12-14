@@ -16,6 +16,7 @@ import adminRoutes from './admin.routes';
 import historyRoutes from './history.routes';
 import feedbackRoutes from './feedback.routes';
 import linksRoutes from './links.routes';
+import stickerRoutes from './stickers.routes';
 
 const router = Router();
 
@@ -32,6 +33,7 @@ router.use('/formats', formatsRoutes);
 router.use('/uploads', uploadsRoutes);
 router.use('/conversions', conversionsRoutes);
 router.use('/media', mediaRoutes);
+router.use('/stickers', stickerRoutes);
 router.use('/webpage', webpageRoutes);
 router.use('/jobs', jobsRoutes);
 router.get('/download/:fileId', requireProcessingAuth, streamDownload);

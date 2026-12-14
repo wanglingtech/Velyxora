@@ -16,14 +16,14 @@ export function createBackendApp(): Express {
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    res.setHeader('Permissions-Policy', 'camera=(self), bluetooth=(self), microphone=(), geolocation=()');
     const isApi = /^\/(api|s)(\/|$)/.test(req.path);
     if (isApi) {
       // Respuestas de API/redirect: JSON puro, bloquear todo
       res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     } else if (ENV.NODE_ENV === 'production') {
       // Páginas: CSP de la app (idéntico al de frontend/vercel.json)
-      res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
+      res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src https:; connect-src 'self' https:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
     }
     // En desarrollo: sin CSP para páginas (Vite necesita inline scripts + HMR)
     res.setHeader('X-Frame-Options', 'DENY');

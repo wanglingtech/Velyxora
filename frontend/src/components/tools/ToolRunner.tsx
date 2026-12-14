@@ -45,12 +45,16 @@ import { DataAndCodeTools } from "./subtools/DataAndCodeTools";
 import { UtilitiesToolRunner } from "./subtools/UtilitiesToolRunner";
 import { StickerMakerTool } from "./subtools/StickerMakerTool";
 import { useAuth } from "../../auth/authContextValue";
+import { ToolWorkspace } from "./workspace/ToolWorkspace";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
+const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
+const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
   initialFile?: File;
   onBack: () => void;
+  backLabel?: string;
   onRequireAuth: (returnTo?: string) => void;
 }
 
@@ -58,10 +62,23 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   tool,
   initialFile,
   onBack,
+  backLabel = 'Regresar',
   onRequireAuth,
 }) => {
   const { user } = useAuth();
   const runnerKind = getToolRunnerKind(tool);
+  // Editors, text tools and multi-panel tools benefit from a wider canvas on
+  // desktop; image/file tools keep the focused default width.
+  const wideWorkspace =
+    runnerKind === "data-code" ||
+    runnerKind === "text" ||
+    runnerKind === "creative" ||
+    runnerKind === "archive" ||
+    runnerKind === "network" ||
+    runnerKind === "sticker-maker" ||
+    runnerKind === "whatsapp" ||
+    runnerKind === "utilities" ||
+    runnerKind === "speech";
   const serverExecution = requiresServerAuthentication(tool);
   const canvasConversionTarget = resolveCanvasConversionTarget(tool.outputTypes);
   // Quality only matters for lossy targets. PNG conversions stay lossless and
@@ -730,30 +747,32 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
+    <ToolWorkspace size={wideWorkspace ? "wide" : "default"}>
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center gap-3">
           <button
             onClick={onBack}
             className="min-h-11 px-3 rounded-xl bg-[#101218] border border-white/[0.08] hover:bg-[#161922] text-slate-300 hover:text-white transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-indigo-400"
-            aria-label="Regresar a la pantalla anterior"
+            aria-label={backLabel}
+            title={backLabel}
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs">Regresar</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden max-w-[13rem] truncate text-xs sm:inline">{backLabel}</span>
+            <span className="text-xs sm:hidden">Regresar</span>
           </button>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                 {tool.name}
               </h2>
-              <CapabilityBadge mode={tool.processingMode} />
+              {runnerKind !== "network" && <CapabilityBadge mode={tool.processingMode} />}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">{tool.description}</p>
           </div>
         </div>
 
-        {tool.processingMode === "CLIENT_SIDE" && (
+        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Privado en tu navegador</span>
@@ -809,6 +828,12 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
+          {runnerKind === "network" && <React.Suspense fallback={<p>Cargando Redes…</p>}>
+            <NetworkTools key={tool.id} id={tool.id}/>
+          </React.Suspense>}
+          {runnerKind === "archive" && <React.Suspense fallback={<p>Cargando archivador…</p>}>
+            <ArchiveMaker initialFile={selectedFile} />
+          </React.Suspense>}
           {runnerKind === "utilities" && (
               <UtilitiesToolRunner
                 tool={tool}
@@ -1546,6 +1571,6 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
             )}
         </div>
       )}
-    </div>
+    </ToolWorkspace>
   );
 };

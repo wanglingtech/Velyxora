@@ -20,8 +20,8 @@ const clickBlob = (blob: Blob, filename: string): void => {
 };
 
 export const downloadService = {
-  downloadBlob(blob: Blob, filename: string): void {
-    if (!blob.size) throw new Error("DOWNLOAD_FAILED: el archivo está vacío.");
+  downloadBlob(blob: Blob, filename: string, allowEmpty = false): void {
+    if (!blob.size && !allowEmpty) throw new Error("DOWNLOAD_FAILED: el archivo está vacío.");
     clickBlob(blob, filename);
   },
 

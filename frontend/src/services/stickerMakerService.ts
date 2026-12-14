@@ -6,7 +6,7 @@ export const STICKER_LIMITS = Object.freeze({
   targetBytes: 100 * 1024,
   minZoom: 1,
   maxZoom: 4,
-  qualities: [0.92, 0.82, 0.72, 0.62, 0.52, 0.42] as readonly number[],
+  qualities: [0.92, 0.82, 0.72, 0.62, 0.52, 0.42, 0.32, 0.2, 0.1] as readonly number[],
 });
 
 export const STICKER_FILENAME = "velyxora-sticker.webp";

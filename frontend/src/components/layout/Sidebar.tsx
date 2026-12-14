@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { TOOLKIT_GROUPS, getToolsForGroup } from '../../registry/tools';
 import { BrandLogoRotator } from '../logo/BrandLogoRotator';
+import { useScrollLock } from '../../hooks/useModalBehavior';
 
 interface SidebarProps {
   activeView: string;
@@ -40,22 +41,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile
 }) => {
   // Prevent background scrolling on all devices while sidebar is open
+  useScrollLock(isOpenMobile);
+
   useEffect(() => {
     if (!isOpenMobile) return;
-
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    const originalBodyPaddingRight = document.body.style.paddingRight;
-
-    // Compensate for scrollbar width to prevent layout shift
-    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
-    if (scrollBarWidth > 0) {
-      document.body.style.paddingRight = `${scrollBarWidth}px`;
-    }
-
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     // Handle Escape key to close menu
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -66,9 +55,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = originalBodyOverflow;
-      document.documentElement.style.overflow = originalHtmlOverflow;
-      document.body.style.paddingRight = originalBodyPaddingRight;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpenMobile, onCloseMobile]);
@@ -81,6 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     whatsapp: <MessageCircle className="w-4 h-4" />,
     converters: <RefreshCw className="w-4 h-4" />,
     utilities: <Wrench className="w-4 h-4" />,
+    network: <Globe className="w-4 h-4" />,
     'dev-tools': <Code className="w-4 h-4" />
   };
 

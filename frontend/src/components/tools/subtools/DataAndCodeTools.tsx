@@ -10,11 +10,12 @@ import { ToolDefinition } from '../../../types';
 import {
   csvToJson,
   jsonToCsv,
-  markdownToHtml,
   parseColorToAll,
   computeTextDiff,
   ColorDetails
 } from '../../../services/dataConverterService';
+import { MarkdownWorkspace } from './MarkdownWorkspace';
+import { ActionBar } from '../workspace/ToolWorkspace';
 import { toast } from '../../common/toast';
 
 interface DataAndCodeToolsProps {
@@ -43,12 +44,6 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
     )
   );
   const [csvOutput, setCsvOutput] = useState<string>('');
-
-  // Markdown State
-  const [mdInput, setMdInput] = useState<string>(
-    '# Bienvenido a VELYXORA\n\nEste es un conversor **Markdown** de alto rendimiento.\n\n### Características:\n- Procesamiento 100% *cliente-side*\n- Soporte para `código inline` y bloques\n- Compatible con [enlaces](https://velyxora.app)\n\n> La privacidad y la velocidad son la prioridad absoluta.'
-  );
-  const [mdTab, setMdTab] = useState<'preview' | 'code'>('preview');
 
   // Color Converter State
   const [colorInput, setColorInput] = useState<string>('#6366F1');
@@ -122,9 +117,9 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
       {/* ==================== CSV TO JSON ==================== */}
       {tool.id === 'csv-to-json' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span className="font-semibold text-white">Entrada CSV</span>
                 <div className="flex items-center gap-1">
                   <span>Delimitador:</span>
@@ -148,8 +143,8 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
               />
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span className="font-semibold text-white">Salida JSON</span>
                 {jsonOutput && (
                   <div className="flex gap-2">
@@ -180,29 +175,29 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
             </div>
           </div>
 
-          <div className="flex gap-2 pt-2">
+          <ActionBar className="pt-2">
             <button
               onClick={() => handleCsvToJson(true)}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
+              className="min-h-11 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
             >
               <Sparkles className="w-4 h-4" />
               <span>Convertir a JSON (Pretty)</span>
             </button>
             <button
               onClick={() => handleCsvToJson(false)}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors"
+              className="min-h-11 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors"
             >
               Minificar JSON
             </button>
-          </div>
+          </ActionBar>
         </div>
       )}
 
       {/* ==================== JSON TO CSV ==================== */}
       {tool.id === 'json-to-csv' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0 space-y-2">
               <span className="text-xs font-semibold text-white block">Entrada JSON</span>
               <textarea
                 rows={10}
@@ -212,8 +207,8 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
               />
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
                 <span className="font-semibold text-white">Salida CSV</span>
                 {csvOutput && (
                   <div className="flex gap-2">
@@ -244,82 +239,25 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
             </div>
           </div>
 
-          <button
-            onClick={handleJsonToCsv}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
-          >
-            <Table className="w-4 h-4" />
-            <span>Convertir a CSV</span>
-          </button>
+          <ActionBar>
+            <button
+              onClick={handleJsonToCsv}
+              className="min-h-11 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-md shadow-indigo-600/20 transition-all flex items-center gap-2"
+            >
+              <Table className="w-4 h-4" />
+              <span>Convertir a CSV</span>
+            </button>
+          </ActionBar>
         </div>
       )}
 
       {/* ==================== MARKDOWN TO HTML ==================== */}
-      {tool.id === 'markdown-to-html' && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <span className="text-xs font-semibold text-white block">Entrada Markdown (.md)</span>
-              <textarea
-                rows={12}
-                value={mdInput}
-                onChange={(e) => setMdInput(e.target.value)}
-                className="w-full p-3.5 rounded-xl bg-[#101218] border border-white/[0.08] text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="flex gap-1 p-0.5 bg-[#08090D] rounded-lg border border-white/[0.06]">
-                  <button
-                    onClick={() => setMdTab('preview')}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                      mdTab === 'preview' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Vista Previa
-                  </button>
-                  <button
-                    onClick={() => setMdTab('code')}
-                    className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                      mdTab === 'code' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Código HTML
-                  </button>
-                </div>
-
-                <button
-                  onClick={() => copyText(markdownToHtml(mdInput), 'md-html')}
-                  className="text-indigo-400 hover:text-indigo-300 text-xs flex items-center gap-1"
-                >
-                  {copiedKey === 'md-html' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  <span>{copiedKey === 'md-html' ? 'Copiado' : 'Copiar HTML'}</span>
-                </button>
-              </div>
-
-              {mdTab === 'preview' ? (
-                <div
-                  className="w-full h-[280px] p-4 rounded-xl bg-[#08090D] border border-white/[0.08] overflow-y-auto text-xs"
-                  dangerouslySetInnerHTML={{ __html: markdownToHtml(mdInput) }}
-                />
-              ) : (
-                <textarea
-                  readOnly
-                  rows={12}
-                  value={markdownToHtml(mdInput)}
-                  className="w-full p-3.5 rounded-xl bg-[#08090D] border border-white/[0.08] text-xs font-mono text-indigo-300 focus:outline-none select-all"
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {tool.id === 'markdown-to-html' && <MarkdownWorkspace />}
 
       {/* ==================== COLOR CONVERTER ==================== */}
       {tool.id === 'color-converter' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl bg-[#101218] border border-white/[0.08] space-y-4">
+        <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="min-w-0 p-6 rounded-2xl bg-[#101218] border border-white/[0.08] space-y-4">
             <div>
               <label className="text-xs text-slate-400 block mb-1 font-medium">Ingresa un valor de color (HEX o RGB)</label>
               <div className="flex gap-2">
@@ -328,7 +266,7 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
                   value={colorInput}
                   onChange={(e) => handleColorChange(e.target.value)}
                   placeholder="#6366F1 o rgb(99, 102, 241)"
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#08090D] border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
+                  className="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-[#08090D] border border-white/[0.08] text-xs font-mono text-white focus:outline-none focus:border-indigo-500"
                 />
                 <input
                   type="color"
@@ -438,8 +376,8 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
       {/* ==================== DIFF CHECKER ==================== */}
       {tool.id === 'diff-checker' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1">
+          <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="min-w-0 space-y-1">
               <span className="text-xs font-semibold text-slate-300">Texto Original (A)</span>
               <textarea
                 rows={8}
@@ -448,7 +386,7 @@ export const DataAndCodeTools: React.FC<DataAndCodeToolsProps> = ({ tool }) => {
                 className="w-full p-3 rounded-xl bg-[#101218] border border-white/[0.08] text-xs font-mono text-slate-200 focus:outline-none"
               />
             </div>
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1">
               <span className="text-xs font-semibold text-slate-300">Texto Modificado (B)</span>
               <textarea
                 rows={8}

@@ -33,6 +33,14 @@ import { AppLoader } from './components/common/AppLoader';
 import { FeedbackView } from './components/views/FeedbackViews';
 import { ShortLinkView } from './components/views/ShortLinkView';
 import { pathForView, routeFromPath, sanitizeReturnTo } from './services/appRouting';
+import {
+  createToolOrigin,
+  directToolOrigin,
+  normalizeToolOrigin,
+  resolveToolBackTarget,
+  searchToolOrigin,
+  type ToolOrigin,
+} from './services/toolOrigin';
 import { ServiceStatusProvider } from './context/ServiceStatusContext';
 import { ChristmasScene, ChristmasSantaFlyby, ChristmasTreeLayer } from './components/theme/ChristmasScene';
 import { ChristmasSnowfall } from './components/theme/ChristmasSnowfall';
@@ -41,10 +49,14 @@ import { ChristmasCarolControl } from './components/theme/ChristmasCarolControl'
 export default function App() {
   const initialRoute = routeFromPath(window.location.pathname);
   const initialTool = initialRoute.view === 'tool' && initialRoute.param ? getToolById(initialRoute.param) || null : null;
+  const initialOrigin = initialTool
+    ? normalizeToolOrigin(window.history.state?.toolOrigin) ?? directToolOrigin(initialTool)
+    : null;
   const { user: currentUser, isLoading: authLoading, logout } = useAuth();
   const [activeView, setActiveView] = useState<string>(initialRoute.view === 'tool' && !initialTool ? 'not-found' : initialRoute.view);
   const [activeCategory, setActiveCategory] = useState<string>(initialRoute.view === 'category' ? initialRoute.param || 'all' : 'all');
   const [activeTool, setActiveTool] = useState<ToolDefinition | null>(initialTool);
+  const [toolOrigin, setToolOrigin] = useState<ToolOrigin | null>(initialOrigin);
   const [shortSlug, setShortSlug] = useState(initialRoute.view === 'short-link' ? initialRoute.param || '' : '');
   const [authMode, setAuthMode] = useState<'login'|'register'>(initialRoute.authMode || 'login');
   const [returnTo, setReturnTo] = useState<string | null>(null);
@@ -83,17 +95,25 @@ export default function App() {
       setIsSupportPromptOpen(true);
     }
   }, [bootstrapReady, activeView]);
-  const applyRoute = React.useCallback((path: string) => {
+  const applyRoute = React.useCallback((path: string, historyState?: unknown) => {
     const route = routeFromPath(path);
     const routeTool = route.view === 'tool' && route.param ? getToolById(route.param) || null : null;
     setActiveView(route.view === 'tool' && !routeTool ? 'not-found' : route.view);
     setAuthMode(route.authMode || 'login');
     if (route.view === 'short-link') setShortSlug(route.param || '');
     if (route.view === 'category') setActiveCategory(route.param || 'all');
-    if (route.view === 'tool') setActiveTool(routeTool);
+    if (route.view === 'tool') {
+      setActiveTool(routeTool);
+      if (routeTool) {
+        const stored = normalizeToolOrigin(
+          (historyState as { toolOrigin?: unknown } | null | undefined)?.toolOrigin,
+        );
+        setToolOrigin(stored ?? directToolOrigin(routeTool));
+      }
+    }
   }, []);
   useEffect(() => {
-    const sync = () => applyRoute(window.location.pathname);
+    const sync = () => applyRoute(window.location.pathname, window.history.state);
     window.addEventListener('popstate', sync);
     return () => window.removeEventListener('popstate', sync);
   }, [applyRoute]);
@@ -106,12 +126,53 @@ export default function App() {
     toast.info(isFav ? 'Añadido a favoritos' : 'Eliminado de favoritos');
   };
 
-  const handleSelectTool = (tool: ToolDefinition, file?: File) => {
+  const handleSelectTool = (
+    tool: ToolDefinition,
+    file?: File,
+    requestedOrigin?: ToolOrigin,
+  ) => {
+    // Keep the list the tool was opened from. Opening another tool from the
+    // command palette while already inside a tool reuses the original origin.
+    const origin =
+      requestedOrigin ??
+      (activeView === 'tool' && toolOrigin
+        ? toolOrigin
+        : createToolOrigin(activeView, activeCategory));
+    const path = pathForView('tool', tool.slug);
+    const state = {
+      toolOrigin: origin,
+      fromToolList: origin.kind === 'direct' ? undefined : origin.view,
+    };
+    setToolOrigin(origin);
     setActiveTool(tool);
     setActiveFile(file);
     setActiveView('tool');
-    window.history.pushState({}, '', pathForView('tool', tool.slug));
+    // Replacing inside a tool keeps the originating list directly behind it,
+    // so the browser Back button and our Back button agree.
+    if (activeView === 'tool' || window.location.pathname === path) {
+      window.history.replaceState(state, '', path);
+    } else {
+      window.history.pushState(state, '', path);
+    }
     setIsMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToolBack = () => {
+    const target = resolveToolBackTarget(toolOrigin);
+    setActiveFile(undefined);
+    const state = window.history.state as { fromToolList?: string } | null;
+    if (state?.fromToolList) {
+      // The origin entry is still the previous history entry: going back
+      // restores it without adding a duplicated category entry.
+      window.history.back();
+      return;
+    }
+    // Direct deep link: replace the orphan tool entry so the origin becomes
+    // the current page and the browser Back button leaves the tool.
+    window.history.replaceState({}, '', target.path);
+    setActiveTool(null);
+    applyRoute(target.path, window.history.state);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -194,7 +255,8 @@ export default function App() {
         {activeView === 'home' && <ChristmasTreeLayer />}
         <ChristmasSnowfall />
         {/* Global Drag and Drop Overlay */}
-        <GlobalDropOverlay onDropFile={handleGlobalDropFile} />
+        {!(activeView === 'tool' && activeTool?.id === 'archive-maker') &&
+          <GlobalDropOverlay onDropFile={handleGlobalDropFile} />}
 
         {/* Top Header */}
         <Header
@@ -221,7 +283,7 @@ export default function App() {
         />
 
         {/* Workspace Container */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <main className="relative z-10 flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
@@ -251,11 +313,8 @@ export default function App() {
               tool={activeTool}
               initialFile={activeFile}
               onRequireAuth={requestAuth}
-              onBack={() => {
-                setActiveTool(null);
-                setActiveFile(undefined);
-                handleNavigate('home');
-              }}
+              backLabel={resolveToolBackTarget(toolOrigin).label}
+              onBack={handleToolBack}
             /></React.Suspense>
           )}
 
@@ -309,11 +368,10 @@ export default function App() {
           {(activeView === 'about' || activeView === 'privacy' || activeView === 'terms') && (
             <LegalView page={activeView as any} onBack={() => handleNavigate('home')} />
           )}
-
-          {/* Minimalist Footer */}
-          <Footer onNavigate={handleNavigate} />
         </main>
       </div>
+
+      <Footer onNavigate={handleNavigate} />
 
       {/* Mobile Bottom Navigation Bar */}
       <MobileNav
@@ -326,7 +384,15 @@ export default function App() {
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
-        onSelectTool={handleSelectTool}
+        onSelectTool={(tool) =>
+          handleSelectTool(
+            tool,
+            undefined,
+            activeView === 'tool' && toolOrigin
+              ? toolOrigin
+              : searchToolOrigin(activeView, activeCategory),
+          )
+        }
       />
 
       {/* Voluntary support: first-visit notice + persistent entry point */}

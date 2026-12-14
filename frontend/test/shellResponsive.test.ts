@@ -12,10 +12,45 @@ const floating = readSrc("../src/components/common/FloatingSupportButton.tsx");
 const toasts = readSrc("../src/components/common/ToastContainer.tsx");
 const indexHtml = readSrc("../index.html");
 const commandPalette = readSrc("../src/components/common/CommandPalette.tsx");
+const indexCss = readSrc("../src/index.css");
 
 test("la paleta de búsqueda bloquea el scroll de la página de fondo", () => {
-  assert.match(commandPalette, /document\.body\.style\.overflow = ['"]hidden['"]/);
-  assert.match(commandPalette, /document\.documentElement\.style\.overflow = ['"]hidden['"]/);
+  assert.ok(
+    commandPalette.includes("useScrollLock"),
+    "la paleta debe usar el bloqueo de scroll compartido",
+  );
+  assert.match(
+    commandPalette,
+    /onClick=\{onClose\}/,
+    "la paleta debe cerrarse al hacer clic fuera del diálogo",
+  );
+});
+
+test("el footer ocupa el ancho completo y comparte la superficie del topbar", () => {
+  const mainEnd = app.indexOf("</main>");
+  const footerIndex = app.indexOf("<Footer");
+  assert.ok(mainEnd > -1 && footerIndex > mainEnd, "el footer debe renderizarse fuera de <main>");
+  assert.ok(footer.includes("bg-[#08090D]/90"), "el footer debe usar la superficie del topbar");
+  assert.ok(footer.includes("backdrop-blur-md"), "el footer debe compartir el blur del topbar");
+  assert.equal(
+    indexCss.includes('html[data-theme="christmas"] .app-footer'),
+    false,
+    "el tema navideño no debe volver transparente el footer",
+  );
+});
+
+test("tablet mantiene villancicos y árbol sin invadir la navegación inferior", () => {
+  assert.match(
+    indexCss,
+    /@media \(max-width: 1023px\) \{\s*\.xm-carol \{ bottom: calc\(4\.75rem \+ env\(safe-area-inset-bottom\)\); \}/,
+    "el botón de villancicos debe elevarse sobre MobileNav hasta 1023px",
+  );
+  assert.match(
+    indexCss,
+    /@media \(min-width: 768px\) and \(max-width: 1023px\) \{\s*\.xm-tree \{[^}]*width: 140px;/,
+    "el árbol debe compactarse en tablet",
+  );
+  assert.match(indexCss, /\.xm-tree-layer \{[^}]*z-index: 1;/);
 });
 
 test("el Header conserva identidad, menú, cuenta y estado de servicio", () => {

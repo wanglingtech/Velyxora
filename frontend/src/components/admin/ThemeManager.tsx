@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Image as ImageIcon,
@@ -20,6 +20,7 @@ import { christmasMusic } from '../../services/christmasMusicService';
 import { useTheme } from '../../theme/themeContextValue';
 import { toast } from '../common/toast';
 import { BrandLogo } from '../logo/BrandLogo';
+import { useEscapeToClose, useFocusTrap, useScrollLock } from '../../hooks/useModalBehavior';
 
 const panel = 'rounded-2xl border border-white/[0.08] bg-[#101218]';
 
@@ -251,13 +252,10 @@ const ThemePreviewModal: React.FC<ThemePreviewModalProps> = ({
   preferences,
   updatePreferences,
 }) => {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useScrollLock(true);
+  useEscapeToClose(true, onClose);
+  useFocusTrap(dialogRef, true);
 
   const [background, surface, accent] = theme.swatches;
 
@@ -268,6 +266,7 @@ const ThemePreviewModal: React.FC<ThemePreviewModalProps> = ({
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="theme-modal-title"

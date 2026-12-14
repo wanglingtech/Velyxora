@@ -88,7 +88,8 @@ test("el logo del topbar alterna entre los dos archivos de logo 3", () => {
   assert.ok(brandAssets.includes("brand/velyxora-logo-3-1.webp"), "debe usar la variante 3.1");
   assert.ok(brandRotation.includes("preferences.logoRotation"), "la rotación debe ser configurable");
   assert.ok(brandRotation.includes("preferences.logoIntervalMs"), "el intervalo debe venir de las preferencias");
-  assert.ok(brandLogo.includes("sm:hidden"), "móvil debe conservar la marca compacta");
+  assert.ok(brandLogo.includes("images.map"), "el topbar debe alternar ambos logos también en móvil");
+  assert.doesNotMatch(brandLogo, /sm:hidden/, "el topbar no debe volver al isotipo estático en móvil");
   assert.ok(header.split("<BrandLogo").length - 1 === 1, "el topbar no debe duplicar la marca");
 });
 

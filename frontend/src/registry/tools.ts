@@ -132,20 +132,20 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   {
     id: 'sticker-maker',
     slug: 'sticker-maker',
-    name: 'Crear Sticker',
-    description: 'Encuadra una imagen y genera un sticker WebP estático de 512 × 512, localmente en tu navegador.',
-    category: 'image',
-    subcategory: 'Edición',
+    name: 'Stickers para WhatsApp',
+    description: 'Crea stickers con fotos, GIF o vídeos. Añade sonido y descarga tu paquete.',
+    category: 'whatsapp',
+    subcategory: 'Stickers',
     icon: 'Sticker',
-    inputTypes: ['image/png', 'image/jpeg', 'image/webp'],
-    outputTypes: ['image/webp'],
-    acceptedExtensions: ['png', 'jpg', 'jpeg', 'webp'],
-    acceptedMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
-    processingMode: 'CLIENT_SIDE',
+    inputTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'],
+    outputTypes: ['image/webp', 'image/png', 'audio/ogg', 'application/zip'],
+    acceptedExtensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'webm', 'mov', 'mp3', 'wav', 'ogg', 'm4a'],
+    acceptedMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/mp4'],
+    processingMode: 'HYBRID',
     engine: 'browser-canvas',
     supportsBatch: false,
     supportsPreview: true,
-    keywords: ['sticker', 'pegatina', 'webp', '512', 'cuadrado', 'whatsapp', 'imagen'],
+    keywords: ['sticker', 'pegatina', 'webp', '512', 'cuadrado', 'whatsapp', 'imagen', 'gif', 'animación', 'sonido', 'opus'],
     popular: true,
     isClientReady: true,
   },
@@ -1200,6 +1200,46 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
 
   // ==================== UTILITIES ====================
   {
+    id: 'network-check', slug: 'network-check', name: 'Diagnóstico de red',
+    description: 'Mide latencia y descarga. Consulta DNS e IP pública cuando lo necesites.',
+    category: 'network', subcategory: 'Diagnóstico', icon: 'Globe',
+    inputTypes: ['text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'velocidad', 'ping', 'internet', 'dns', 'ip', 'latencia'], isClientReady: true,
+  },
+  {
+    id: 'wifi-info', slug: 'wifi-info', name: 'Wi-Fi y dispositivos',
+    description: 'Revisa la conexión y aprende a consultar redes cercanas y equipos conectados.',
+    category: 'network', subcategory: 'Wi-Fi y LAN', icon: 'Radio',
+    inputTypes: ['text/csv', 'text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'wifi', 'wi-fi', 'ssid', 'router', 'lan', 'dispositivos', 'cercanos'], isClientReady: true,
+  },
+  {
+    id: 'bluetooth-check', slug: 'bluetooth-check', name: 'Explorador Bluetooth',
+    description: 'Selecciona un dispositivo Bluetooth LE y consulta sus servicios autorizados.',
+    category: 'network', subcategory: 'Bluetooth', icon: 'Radio',
+    inputTypes: ['text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'bluetooth', 'ble', 'accesorios', 'dispositivos', 'escáner'], isClientReady: true,
+  },
+  {
+    id: 'local-share', slug: 'local-share', name: 'Envío local',
+    description: 'Envía archivos de dispositivo a dispositivo con cifrado y sin cuenta.',
+    category: 'network', subcategory: 'Envío local', icon: 'Files',
+    inputTypes: ['*/*'], outputTypes: ['*/*'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'transferir', 'compartir', 'archivos', 'webrtc', 'lan', 'wifi', 'qr', 'localsend'], isClientReady: true,
+  },
+  {
+    id: 'archive-maker', slug: 'archive-maker', name: 'Archivador ZIP y 7z',
+    description: 'Comprime archivos y carpetas en tu dispositivo, sin subirlos a un servidor.',
+    category: 'utilities', subcategory: 'Archivos', icon: 'Files',
+    inputTypes: ['*/*'], outputTypes: ['application/zip','application/x-7z-compressed'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-archive', supportsBatch: true,
+    keywords: ['zip','7z','7zip','archivar','comprimir','carpetas','paquete'], isClientReady: true,
+  },
+  {
     id: 'aspect-ratio-calculator',
     slug: 'aspect-ratio-calculator',
     name: 'Calculadora de Relación de Aspecto',
@@ -1272,9 +1312,10 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     isClientReady: true
   },
   { id: 'url-shortener', slug: 'url-shortener', name: 'Acortador de URL', description: 'Crea un enlace corto con expiración y redirección segura.', category: 'developer', subcategory: 'Web', icon: 'Link', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'SERVER_SIDE', engine: 'velyxora-links', requiresServer: true, supportsPreview: true, keywords: ['url','enlace','acortar','short link'], isClientReady: true },
+  { id: 'icon-library', slug: 'icon-library', name: 'Biblioteca de iconos', description: 'Busca iconos, personaliza su diseño y descarga SVG, PNG, WebP o código.', category: 'image', subcategory: 'Diseño', icon: 'Shapes', inputTypes: ['text/plain'], outputTypes: ['image/svg+xml','image/png','image/webp'], processingMode: 'CLIENT_SIDE', engine: 'browser-svg', supportsPreview: true, keywords: ['iconos','iconify','icons','css','svg','lucide'], isClientReady: true },
   { id: 'icon-maker', slug: 'icon-maker', name: 'Icon Maker', description: 'Diseña iconos SVG locales con texto, emoji, forma y colores.', category: 'image', subcategory: 'Diseño', icon: 'Shapes', inputTypes: ['text/plain'], outputTypes: ['image/svg+xml'], processingMode: 'CLIENT_SIDE', engine: 'browser-svg', supportsPreview: true, keywords: ['icono','logo','svg','emoji'], isClientReady: true },
   { id: 'social-text-studio', slug: 'social-text-studio', name: 'Social Text Studio', description: 'Redacta y valida textos para redes sociales con contadores por plataforma.', category: 'text', subcategory: 'Redes sociales', icon: 'MessagesSquare', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'CLIENT_SIDE', engine: 'browser-text', supportsPreview: true, keywords: ['instagram','x','tiktok','linkedin','social'], isClientReady: true },
-  { id: 'emoji-tool', slug: 'emoji-tool', name: 'Emoji Tool', description: 'Explora, copia y guarda emojis favoritos localmente.', category: 'utilities', subcategory: 'Texto', icon: 'Smile', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'CLIENT_SIDE', engine: 'browser-text', supportsPreview: true, keywords: ['emoji','copiar','favoritos'], isClientReady: true }
+  { id: 'emoji-tool', slug: 'emoji-tool', name: 'Emoji Browser', description: 'Explora todos los emojis Unicode con búsqueda, tonos de piel, favoritos y descarga PNG.', category: 'utilities', subcategory: 'Texto', icon: 'Smile', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'CLIENT_SIDE', engine: 'browser-text', supportsPreview: true, keywords: ['emoji','emojis','copiar','favoritos','tono de piel','unicode'], isClientReady: true }
 ];
 
 export const CATEGORIES_CONFIG = [
@@ -1290,6 +1331,7 @@ export const CATEGORIES_CONFIG = [
   { id: 'pdf', name: 'PDF', icon: 'FileSpreadsheet' },
   { id: 'documents', name: 'Documentos', icon: 'Files' },
   { id: 'utilities', name: 'Utilidades', icon: 'Wrench' },
+  { id: 'network', name: 'Redes', icon: 'Globe' },
 ] as const;
 
 export const PUBLIC_TOOL_REGISTRY = TOOL_REGISTRY.filter((tool) => tool.public !== false);
@@ -1318,11 +1360,12 @@ const CONVERTER_TOOL_IDS = [
 ];
 
 export const TOOLKIT_GROUPS: ToolkitGroup[] = [
+  { id: 'network', name: 'Redes', description: 'Conexión, Wi-Fi, Bluetooth y envío local.', icon: 'Globe', categories: ['network'] },
   { id: 'multimedia', name: 'Multimedia', description: 'Video, audio y descarga de medios.', icon: 'Video', categories: ['video', 'media-downloader'] },
   { id: 'documents', name: 'Documents', description: 'PDF y documentos de oficina.', icon: 'Files', categories: ['pdf', 'documents'] },
   { id: 'audio-speech', name: 'Audio & Speech', description: 'Edición de audio y futuras funciones de voz.', icon: 'Mic', categories: ['audio'] },
   { id: 'images', name: 'Images', description: 'Conversión, edición y optimización de imágenes.', icon: 'Image', categories: ['image'] },
-  { id: 'whatsapp', name: 'WhatsApp Tools', description: 'Utilidades locales para WhatsApp.', icon: 'MessageCircle', categories: ['whatsapp'] },
+  { id: 'whatsapp', name: 'WhatsApp Tools', description: 'Stickers, enlaces, mensajes y códigos QR para WhatsApp.', icon: 'MessageCircle', categories: ['whatsapp'] },
   { id: 'converters', name: 'Converters', description: 'Conversión de formatos de datos y unidades.', icon: 'RefreshCw', categories: [], toolIds: CONVERTER_TOOL_IDS },
   { id: 'utilities', name: 'Utilities', description: 'Utilidades diarias de texto, QR y códigos.', icon: 'Wrench', categories: ['utilities', 'text', 'qr-barcode'], excludeToolIds: CONVERTER_TOOL_IDS },
   { id: 'dev-tools', name: 'Dev Tools', description: 'Herramientas para desarrolladores.', icon: 'Code', categories: ['developer'], excludeToolIds: CONVERTER_TOOL_IDS },
@@ -1367,12 +1410,14 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
+  if (tool.category === 'network') return 'network';
+  if (tool.id === 'archive-maker') return 'archive';
+  if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';
   if (tool.id === 'text-to-speech') return 'speech';
-  if (tool.id === 'sticker-maker') return 'sticker-maker';
-  if (['url-shortener','icon-maker','social-text-studio','emoji-tool'].includes(tool.id)) return 'creative';
+  if (['url-shortener','icon-maker','icon-library','social-text-studio','emoji-tool'].includes(tool.id)) return 'creative';
   if (tool.id === 'password-generator') return 'text';
   if (['images-to-pdf', 'text-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-images'].includes(tool.id)) return 'pdf';
   if (tool.id === 'barcode-generator') return 'barcode';
