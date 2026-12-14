@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+import { artPlugin } from './.scripts/art.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -11,13 +12,14 @@ export default defineConfig(() => {
   return {
     root: path.resolve(__dirname, 'frontend'),
     publicDir: path.resolve(__dirname, 'frontend/public'),
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), artPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'frontend/src'),
       },
     },
     build: {
+      reportCompressedSize: false,
       outDir: path.resolve(__dirname, 'dist'),
       emptyOutDir: true,
       rollupOptions: {

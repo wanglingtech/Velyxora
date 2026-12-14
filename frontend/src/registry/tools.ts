@@ -1272,6 +1272,7 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     isClientReady: true
   },
   { id: 'url-shortener', slug: 'url-shortener', name: 'Acortador de URL', description: 'Crea un enlace corto con expiración y redirección segura.', category: 'developer', subcategory: 'Web', icon: 'Link', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'SERVER_SIDE', engine: 'velyxora-links', requiresServer: true, supportsPreview: true, keywords: ['url','enlace','acortar','short link'], isClientReady: true },
+  { id: 'icon-library', slug: 'icon-library', name: 'Biblioteca de iconos', description: 'Busca iconos, personaliza su diseño y descarga SVG, PNG, WebP o código.', category: 'image', subcategory: 'Diseño', icon: 'Shapes', inputTypes: ['text/plain'], outputTypes: ['image/svg+xml','image/png','image/webp'], processingMode: 'CLIENT_SIDE', engine: 'browser-svg', supportsPreview: true, keywords: ['iconos','iconify','icons','css','svg','lucide'], isClientReady: true },
   { id: 'icon-maker', slug: 'icon-maker', name: 'Icon Maker', description: 'Diseña iconos SVG locales con texto, emoji, forma y colores.', category: 'image', subcategory: 'Diseño', icon: 'Shapes', inputTypes: ['text/plain'], outputTypes: ['image/svg+xml'], processingMode: 'CLIENT_SIDE', engine: 'browser-svg', supportsPreview: true, keywords: ['icono','logo','svg','emoji'], isClientReady: true },
   { id: 'social-text-studio', slug: 'social-text-studio', name: 'Social Text Studio', description: 'Redacta y valida textos para redes sociales con contadores por plataforma.', category: 'text', subcategory: 'Redes sociales', icon: 'MessagesSquare', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'CLIENT_SIDE', engine: 'browser-text', supportsPreview: true, keywords: ['instagram','x','tiktok','linkedin','social'], isClientReady: true },
   { id: 'emoji-tool', slug: 'emoji-tool', name: 'Emoji Browser', description: 'Explora todos los emojis Unicode con búsqueda, tonos de piel, favoritos y descarga PNG.', category: 'utilities', subcategory: 'Texto', icon: 'Smile', inputTypes: ['text/plain'], outputTypes: ['text/plain'], processingMode: 'CLIENT_SIDE', engine: 'browser-text', supportsPreview: true, keywords: ['emoji','emojis','copiar','favoritos','tono de piel','unicode'], isClientReady: true }
@@ -1372,7 +1373,7 @@ export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.category === 'whatsapp') return 'whatsapp';
   if (tool.id === 'text-to-speech') return 'speech';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
-  if (['url-shortener','icon-maker','social-text-studio','emoji-tool'].includes(tool.id)) return 'creative';
+  if (['url-shortener','icon-maker','icon-library','social-text-studio','emoji-tool'].includes(tool.id)) return 'creative';
   if (tool.id === 'password-generator') return 'text';
   if (['images-to-pdf', 'text-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-images'].includes(tool.id)) return 'pdf';
   if (tool.id === 'barcode-generator') return 'barcode';

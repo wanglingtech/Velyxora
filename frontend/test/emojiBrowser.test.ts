@@ -10,7 +10,7 @@ import {
   groupLabel,
   normalizeEmojiDataset,
   normalizeEmojiSearch,
-  openMojiUrl,
+  emojiUrl,
   resolveEmojiVariant,
   wantsEnglishIndex,
 } from '../src/services/emojiService';
@@ -109,10 +109,10 @@ test('categorías, favoritos y recientes filtran sin duplicados', () => {
 
 test('códigos y respaldo visual usan nombres estables', () => {
   assert.equal(emojiCodepoints('1F3F3-FE0F-200D-1F308'), 'U+1F3F3 U+FE0F U+200D U+1F308');
-  assert.equal(openMojiUrl('2764'), 'https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/2764.svg');
+  assert.equal(emojiUrl('2764'), '/art/emoji/2764.svg');
   assert.equal(
-    openMojiUrl('0030-FE0F-20E3'),
-    'https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/0030-FE0F-20E3.svg',
+    emojiUrl('0030-FE0F-20E3'),
+    '/art/emoji/0030-FE0F-20E3.svg',
   );
 });
 
@@ -129,7 +129,7 @@ test('el workspace integra el navegador de emojis con carga diferida y respaldo'
   const service = await readFile('frontend/src/services/emojiService.ts', 'utf8');
   assert.match(service, /import\('emojibase-data\/es\/data\.json'\)/);
   assert.match(service, /import\('emojibase-data\/en\/compact\.json'\)/);
-  assert.match(service, /openmoji@15\.1\.0/);
+  assert.doesNotMatch(service, /cdn\.jsdelivr|fillText/);
 
   const creative = await readFile('frontend/src/components/tools/subtools/CreativeTools.tsx', 'utf8');
   assert.match(creative, /<EmojiBrowser\/>/);

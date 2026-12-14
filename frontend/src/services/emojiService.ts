@@ -13,9 +13,7 @@ export type { EmojiEntry, EmojiSkin, RawEmoji } from './emojiTypes';
 
 export const EMOJI_FAVORITES_KEY = 'velyxora:emoji-favorites';
 export const EMOJI_RECENTS_KEY = 'velyxora:emoji-recents';
-export const EMOJI_FALLBACK_KEY = 'velyxora:emoji-fallback';
 export const EMOJI_SKIN_KEY = 'velyxora:emoji-skin';
-export const EMOJI_OPENMOJI_BASE = 'https://cdn.jsdelivr.net/npm/openmoji@15.1.0/color/svg/';
 
 export const EMOJI_GROUPS = [
   { id: 0, label: 'Caras', full: 'Caras y emoción', emoji: '😀' },
@@ -165,8 +163,8 @@ export function emojiCodepoints(hexcode: string): string {
     .join(' ');
 }
 
-export function openMojiUrl(hexcode: string): string {
-  return `${EMOJI_OPENMOJI_BASE}${hexcode.toUpperCase()}.svg`;
+export function emojiUrl(hexcode: string): string {
+  return `/art/emoji/${hexcode.toUpperCase()}.svg`;
 }
 
 /** Clipboard with an `execCommand` fallback for browsers without the async API. */
@@ -241,25 +239,6 @@ export function writeEmojiList(key: string, values: string[], max = 48): string[
   return next;
 }
 
-export function readEmojiBoolean(key: string, fallback = false): boolean {
-  if (typeof localStorage === 'undefined') return fallback;
-  try {
-    const stored = localStorage.getItem(key);
-    return stored === null ? fallback : stored === 'true';
-  } catch {
-    return fallback;
-  }
-}
-
-export function writeEmojiBoolean(key: string, value: boolean): void {
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.setItem(key, String(value));
-  } catch {
-    /* ignore */
-  }
-}
-
 export function readEmojiSkinTone(): number {
   if (typeof localStorage === 'undefined') return 0;
   try {
@@ -279,15 +258,8 @@ export function writeEmojiSkinTone(tone: number): void {
   }
 }
 
-/**
- * Rasterizes the emoji into a PNG. Native color emoji are used by default; the
- * OpenMoji fallback is fetched when the user enables the visual fallback (for
- * systems whose emoji font is missing glyphs).
- */
 export async function renderEmojiPng(
   hexcode: string,
-  emoji: string,
-  fallback: boolean,
   size = 512,
 ): Promise<Blob> {
   if (typeof document === 'undefined') throw new Error('Canvas no disponible');
@@ -297,19 +269,10 @@ export async function renderEmojiPng(
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas no disponible');
 
-  if (fallback) {
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.src = openMojiUrl(hexcode);
-    await image.decode();
-    context.drawImage(image, 0, 0, size, size);
-  } else {
-    context.clearRect(0, 0, size, size);
-    context.font = `${Math.round(size * 0.78)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(emoji, size / 2, size / 2 + size * 0.04);
-  }
+  const image = new Image();
+  image.src = emojiUrl(hexcode);
+  await image.decode();
+  context.drawImage(image, 0, 0, size, size);
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob(

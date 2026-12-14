@@ -7,7 +7,6 @@ import {
   Loader2,
   RefreshCw,
   Search,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useEscapeToClose, useFocusTrap, useScrollLock } from '../../../hooks/useModalBehavior';
@@ -16,7 +15,6 @@ import { workspaceButton } from '../workspace/workspaceStyles';
 import { toast } from '../../common/toast';
 import {
   EMOJI_FAVORITES_KEY,
-  EMOJI_FALLBACK_KEY,
   EMOJI_GROUPS,
   EMOJI_RECENTS_KEY,
   EMOJI_SKIN_TONES,
@@ -27,14 +25,12 @@ import {
   loadEmojiDataset,
   loadEnglishEmojiIndex,
   normalizeEmojiSearch,
-  openMojiUrl,
-  readEmojiBoolean,
+  emojiUrl,
   readEmojiList,
   readEmojiSkinTone,
   renderEmojiPng,
   resolveEmojiVariant,
   wantsEnglishIndex,
-  writeEmojiBoolean,
   writeEmojiList,
   writeEmojiSkinTone,
   type EmojiEntry,
@@ -63,7 +59,6 @@ interface EmojiTileProps {
   emoji: string;
   hexcode: string;
   favorite: boolean;
-  fallback: boolean;
   imageFailed: boolean;
   onUse: (entry: EmojiEntry) => void;
   onFavorite: (hexcode: string) => void;
@@ -75,7 +70,6 @@ const EmojiTile: React.FC<EmojiTileProps> = ({
   emoji,
   hexcode,
   favorite,
-  fallback,
   imageFailed,
   onUse,
   onFavorite,
@@ -89,9 +83,9 @@ const EmojiTile: React.FC<EmojiTileProps> = ({
       title={`${emoji} ${entry.label}`}
       className="grid min-h-16 w-full place-items-center overflow-hidden rounded-xl border border-white/[0.06] bg-[#0d1016] pt-5 text-2xl transition-colors hover:border-indigo-500/50 hover:bg-[#161922] focus-visible:outline-2 focus-visible:outline-indigo-400"
     >
-      {fallback && !imageFailed ? (
+      {!imageFailed ? (
         <img
-          src={openMojiUrl(hexcode)}
+          src={emojiUrl(hexcode)}
           alt=""
           width={32}
           height={32}
@@ -122,7 +116,6 @@ const EmojiTile: React.FC<EmojiTileProps> = ({
 interface DetailDialogProps {
   entry: EmojiEntry;
   tone: number;
-  fallback: boolean;
   favorite: boolean;
   downloading: boolean;
   onClose: () => void;
@@ -135,7 +128,6 @@ interface DetailDialogProps {
 const EmojiDetailDialog: React.FC<DetailDialogProps> = ({
   entry,
   tone,
-  fallback,
   favorite,
   downloading,
   onClose,
@@ -197,9 +189,9 @@ const EmojiDetailDialog: React.FC<DetailDialogProps> = ({
 
         <div className="mt-4 flex items-start gap-4">
           <div className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-white/[0.08] bg-[#08090D] text-6xl">
-            {fallback && !imageFailed ? (
+            {!imageFailed ? (
               <img
-                src={openMojiUrl(variant.hexcode)}
+                src={emojiUrl(variant.hexcode)}
                 alt={entry.label}
                 width={72}
                 height={72}
@@ -242,7 +234,7 @@ const EmojiDetailDialog: React.FC<DetailDialogProps> = ({
                       : 'border-white/[0.06] bg-[#08090D] hover:border-white/20'
                   }`}
                 >
-                  {item.swatch}
+                  <img width={24} height={24} alt="" src={emojiUrl(resolveEmojiVariant(entry, item.tone).hexcode)} />
                 </button>
               ))}
             </div>
@@ -289,7 +281,7 @@ const EmojiDetailDialog: React.FC<DetailDialogProps> = ({
 
         <p className="mt-4 text-[11px] text-slate-500">
           El PNG se genera en tu dispositivo.
-          {fallback ? ' La imagen de OpenMoji se solicita a jsDelivr.' : ''}
+          {' '}Twemoji (Twitter, CC BY 4.0) y Noto Emoji (Google, Apache 2.0).
         </p>
       </div>
     </div>
@@ -308,7 +300,6 @@ export const EmojiBrowser: React.FC = () => {
   const [favorites, setFavorites] = useState<string[]>(() => readEmojiList(EMOJI_FAVORITES_KEY, 120));
   const [recents, setRecents] = useState<string[]>(() => readEmojiList(EMOJI_RECENTS_KEY, 24));
   const [skinTone, setSkinTone] = useState<number>(() => readEmojiSkinTone());
-  const [fallback, setFallback] = useState<boolean>(() => readEmojiBoolean(EMOJI_FALLBACK_KEY));
   const [englishIndex, setEnglishIndex] = useState<Record<string, string> | undefined>();
   const [englishLoading, setEnglishLoading] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -407,14 +398,6 @@ export const EmojiBrowser: React.FC = () => {
     writeEmojiSkinTone(tone);
   }, []);
 
-  const toggleFallback = useCallback(() => {
-    setFallback((current) => {
-      const next = !current;
-      writeEmojiBoolean(EMOJI_FALLBACK_KEY, next);
-      return next;
-    });
-  }, []);
-
   const closeDetail = useCallback(() => setSelectedHex(null), []);
 
   const downloadSelected = useCallback(async () => {
@@ -422,15 +405,15 @@ export const EmojiBrowser: React.FC = () => {
     const variant = resolveEmojiVariant(selected, skinTone);
     setDownloading(true);
     try {
-      const blob = await renderEmojiPng(variant.hexcode, variant.emoji, fallback);
+      const blob = await renderEmojiPng(variant.hexcode);
       saveBlob(blob, `velyxora-emoji-${variant.hexcode.toLowerCase()}.png`);
       toast.success('PNG descargado', `${variant.hexcode} · 512×512`);
     } catch {
-      toast.error('No se pudo generar el PNG', 'Prueba con el respaldo visual activado.');
+      toast.error('No se pudo generar el PNG', 'Comprueba tu conexión e inténtalo otra vez.');
     } finally {
       setDownloading(false);
     }
-  }, [fallback, selected, skinTone]);
+  }, [selected, skinTone]);
 
   const scopes = useMemo(
     () => [
@@ -454,20 +437,6 @@ export const EmojiBrowser: React.FC = () => {
           status === 'ready'
             ? `${entries.length.toLocaleString('es')} emojis Unicode con nombres y etiquetas en español, tonos de piel y descarga PNG.`
             : 'Cargando el catálogo completo de emojis Unicode…'
-        }
-        actions={
-          <button
-            type="button"
-            onClick={toggleFallback}
-            aria-pressed={fallback}
-            title="Muestra los emojis con imágenes OpenMoji cuando tu sistema no tiene el glifo"
-            className={`${workspaceButton.secondary} ${
-              fallback ? 'border-indigo-500/60 bg-indigo-600/20 text-indigo-200' : ''
-            }`}
-          >
-            <Sparkles className="h-4 w-4" />
-            Respaldo visual
-          </button>
         }
       >
         <div className="space-y-4">
@@ -493,11 +462,6 @@ export const EmojiBrowser: React.FC = () => {
                 </button>
               )}
             </label>
-            {fallback && (
-              <span className="text-[11px] text-amber-200/90">
-                Imágenes de OpenMoji vía jsDelivr. Si faltan, se usa la fuente del sistema.
-              </span>
-            )}
           </div>
 
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Categorías de emojis">
@@ -542,7 +506,7 @@ export const EmojiBrowser: React.FC = () => {
                     : 'border-white/[0.06] bg-[#08090D] hover:border-white/20'
                 }`}
               >
-                {item.swatch}
+                <img alt="" width={24} height={24} src={emojiUrl(item.tone ? `1F44B-1F3F${(10 + item.tone).toString(16)}` : '1F44B')} />
               </button>
             ))}
             <span className="min-w-0 text-[11px] text-slate-500">
@@ -620,7 +584,6 @@ export const EmojiBrowser: React.FC = () => {
                         emoji={variant.emoji}
                         hexcode={variant.hexcode}
                         favorite={favoriteSet.has(entry.hexcode)}
-                        fallback={fallback}
                         imageFailed={failedFallbacks.has(variant.hexcode)}
                         onUse={useEmoji}
                         onFavorite={toggleFavorite}
@@ -644,8 +607,10 @@ export const EmojiBrowser: React.FC = () => {
               )}
 
               <p className="text-[11px] leading-relaxed text-slate-500">
-                Datos de Emojibase (MIT) con etiquetas CLDR. Respaldo visual de OpenMoji (CC BY-SA
-                4.0). Los glifos nativos dependen de la fuente de emojis de tu sistema.
+                Emojibase (MIT) · <a href="https://github.com/jdecked/twemoji">Twemoji de Twitter</a>
+                {' '}(<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) ·
+                {' '}<a href="https://github.com/googlefonts/noto-emoji">Noto Emoji de Google (Apache 2.0)</a>.
+                Al pegar el texto, su aspecto depende de la aplicación de destino.
               </p>
             </>
           )}
@@ -656,7 +621,6 @@ export const EmojiBrowser: React.FC = () => {
         <EmojiDetailDialog
           entry={selected}
           tone={skinTone}
-          fallback={fallback}
           favorite={favoriteSet.has(selected.hexcode)}
           downloading={downloading}
           onClose={closeDetail}

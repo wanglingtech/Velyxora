@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 4 completadas; Fase 5 pendiente**
+> Estado global: **Fases 1 a 5 completadas; Fase 6 pendiente**
 
 ## 1. Objetivo
 
@@ -54,7 +54,7 @@ cerrar la anterior.
 | 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ✅ Completada |
 | 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ✅ Completada |
 | 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ✅ Completada |
-| 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ⏳ Pendiente |
+| 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ✅ Completada |
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ⏳ Pendiente |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ⏳ Pendiente |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ⏳ Pendiente |
@@ -183,8 +183,10 @@ cerrar la anterior.
 
 Emojibase 18: 1.923 entradas base y 2.040 variantes. Las 380 combinaciones
 de tonos mixtos tienen ficha propia; el selector permite acceder a las demás.
-Los índices ES/EN se cargan por separado bajo demanda. El respaldo opcional
-solicita SVG de OpenMoji 15.1 a jsDelivr; si falta una imagen se usa la fuente local.
+Los índices ES/EN se cargan por separado bajo demanda. Desde la fase 5, el
+catálogo, detalle y PNG usan SVG locales de Twemoji (Twitter, CC BY 4.0)
+y Noto Emoji (Google, Apache 2.0). El build exige cobertura de las 3.963
+variantes, incluidas 270 banderas. Al pegar Unicode manda la app receptora.
 
 Verificación: sin desbordamiento horizontal a 360, 768 y 1440 px. En móvil
 se comprobó «red heart», bloqueo de scroll, cierre exterior y descarga PNG de 👋🏽.
@@ -195,7 +197,16 @@ se comprobó «red heart», bloqueo de scroll, cierre exterior y descarga PNG de
 - Copiar, descargar PNG y fallback visual para SO sin glifo.
 - Tests de integridad del dataset y búsqueda.
 
-### Fase 5 — Biblioteca de iconos
+### Fase 5 — Biblioteca de iconos ✅
+
+Ruta `/tools/icon-library`, en Imagen → Diseño, separada de Icon Maker.
+El generador `.scripts/art.mjs` lee los paquetes fijados en `package-lock.json`.
+Selecciona colecciones monocromas con enlaces de autor y licencia, hasta
+16.000 iconos por colección. En esta versión: 187 colecciones, 290.595
+iconos. Los nombres están en inglés. El índice se descarga al abrir la herramienta;
+los dibujos se sirven en bloques de 128 con caché de sesión (64 bloques).
+El CSS referencia el SVG descargado en la misma carpeta. Los ejemplos
+HTML, React y Vue emplean esa clase local; revisar la licencia de cada fuente.
 
 - Iconify como agregador (150+ colecciones) + 20 fuentes destacadas.
 - Búsqueda/filtro por nombre, colección y categoría.
@@ -203,6 +214,13 @@ se comprobó «red heart», bloqueo de scroll, cierre exterior y descarga PNG de
 - Modal de detalle: SVG/PNG/WebP, clases, snippets React/Vue/HTML/CSS,
   licencia, atribución y enlace a la fuente.
 - Caché de búsquedas, debounce, aviso offline y respeto de licencias.
+
+Validación: typecheck, lint, 205/205 tests y build. En la compilación de
+producción se decodificaron y dibujaron los 3.963 SVG en canvas sin imágenes
+vacías, además de las 270 banderas desde la cuadrícula móvil. Biblioteca sin
+desbordamiento a 360, 768 y 1440 px. Descargas de Lucide arrow-left en los
+tres formatos tras aplicar fondo circular y rotación. Modal con bloqueo y
+cierre al pulsar fuera.
 
 ### Fase 6 — Stickers WhatsApp
 
@@ -234,6 +252,12 @@ se comprobó «red heart», bloqueo de scroll, cierre exterior y descarga PNG de
 - No afirmar compatibilidad con el protocolo LocalSend sin agente local.
 
 ### Fase 9 — Periféricos + editor
+
+**Requisito de prototipado:** editor de código profesional y cómodo con paneles
+HTML, CSS y JavaScript, números de línea, resaltado de sintaxis, sangría,
+atajos, diagnóstico de errores y consola. Vista previa aislada con ejecución
+manual y automática, paneles ajustables en escritorio y pestañas en móvil.
+Conservar borradores, clases reutilizables y exportación del prototipo.
 
 - Cámara, micrófono, altavoces, disco (OPFS/File System Access), teclado/ratón,
   gamepad, pantalla y tarjetas USB/Serial/HID/Bluetooth.
