@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1, 2 y 3 completadas; Fase 4 pendiente**
+> Estado global: **Fases 1 a 4 completadas; Fase 5 pendiente**
 
 ## 1. Objetivo
 
@@ -53,7 +53,7 @@ cerrar la anterior.
 | 1 | Shell: footer full-width, tablet navideña, modales | `fix(shell): full-width footer, tablet decorations and modal scroll lock` | ✅ Completada |
 | 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ✅ Completada |
 | 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ✅ Completada |
-| 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ⏳ Pendiente |
+| 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ✅ Completada |
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ⏳ Pendiente |
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ⏳ Pendiente |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ⏳ Pendiente |
@@ -179,7 +179,15 @@ cerrar la anterior.
 
 ## 7. Fases pendientes — alcance detallado
 
-### Fase 4 — Emojis completos
+### Fase 4 — Emojis completos ✅
+
+Emojibase 18: 1.923 entradas base y 2.040 variantes. Las 380 combinaciones
+de tonos mixtos tienen ficha propia; el selector permite acceder a las demás.
+Los índices ES/EN se cargan por separado bajo demanda. El respaldo opcional
+solicita SVG de OpenMoji 15.1 a jsDelivr; si falta una imagen se usa la fuente local.
+
+Verificación: sin desbordamiento horizontal a 360, 768 y 1440 px. En móvil
+se comprobó «red heart», bloqueo de scroll, cierre exterior y descarga PNG de 👋🏽.
 
 - Dataset Unicode completo con nombres, keywords, categorías, tonos de piel y
   secuencias ZWJ; carga lazy.

@@ -614,6 +614,9 @@ html[data-reduce-motion="true"] .xm-snow { display: none; }
 .md-preview ul { padding-left: 1.1rem; list-style: disc; }
 .md-preview blockquote { border-left: 3px solid #6366f1; padding-left: .75rem; color: #cbd5e1; }
 
+/* Emoji browser: skip offscreen tiles while keeping the full grid in the DOM. */
+.emoji-cell { content-visibility: auto; contain-intrinsic-size: 44px 64px; }
+
 @media print {
   .xm-aura,
   .xm-snow,

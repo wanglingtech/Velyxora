@@ -30,6 +30,10 @@ export default defineConfig(() => {
             if (id.includes('pdf-lib')) return 'pdf-lib';
             if (id.includes('jszip')) return 'zip';
             if (id.includes('qrcode')) return 'qrcode';
+            // Emoji datasets are dynamically imported on demand; keeping them
+            // out of the shared vendor chunk avoids shipping ~1.5 MB to every
+            // page and lets Rollup emit separate lazy chunks.
+            if (id.includes('emojibase-data')) return undefined;
             return 'vendor';
           },
         },
