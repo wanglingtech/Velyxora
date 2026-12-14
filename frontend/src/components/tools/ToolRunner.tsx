@@ -51,6 +51,7 @@ interface ToolRunnerProps {
   tool: ToolDefinition;
   initialFile?: File;
   onBack: () => void;
+  backLabel?: string;
   onRequireAuth: (returnTo?: string) => void;
 }
 
@@ -58,6 +59,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   tool,
   initialFile,
   onBack,
+  backLabel = 'Regresar',
   onRequireAuth,
 }) => {
   const { user } = useAuth();
@@ -737,10 +739,12 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           <button
             onClick={onBack}
             className="min-h-11 px-3 rounded-xl bg-[#101218] border border-white/[0.08] hover:bg-[#161922] text-slate-300 hover:text-white transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-indigo-400"
-            aria-label="Regresar a la pantalla anterior"
+            aria-label={backLabel}
+            title={backLabel}
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="text-xs">Regresar</span>
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden max-w-[13rem] truncate text-xs sm:inline">{backLabel}</span>
+            <span className="text-xs sm:hidden">Regresar</span>
           </button>
           <div>
             <div className="flex items-center gap-2">

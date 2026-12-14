@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fase 1 completada; Fase 2 pendiente**
+> Estado global: **Fases 1 y 2 completadas; Fase 3 pendiente**
 
 ## 1. Objetivo
 
@@ -51,7 +51,7 @@ cerrar la anterior.
 | Fase | Alcance | Commit | Estado |
 | --- | --- | --- | --- |
 | 1 | Shell: footer full-width, tablet navideña, modales | `fix(shell): full-width footer, tablet decorations and modal scroll lock` | ✅ Completada |
-| 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ⏳ Pendiente |
+| 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ✅ Completada |
 | 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ⏳ Pendiente |
 | 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ⏳ Pendiente |
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ⏳ Pendiente |
@@ -100,17 +100,47 @@ cerrar la anterior.
 - [x] Revisión de modales: la paleta bloquea `body`/`html` con `position: fixed`, restaura el scroll y cierra al hacer clic fuera.
 - [x] Logo 3.1 añadido al README global (`frontend/public/brand/velyxora-logo-3-1.webp`).
 
-## 5. Fases pendientes — alcance detallado
+## 5. Fase 2 — completada
 
-### Fase 2 — Navegación y regreso al origen
+### Cambios aplicados
 
-- Guardar el origen al abrir una herramienta: categoría, favoritos, historial,
-  búsqueda o Inicio.
-- `ToolRunner` debe recibir el destino y la etiqueta (“Volver a Dev Tools”).
-- Resolver el destino con una función pura testeable.
-- Sincronizar con `pushState`/`popstate` sin duplicar entradas.
-- Enlaces directos a `/tools/:slug`: volver a la categoría derivada o Inicio.
-- Tests en `frontend/test/` para la resolución del destino.
+- Nuevo `frontend/src/services/toolOrigin.ts`:
+  - `ToolOrigin` (`home`, `category`, `favorites`, `history`, `search`, `view`,
+    `direct`) y `normalizeToolOrigin` para leer `history.state` sin confiar en
+    valores manipulados.
+  - `createToolOrigin` / `searchToolOrigin` capturan la vista de origen.
+  - `categoryIdForTool` deriva la categoría de un enlace directo; la pertenencia
+    explícita a un grupo gana (CSV/Markdown vuelven a Converters, no a Dev
+    Tools; JWT vuelve a Dev Tools; imágenes a Images).
+  - `resolveToolBackTarget` devuelve `view`, `param`, `path` y etiqueta
+    (“Volver a Dev Tools”). Categorías desconocidas degradan a `/category/all`.
+- `App.tsx` guarda el origen en `history.state` (`toolOrigin`, `fromToolList`):
+  - desde una lista se usa `pushState`;
+  - abrir otra herramienta dentro de una herramienta usa `replaceState` para no
+    apilar herramientas;
+  - `Regresar` usa `history.back()` cuando la entrada de origen sigue detrás y
+    `replaceState` en enlaces directos, sin duplicar entradas;
+  - `popstate` restaura el origen guardado y un enlace directo deriva la
+    categoría de la herramienta.
+- `ToolRunner` recibe `backLabel`: muestra “Volver a Dev Tools” desde `sm`,
+  “Regresar” en móvil, y conserva la etiqueta completa en `aria-label`/`title`.
+- La paleta conserva la vista subyacente como origen; abierta dentro de una
+  herramienta mantiene el origen original.
+- Tests nuevos en `frontend/test/toolOrigin.test.ts`.
+
+### Verificación de la Fase 2
+
+- [x] `npm run typecheck`
+- [x] `npx tsx --test frontend/test/toolOrigin.test.ts frontend/test/routingProduction.test.ts frontend/test/shellResponsive.test.ts`
+- [x] `npm run lint`
+- [x] `npm run build:frontend`
+- [x] Navegador: `/category/dev-tools` → Decodificador JWT → Regresar → `/category/dev-tools` con “Volver a Dev Tools”.
+- [x] Navegador: enlace directo `/tools/jwt-decoder` → Regresar → `/category/dev-tools`.
+- [x] Navegador: paleta desde Images → JWT → Regresar → `/category/images` con “Volver a Images”.
+- [x] Navegador: herramienta A → paleta → herramienta B → Regresar → categoría original sin apilar herramientas.
+- [x] Navegador: Favoritos → herramienta → Regresar → `/favorites` con “Volver a Favoritos”.
+
+## 6. Fases pendientes — alcance detallado
 
 ### Fase 3 — Workspace responsive y Markdown → HTML
 
@@ -183,7 +213,7 @@ cerrar la anterior.
 - Presupuesto de bundle, lazy loading y errores de red.
 - README, CHANGELOG, este documento y despliegue en preview.
 
-## 6. Matriz de capacidades (realidad del navegador)
+## 7. Matriz de capacidades (realidad del navegador)
 
 | Capacidad | Chrome/Edge | Firefox | Safari/iOS | Nota |
 | --- | --- | --- | --- | --- |
@@ -200,7 +230,7 @@ cerrar la anterior.
 | WebP animado | ⚠️ | ⚠️ | ⚠️ | FFmpeg/WASM dedicado |
 | Ogg/Opus | ⚠️ | ⚠️ | ⚠️ | `opus-recorder`/FFmpeg |
 
-## 7. Riesgos y notas técnicas
+## 8. Riesgos y notas técnicas
 
 - **jSquash WebP** solo codifica imágenes estáticas (verificado en su
   documentación). No usarlo para animaciones.
@@ -218,7 +248,7 @@ cerrar la anterior.
 - **Privacidad**: cualquier ruta que suba archivos debe indicarlo antes de
   ejecutar y usar el almacenamiento efímero existente.
 
-## 8. Cómo continuar
+## 9. Cómo continuar
 
 1. Leer este documento y la fase pendiente.
 2. Implementar solo esa fase.
@@ -227,7 +257,9 @@ cerrar la anterior.
 5. Commit con el nombre indicado.
 6. Reportar el resultado y esperar confirmación para la siguiente fase.
 
-## 9. Registro de cambios del documento
+## 10. Registro de cambios del documento
 
 - 2026-12-14: creación del plan vivo; Fase 1 completada; logo 3.1 añadido al
   README global.
+- 2026-12-14: Fase 2 completada (origen de herramienta, etiqueta de regreso,
+  `history.state`, enlaces directos y tests).
