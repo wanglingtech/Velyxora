@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { X, Heart } from 'lucide-react';
 import { BrandLogoRotator } from '../logo/BrandLogoRotator';
+import { useScrollLock } from '../../hooks/useModalBehavior';
 
 interface SupportPromptModalProps {
   isOpen: boolean;
@@ -41,16 +42,15 @@ export const SupportPromptModal: React.FC<SupportPromptModalProps> = ({ isOpen, 
     }
   }, [onClose]);
 
+  useScrollLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     previouslyFocused.current = document.activeElement as HTMLElement | null;
     primaryRef.current?.focus();
     window.addEventListener('keydown', handleKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
       previouslyFocused.current?.focus?.();
     };
   }, [isOpen, handleKeyDown]);

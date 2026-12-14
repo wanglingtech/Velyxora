@@ -221,7 +221,7 @@ export default function App() {
         />
 
         {/* Workspace Container */}
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <main className="relative z-10 flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
@@ -309,11 +309,10 @@ export default function App() {
           {(activeView === 'about' || activeView === 'privacy' || activeView === 'terms') && (
             <LegalView page={activeView as any} onBack={() => handleNavigate('home')} />
           )}
-
-          {/* Minimalist Footer */}
-          <Footer onNavigate={handleNavigate} />
         </main>
       </div>
+
+      <Footer onNavigate={handleNavigate} />
 
       {/* Mobile Bottom Navigation Bar */}
       <MobileNav

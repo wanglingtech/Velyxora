@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     { label: 'Discord WangLing Army', href: 'https://discord.gg/tkDPuxAXz', icon: MessagesSquare },
   ];
   return (
-    <footer className="app-footer mt-16 w-full min-w-0 border-t border-white/[0.06] bg-[#08090D] px-4 pb-28 pt-8 sm:px-6 lg:pb-24">
+    <footer className="app-footer w-full min-w-0 shrink-0 border-t border-white/[0.08] bg-[#08090D]/90 px-4 pb-24 pt-8 backdrop-blur-md sm:px-6 lg:px-8 lg:pb-10">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
         {/* Brand + credit line: centered on phones, left-aligned from large screens. */}
         <div className="min-w-0 space-y-2 text-center lg:text-left">

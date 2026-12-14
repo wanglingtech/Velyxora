@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Heart, Globe, Server, HardDrive, Code2, ShieldCheck, ExternalLink, QrCode, X, Copy } from 'lucide-react';
 import { BrandLogoRotator } from '../logo/BrandLogoRotator';
 import { IconRenderer } from '../common/IconRenderer';
 import { toast } from '../common/toast';
+import { useFocusTrap, useScrollLock } from '../../hooks/useModalBehavior';
 import {
   SUPPORT_REGIONS,
   getSupportMethods,
@@ -23,8 +24,11 @@ const FUND_USES = [
 
 export const SupportView: React.FC<SupportViewProps> = ({ onBack }) => {
   const [activeQr, setActiveQr] = useState<SupportMethodConfig | null>(null);
+  const qrDialogRef = useRef<HTMLDivElement>(null);
 
   const closeQr = useCallback(() => setActiveQr(null), []);
+  useScrollLock(Boolean(activeQr));
+  useFocusTrap(qrDialogRef, Boolean(activeQr));
 
   useEffect(() => {
     if (!activeQr) return;
@@ -287,6 +291,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBack }) => {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
         >
           <div
+            ref={qrDialogRef}
             onClick={(event) => event.stopPropagation()}
             className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#101218] p-5 text-center"
           >

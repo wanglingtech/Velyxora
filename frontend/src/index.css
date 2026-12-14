@@ -220,9 +220,6 @@ html[data-theme] [class~="border-white/8"] { border-color: color-mix(in srgb, va
 html[data-theme] [class~="divide-white/[0.03]"] > :not([hidden]) ~ :not([hidden]) { border-color: color-mix(in srgb, var(--border-subtle) 55%, transparent); }
 
 .app-footer { position: relative; z-index: 20; }
-html[data-theme="christmas"] .app-footer {
-  background-color: color-mix(in srgb, var(--bg-main) 62%, transparent);
-}
 
 .app-shell {
   position: relative;
@@ -473,7 +470,7 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 .xm-tree-layer {
   position: fixed;
   inset: 0;
-  z-index: 15;
+  z-index: 1;
   overflow: hidden;
   pointer-events: none;
 }
@@ -489,6 +486,10 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 }
 @media (max-width: 640px) {
   .xm-tree { left: -86px; bottom: -22px; width: min(250px, 64vw); opacity: .46; }
+}
+/* Tablet: a compact tree cannot cover cards or the bottom navigation. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .xm-tree { left: -42px; bottom: 0.75rem; width: 140px; opacity: .34; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   .xm-tree { left: -92px; bottom: -10px; width: 210px; opacity: .4; }
@@ -556,7 +557,7 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 .xm-carol {
   position: fixed;
   left: calc(1rem + env(safe-area-inset-left));
-  bottom: calc(1rem + env(safe-area-inset-bottom));
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
   z-index: 40;
   display: grid;
   grid-auto-flow: column;
@@ -584,8 +585,8 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 @media (min-width: 640px) {
   .xm-carol-label { display: inline; }
 }
-@media (max-width: 767px) {
-  .xm-carol { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+@media (max-width: 1023px) {
+  .xm-carol { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
