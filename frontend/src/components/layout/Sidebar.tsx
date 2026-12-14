@@ -67,6 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     whatsapp: <MessageCircle className="w-4 h-4" />,
     converters: <RefreshCw className="w-4 h-4" />,
     utilities: <Wrench className="w-4 h-4" />,
+    network: <Globe className="w-4 h-4" />,
     'dev-tools': <Code className="w-4 h-4" />
   };
 

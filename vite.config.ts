@@ -38,7 +38,7 @@ export default defineConfig(() => {
             // Emoji datasets are dynamically imported on demand; keeping them
             // out of the shared vendor chunk avoids shipping ~1.5 MB to every
             // page and lets Rollup emit separate lazy chunks.
-            if (id.includes('emojibase-data')) return undefined;
+            if (id.includes('emojibase-data') || id.includes('/jsqr/')) return undefined;
             return 'vendor';
           },
         },

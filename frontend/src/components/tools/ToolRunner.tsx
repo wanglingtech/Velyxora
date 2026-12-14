@@ -48,6 +48,7 @@ import { useAuth } from "../../auth/authContextValue";
 import { ToolWorkspace } from "./workspace/ToolWorkspace";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
 const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
+const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -73,6 +74,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "text" ||
     runnerKind === "creative" ||
     runnerKind === "archive" ||
+    runnerKind === "network" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -764,13 +766,13 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
               <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                 {tool.name}
               </h2>
-              <CapabilityBadge mode={tool.processingMode} />
+              {runnerKind !== "network" && <CapabilityBadge mode={tool.processingMode} />}
             </div>
             <p className="text-xs text-slate-400 mt-0.5">{tool.description}</p>
           </div>
         </div>
 
-        {tool.processingMode === "CLIENT_SIDE" && (
+        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Privado en tu navegador</span>
@@ -826,6 +828,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
+          {runnerKind === "network" && <React.Suspense fallback={<p>Cargando Redes…</p>}>
+            <NetworkTools key={tool.id} id={tool.id}/>
+          </React.Suspense>}
           {runnerKind === "archive" && <React.Suspense fallback={<p>Cargando archivador…</p>}>
             <ArchiveMaker initialFile={selectedFile} />
           </React.Suspense>}

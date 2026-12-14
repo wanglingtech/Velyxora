@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 7 completadas; Fase 8 pendiente**
+> Estado global: **Fases 1 a 8 completadas; Fase 9 pendiente**
 
 ## 1. Objetivo
 
@@ -57,7 +57,7 @@ cerrar la anterior.
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ✅ Completada |
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ✅ Completada |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ✅ Completada |
-| 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ⏳ Pendiente |
+| 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ✅ Completada |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
 | 10 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
 
@@ -280,7 +280,29 @@ stickers tiene prioridad sobre el editor general de WhatsApp.
 - Sin subir archivos; aviso de memoria para volúmenes grandes.
 - Verificación abriendo el resultado con 7-Zip/WinRAR/Archive Utility.
 
-### Fase 8 — Redes
+### Fase 8 — Redes ✅
+
+Acceso: `/category/network`. Las cuatro herramientas funcionan sin una cuenta.
+
+| Herramienta | Ruta y alcance |
+|---|---|
+| Diagnóstico de red | `/tools/network-check`. Estado y perfil del navegador, mediana de cinco descargas HTTP y prueba de descarga corta contra el propio sitio. DNS sobre HTTPS (`example.org`) e IP pública consultan Cloudflare solo al pulsar el botón correspondiente. No mide la velocidad máxima de la LAN. |
+| Wi-Fi y dispositivos | `/tools/wifi-info`. Guía de redes cercanas por sistema y lectura local del inventario CSV del router (hasta 256 KB y 1.000 filas). La lista es una instantánea importada; no se explora la subred ni se enumeran SSID desde el navegador. |
+| Explorador Bluetooth | `/tools/bluetooth-check`. Selector de un dispositivo BLE, conexión y consulta de servicios y características autorizados de batería e información del dispositivo. Desconexión manual o al salir. Requiere contexto seguro y soporte de Web Bluetooth. |
+| Envío local | `/tools/local-share`. Canal WebRTC fiable y ordenado, cifrado DTLS, sin STUN/TURN ni servidor de señalización. Hasta 20 archivos y 256 MB en memoria por sesión. El destinatario debe aceptar antes del envío de los bytes. |
+
+**Vinculación:** abrir Envío local en ambos equipos mediante HTTPS antes de
+quedarse sin Internet. Seleccionar Enviar y Recibir respectivamente. Pasar la
+oferta al receptor por QR o texto; devolver la respuesta al emisor en 90 s.
+Comparar en persona las dos huellas de ocho dígitos hexadecimales antes de
+confirmar. Los códigos contienen datos de conexión, no se publican ni guardan.
+Guardar los archivos recibidos antes de reiniciar o cerrar. El enlace requiere
+conectividad directa entre los equipos; algunas redes de invitados aíslan los
+clientes. No es interoperable con LocalSend.
+
+El lector de QR usa la cámara del propio sitio con permiso explícito y detiene
+las pistas al leer, cancelar o salir. Las cabeceras de Vercel y del servidor
+permiten cámara y Bluetooth al mismo origen y la ejecución WASM del archivador.
 
 - Diagnóstico: estado, tipo de conexión, latencia, DNS-over-HTTPS, IP pública
   opcional, test de velocidad.
@@ -290,6 +312,12 @@ stickers tiene prioridad sobre el editor general de WhatsApp.
 - Envío local: WebRTC data channel, handshake por QR/código, E2E, sin cuenta,
   sin servidor de señalización; límites y estado de conexión visibles.
 - No afirmar compatibilidad con el protocolo LocalSend sin agente local.
+
+Verificación: `npm run typecheck`, `npm run lint`, pruebas de frontend y build
+correctos. Las pruebas cubren el registro de las cuatro herramientas, códigos
+de vinculación, huella de certificados, límites de recepción y consultas
+externas bajo demanda. La prueba con cámara, Bluetooth y dos equipos WebRTC
+requiere hardware y permisos del entorno local.
 
 ### Fase 9 — Periféricos + editor
 
@@ -368,3 +396,6 @@ Conservar borradores, clases reutilizables y exportación del prototipo.
   responsive a 360 px).
 - 2026-12-14: el topbar móvil usa el mismo logo 3 rotativo que escritorio
   (ambas variantes alternan también por debajo de `sm`).
+- 2026-12-14: Fase 8 completada (diagnóstico de red, Wi-Fi/dispositivos,
+  Bluetooth BLE, envío local WebRTC con QR, permisos de cámara/Bluetooth,
+  WASM en CSP, registro completo y tests de red).

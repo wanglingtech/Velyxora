@@ -1200,6 +1200,38 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
 
   // ==================== UTILITIES ====================
   {
+    id: 'network-check', slug: 'network-check', name: 'Diagnóstico de red',
+    description: 'Mide latencia y descarga. Consulta DNS e IP pública cuando lo necesites.',
+    category: 'network', subcategory: 'Diagnóstico', icon: 'Globe',
+    inputTypes: ['text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'velocidad', 'ping', 'internet', 'dns', 'ip', 'latencia'], isClientReady: true,
+  },
+  {
+    id: 'wifi-info', slug: 'wifi-info', name: 'Wi-Fi y dispositivos',
+    description: 'Revisa la conexión y aprende a consultar redes cercanas y equipos conectados.',
+    category: 'network', subcategory: 'Wi-Fi y LAN', icon: 'Radio',
+    inputTypes: ['text/csv', 'text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'wifi', 'wi-fi', 'ssid', 'router', 'lan', 'dispositivos', 'cercanos'], isClientReady: true,
+  },
+  {
+    id: 'bluetooth-check', slug: 'bluetooth-check', name: 'Explorador Bluetooth',
+    description: 'Selecciona un dispositivo Bluetooth LE y consulta sus servicios autorizados.',
+    category: 'network', subcategory: 'Bluetooth', icon: 'Radio',
+    inputTypes: ['text/plain'], outputTypes: ['text/plain'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'bluetooth', 'ble', 'accesorios', 'dispositivos', 'escáner'], isClientReady: true,
+  },
+  {
+    id: 'local-share', slug: 'local-share', name: 'Envío local',
+    description: 'Envía archivos de dispositivo a dispositivo con cifrado y sin cuenta.',
+    category: 'network', subcategory: 'Envío local', icon: 'Files',
+    inputTypes: ['*/*'], outputTypes: ['*/*'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-network',
+    keywords: ['redes', 'transferir', 'compartir', 'archivos', 'webrtc', 'lan', 'wifi', 'qr', 'localsend'], isClientReady: true,
+  },
+  {
     id: 'archive-maker', slug: 'archive-maker', name: 'Archivador ZIP y 7z',
     description: 'Comprime archivos y carpetas en tu dispositivo, sin subirlos a un servidor.',
     category: 'utilities', subcategory: 'Archivos', icon: 'Files',
@@ -1299,6 +1331,7 @@ export const CATEGORIES_CONFIG = [
   { id: 'pdf', name: 'PDF', icon: 'FileSpreadsheet' },
   { id: 'documents', name: 'Documentos', icon: 'Files' },
   { id: 'utilities', name: 'Utilidades', icon: 'Wrench' },
+  { id: 'network', name: 'Redes', icon: 'Globe' },
 ] as const;
 
 export const PUBLIC_TOOL_REGISTRY = TOOL_REGISTRY.filter((tool) => tool.public !== false);
@@ -1327,6 +1360,7 @@ const CONVERTER_TOOL_IDS = [
 ];
 
 export const TOOLKIT_GROUPS: ToolkitGroup[] = [
+  { id: 'network', name: 'Redes', description: 'Conexión, Wi-Fi, Bluetooth y envío local.', icon: 'Globe', categories: ['network'] },
   { id: 'multimedia', name: 'Multimedia', description: 'Video, audio y descarga de medios.', icon: 'Video', categories: ['video', 'media-downloader'] },
   { id: 'documents', name: 'Documents', description: 'PDF y documentos de oficina.', icon: 'Files', categories: ['pdf', 'documents'] },
   { id: 'audio-speech', name: 'Audio & Speech', description: 'Edición de audio y futuras funciones de voz.', icon: 'Mic', categories: ['audio'] },
@@ -1376,8 +1410,9 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
+  if (tool.category === 'network') return 'network';
   if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';
