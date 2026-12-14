@@ -6,6 +6,8 @@ import { historyService } from "../../../services/historyService";
 import { shareService } from "../../../services/shareService";
 import { formatFileSize } from "../../../services/detectionService";
 import { toast } from "../../common/toast";
+import { StickerStudio } from "./StickerStudio";
+import { workspaceButton } from "../workspace/workspaceStyles";
 import {
   DEFAULT_STICKER_EDIT,
   generateSticker,
@@ -21,6 +23,12 @@ import {
 type Phase = "empty" | "loading" | "editing" | "generating" | "compatible" | "oversize" | "error";
 
 export function StickerMakerTool({ tool, initialFile }: { tool: ToolDefinition; initialFile?: File }) {
+  return <StickerStudio initialFile={initialFile} renderPhoto={add =>
+    <PhotoEditor tool={tool} initialFile={initialFile?.type.match(/^image\/(jpeg|png|webp)$/) ? initialFile : undefined} add={add} />
+  }/>;
+}
+
+function PhotoEditor({tool, initialFile, add}: {tool:ToolDefinition; initialFile?:File; add:(blob:Blob)=>void}) {
   const [phase, setPhase] = useState<Phase>("empty");
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [image, setImage] = useState<StickerImage | null>(null);
@@ -32,7 +40,10 @@ export function StickerMakerTool({ tool, initialFile }: { tool: ToolDefinition; 
   const pointerRef = useRef<{ id: number; x: number; y: number } | null>(null);
 
   useEffect(() => () => imageRef.current?.close?.(), []);
-  useEffect(() => { if (image && canvasRef.current) renderStickerCanvas(canvasRef.current, image, edit); }, [image, edit]);
+  useEffect(() => {
+    setResult(null);
+    if (image && canvasRef.current) renderStickerCanvas(canvasRef.current, image, edit);
+  }, [image, edit]);
 
   const selectFile = useCallback(async (file: File) => {
     setPhase("loading"); setError(""); setResult(null);
@@ -62,7 +73,7 @@ export function StickerMakerTool({ tool, initialFile }: { tool: ToolDefinition; 
     try {
       const next = await generateSticker(image, edit);
       setResult(next); setPhase(next.compatible ? "compatible" : "oversize");
-      historyService.addItem({ toolId: tool.id, toolName: tool.name, inputName: sourceFile.name, inputSize: sourceFile.size, outputName: STICKER_FILENAME, outputSize: next.blob.size, category: "image", status: "COMPLETED", processingLocation: "local" });
+      historyService.addItem({ toolId: tool.id, toolName: tool.name, inputName: sourceFile.name, inputSize: sourceFile.size, outputName: STICKER_FILENAME, outputSize: next.blob.size, category: tool.category, status: "COMPLETED", processingLocation: "local" });
     } catch {
       setError("No fue posible generar un WebP válido en este navegador."); setPhase("error");
     }
@@ -90,7 +101,7 @@ export function StickerMakerTool({ tool, initialFile }: { tool: ToolDefinition; 
     if (pointerRef.current?.id === event.pointerId) pointerRef.current = null;
   };
 
-  return <div className="space-y-5">
+  return <fieldset disabled={phase === "generating" || phase === "loading"} className="min-w-0 space-y-5">
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="rounded-2xl border border-white/10 bg-[#101218] p-4 sm:p-5">
         {!image ? <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 px-6 text-center hover:border-indigo-500/40">
@@ -106,16 +117,21 @@ export function StickerMakerTool({ tool, initialFile }: { tool: ToolDefinition; 
         </div>}
         {error && <p role="alert" className="mt-4 rounded-xl border border-rose-500/20 bg-rose-500/5 p-3 text-sm text-rose-300">{error}</p>}
       </div>
-      <aside className="space-y-4 rounded-2xl border border-white/10 bg-[#101218] p-5">
+      <aside className="min-w-0 space-y-4 rounded-2xl border border-white/10 bg-[#101218] p-5">
         <div><p className="text-xs font-bold tracking-widest text-indigo-300">STICKER WEBP</p><p className="mt-2 text-sm text-slate-300">Salida exacta 512 × 512. Procesamiento local en tu dispositivo.</p></div>
         <label className="block text-sm"><span className="flex items-center justify-between"><span className="flex items-center gap-2"><ZoomIn className="h-4 w-4" /> Zoom</span><span>{edit.zoom.toFixed(2)}×</span></span><input className="mt-2 w-full accent-indigo-500" type="range" min={STICKER_LIMITS.minZoom} max={STICKER_LIMITS.maxZoom} step="0.05" value={edit.zoom} disabled={!image} onChange={(event) => setEdit((old) => ({ ...old, zoom: Number(event.target.value) }))} /></label>
         <button disabled={!image || phase === "generating"} onClick={resetEdit} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/10 disabled:opacity-50"><RefreshCw className="h-4 w-4" /> Restablecer</button>
         <button disabled={!image || phase === "generating"} onClick={create} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold disabled:opacity-50">{phase === "generating" ? <><Loader2 className="h-4 w-4 animate-spin" /> Generando…</> : "Generar sticker"}</button>
-        {result && <div className={`rounded-xl border p-3 text-sm ${result.compatible ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-200" : "border-amber-500/20 bg-amber-500/5 text-amber-200"}`}><strong>{result.compatible ? "Objetivo de tamaño alcanzado" : "Resultado fuera del objetivo"}</strong><p className="mt-1 text-xs">{formatFileSize(result.blob.size)} · calidad {(result.quality * 100).toFixed(0)}% · {result.attempts} intento(s)</p>{!result.compatible && <p className="mt-2 text-xs">No fue posible alcanzar 100 KB manteniendo la calidad mínima. Puedes descargarlo, pero no se presenta como compatible.</p>}</div>}
-        {result && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1"><button onClick={download} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/10"><Download className="h-4 w-4" /> Descargar sticker</button><button onClick={() => void share()} className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-500/30 text-indigo-200"><Share2 className="h-4 w-4" /> Compartir</button></div>}
+        {result && <div className={`rounded-xl border p-3 text-sm ${result.compatible ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-200" : "border-amber-500/20 bg-amber-500/5 text-amber-200"}`}><strong>{result.compatible ? "Objetivo de tamaño alcanzado" : "Resultado fuera del objetivo"}</strong><p className="mt-1 text-xs">{formatFileSize(result.blob.size)} / 100 KB · calidad {(result.quality * 100).toFixed(0)}% · {result.attempts} intento(s)</p>{!result.compatible && <p className="mt-2 text-xs">Supera los 100 KB. Prueba con otro encuadre o una imagen más sencilla.</p>}</div>}
+        {result && <progress aria-label="Peso del sticker" className="w-full accent-indigo-500" max={STICKER_LIMITS.targetBytes} value={result.blob.size}/>}
+        {result?.compatible && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
+          <button onClick={download} className={workspaceButton.secondary}><Download className="h-4 w-4" /> Descargar sticker</button>
+          <button onClick={() => void share()} className={workspaceButton.secondary}><Share2 className="h-4 w-4" /> Compartir</button>
+          <button onClick={() => add(result.blob)} className={workspaceButton.primary}>Añadir al paquete</button>
+        </div>}
         <label className="block cursor-pointer text-center text-xs text-slate-400 underline">Elegir otra imagen<input className="hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => event.target.files?.[0] && void selectFile(event.target.files[0])} /></label>
       </aside>
     </div>
     <p className="rounded-xl border border-white/8 bg-black/20 p-3 text-xs leading-relaxed text-slate-400">La imagen se recorta y convierte en este dispositivo; no se envía al servidor para crear el sticker. No elimina fondos ni instala el archivo automáticamente en WhatsApp.</p>
-  </div>;
+  </fieldset>;
 }

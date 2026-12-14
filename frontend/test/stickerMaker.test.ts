@@ -1,3 +1,18 @@
+import JSZip from 'jszip';
+import { stickerZip } from '../src/services/stickerPack';
+
+test('ZIP de stickers: conserva portada, animación y pista separada en el manifiesto', async () => {
+  const image = new Blob(['frame']), sound = new Blob(['audio']);
+  const archive = await stickerZip([{image,animated:false},{image,animated:true,sound}],new Blob(['icon']),'Prueba');
+  const zip = await JSZip.loadAsync(await archive.arrayBuffer());
+  const manifest = JSON.parse(await zip.file('manifest.json')!.async('string'));
+  assert.equal(await zip.file(manifest.icon)!.async('string'),'icon');
+  assert.equal(manifest.stickers[0].sound,null);
+  assert.ok(manifest.stickers[1].animated);
+  assert.equal(await zip.file(manifest.stickers[1].sound)!.async('string'),'audio');
+  assert.equal(await zip.file(manifest.stickers[1].image)!.async('string'),'frame');
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import {

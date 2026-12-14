@@ -42,6 +42,43 @@ async function e2eConvert(inputPath: string, inputName: string, mime: string, to
   return probe;
 }
 
+test("stickers: GIF, vídeo y sonido con límites verificados por HTTP", async context => {
+  if (!await serverFFmpegEngine.isAvailable() || !await isFfprobeAvailable()) {
+    context.skip("Se requieren FFmpeg y FFprobe");
+    return;
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vx-sticker-test-"));
+  context.after(() => fs.rmSync(dir, {recursive:true,force:true}));
+  const gif = path.join(dir,"move.gif"), wav = path.join(dir,"tone.wav"), video = path.join(dir,"test.mp4");
+  await run(ENV.FFMPEG_PATH, ["-f","lavfi","-i","testsrc=size=120x80:rate=10:duration=2",gif]);
+  await run(ENV.FFMPEG_PATH, ["-f","lavfi","-i","sine=duration=11",wav]);
+  await run(ENV.FFMPEG_PATH, ["-f","lavfi","-i","testsrc2=size=320x180:rate=12:duration=11","-i",wav,"-c:v","libx264","-c:a","aac",video]);
+  const convert = (file:string, mode:string, seconds="10") => request(backendApp)
+    .post("/api/stickers").field("mode",mode).field("start","0.5").field("seconds",seconds)
+    .field("fps","12").field("fit",file===gif ? "cover" : "contain").field("loop","once").attach("file",file);
+  for (const source of [gif, video]) {
+    const response = await convert(source,"animated");
+    assert.equal(response.status,200,response.body.error?.message);
+    const {content,seconds} = response.body.data;
+    const webp = Buffer.from(content,"base64");
+    assert.equal(webp.toString("ascii",8,12),"WEBP");
+    assert.equal(webp.readUIntLE(24,3)+1,512);
+    assert.equal(webp.readUIntLE(27,3)+1,512);
+    assert.ok(webp.length<=500*1024 && webp.includes("ANMF"));
+    assert.equal(webp.readUInt16LE(webp.indexOf("ANIM")+12),1);
+    assert.ok(seconds>0 && seconds<=(source===gif ? 1.6 : 10));
+  }
+  for (const source of [wav, video]) {
+    const response = await convert(source,"sound");
+    assert.equal(response.status,200,response.body.error?.message);
+    const ogg = Buffer.from(response.body.data.content,"base64");
+    assert.ok(ogg.includes("OpusHead") && ogg.toString("ascii",0,4)==="OggS");
+    assert.equal(response.body.data.seconds,source===video ? 5 : 10);
+  }
+  assert.equal((await convert(gif,"sound")).status,422);
+  assert.equal((await convert(video,"animated","11")).status,422);
+});
+
 test("real FFmpeg/FFprobe conversions, cancellation, timeout and HTTP download", async (context) => {
   if (!await serverFFmpegEngine.isAvailable() || !await isFfprobeAvailable()) {
     context.skip("FFmpeg and FFprobe are required for real integration fixtures.");

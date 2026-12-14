@@ -139,6 +139,13 @@ export class ApiClient {
     this.baseUrl = normalized.endsWith("/api") ? normalized : `${normalized}/api`;
   }
 
+  async stickerMedia(body: FormData) {
+    const data = await this.request<{type:string; content:string; seconds:number; fps?:number; quality?:number}>(
+      '/stickers', { method:'POST', body }, 120000);
+    const bytes = Uint8Array.from(atob(data.content), character => character.charCodeAt(0));
+    return {blob:new Blob([bytes], {type:data.type}), seconds:data.seconds, fps:data.fps, quality:data.quality};
+  }
+
   private async request<T>(
     path: string,
     init: RequestInit = {},

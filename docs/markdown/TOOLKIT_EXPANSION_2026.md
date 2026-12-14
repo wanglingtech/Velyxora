@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 5 completadas; Fase 6 pendiente**
+> Estado global: **Fases 1 a 6 completadas; Fase 7 pendiente**
 
 ## 1. Objetivo
 
@@ -55,7 +55,7 @@ cerrar la anterior.
 | 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ✅ Completada |
 | 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ✅ Completada |
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ✅ Completada |
-| 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ⏳ Pendiente |
+| 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ✅ Completada |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ⏳ Pendiente |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ⏳ Pendiente |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
@@ -222,7 +222,19 @@ desbordamiento a 360, 768 y 1440 px. Descargas de Lucide arrow-left en los
 tres formatos tras aplicar fondo circular y rotación. Modal con bloqueo y
 cierre al pulsar fuera.
 
-### Fase 6 — Stickers WhatsApp
+### Fase 6 — Stickers WhatsApp ✅
+
+WhatsApp Tools → Stickers para WhatsApp (`/tools/sticker-maker`). Foto, portada
+y ZIP se procesan en el navegador. GIF o vídeo y Sonido usan `POST /api/stickers`
+con sesión, CSRF, límite de 25 MB y dos conversiones simultáneas por proceso.
+Requiere FFprobe y FFmpeg con `libwebp_anim` y `libopus`. El servidor recibe
+el original al generar y elimina el directorio temporal al finalizar.
+
+Para asociar sonido: añadir la foto o animación al paquete, generar la pista,
+pulsar «Usar en mi paquete» y «Aplicar sonido» al sticker elegido. El ZIP
+incluye hasta 30 stickers, `icon.png`, pistas Ogg opcionales, `manifest.json`
+y `LEEME.txt`. Es un paquete de recursos, no un instalador de WhatsApp.
+El WebP no reproduce audio. El paquete se mantiene en memoria hasta salir.
 
 - Estático 512×512 ≤ 100 KB.
 - Animado 512×512 ≤ 500 KB y ≤ 10 s.
@@ -231,6 +243,11 @@ cierre al pulsar fuera.
 - Recorte, fps, loop, medidor de tamaño y auto-calidad.
 - Exportación individual y pack ZIP con manifiesto/instrucciones.
 - Validadores de tamaño, duración y cabecera WebP/Opus.
+
+Verificación: typecheck, lint, builds de frontend/backend, 206/206 tests
+de frontend y prueba HTTP de conversión real (GIF, MP4, WAV, audio ausente
+y duración inválida). Cuatro pestañas sin desbordamiento a 360, 768 y 1440 px.
+Descargas de PNG y ZIP verificadas en navegador a 360 px.
 
 ### Fase 7 — Archivador
 

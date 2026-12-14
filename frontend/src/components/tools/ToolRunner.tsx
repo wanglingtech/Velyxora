@@ -71,6 +71,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "data-code" ||
     runnerKind === "text" ||
     runnerKind === "creative" ||
+    runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
     runnerKind === "speech";
