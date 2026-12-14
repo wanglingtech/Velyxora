@@ -1,5 +1,5 @@
 import React from 'react';
-import { VelyxoraLogo } from '../logo/VelyxoraLogo';
+import { BrandLogoRotator } from '../logo/BrandLogoRotator';
 import { Youtube, Instagram, Facebook, Twitter, MessageCircle, MessagesSquare, Music2, Heart } from 'lucide-react';
 
 interface FooterProps {
@@ -17,12 +17,12 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
     { label: 'Discord WangLing Army', href: 'https://discord.gg/tkDPuxAXz', icon: MessagesSquare },
   ];
   return (
-    <footer className="mt-16 w-full min-w-0 border-t border-white/[0.06] bg-[#08090D] px-4 pb-28 pt-8 sm:px-6 lg:pb-24">
+    <footer className="app-footer mt-16 w-full min-w-0 border-t border-white/[0.06] bg-[#08090D] px-4 pb-28 pt-8 sm:px-6 lg:pb-24">
       <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start">
         {/* Brand + credit line: centered on phones, left-aligned from large screens. */}
         <div className="min-w-0 space-y-2 text-center lg:text-left">
           <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <VelyxoraLogo variant="isotype" size="sm" />
+            <BrandLogoRotator size="sm" />
             <span className="min-w-0 text-xs text-slate-400 [overflow-wrap:anywhere]">
               VELYXORA © 2026 WangLing Tech. Todos los derechos reservados.
             </span>

@@ -9,9 +9,10 @@ import {
   ShieldCheck,
   Sparkles,
   UserRound,
-  Zap,
 } from "lucide-react";
 import { CurrentUser, useAuth } from "../../auth/authContextValue";
+import { ThemeManager } from "../admin/ThemeManager";
+import { BrandLogoRotator } from "../logo/BrandLogoRotator";
 import { ACCOUNT_SERVICE_SUMMARY } from "../../config/freeService";
 import {
   SERVICE_OPERATIONAL_STATES,
@@ -82,9 +83,7 @@ export function AuthView({
   return (
     <section className="auth-shell">
       <div className="auth-visual" aria-hidden="true">
-        <div className="auth-brand-mark">
-          <Zap />
-        </div>
+        <BrandLogoRotator size="lg" />
         <p>VELYXORA PLATFORM</p>
         <h2>
           Todo tu flujo digital,
@@ -111,7 +110,7 @@ export function AuthView({
           ← Regresar
         </button>
         <div className="auth-mobile-brand">
-          <Zap /> VELYXORA
+          <BrandLogoRotator size="sm" />
         </div>
         <p className="auth-eyebrow">
           {register ? "NUEVA CUENTA" : "ACCESO SEGURO"}
@@ -583,6 +582,7 @@ export function AdminView({ onBack }: { onBack: () => void }) {
             <Metric label="Reclamos pendientes" value={dashboard.pendingComplaints} />
           </div>
         )}
+        <ThemeManager />
         {serviceStatus && (
           <section className="mt-9" aria-labelledby="admin-service-status-title">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

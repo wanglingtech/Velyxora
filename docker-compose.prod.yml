@@ -1,4 +1,4 @@
-# Production stack for Oracle Cloud Always Free (ARM / Ampere A1).
+# Production stack for a single Linux VM (Azure, Hetzner, Oracle, etc.).
 #
 # Usage on the VM (repo root):
 #   cp deploy/env.production.example .env.production   # fill secrets, chmod 600
@@ -6,6 +6,10 @@
 #   docker compose -f docker-compose.prod.yml up -d --build
 #   docker compose -f docker-compose.prod.yml run --rm backend npx prisma migrate deploy
 #   docker compose -f docker-compose.prod.yml run --rm backend node prisma/seed.mjs
+#
+# x86_64 hosts (Azure, Hetzner, AWS, GCP) use docker/Dockerfile by default.
+# ARM64 hosts (Oracle Ampere, Azure Bpsv2) must export
+#   BACKEND_DOCKERFILE=docker/Dockerfile.arm
 
 services:
   # YouTube PO-token provider required by server-side YouTube processing.
@@ -28,8 +32,8 @@ services:
   backend:
     build:
       context: .
-      dockerfile: docker/Dockerfile.arm
-    image: velyxora-backend:arm
+      dockerfile: ${BACKEND_DOCKERFILE:-docker/Dockerfile}
+    image: velyxora-backend:prod
     env_file:
       - .env.production
     restart: unless-stopped

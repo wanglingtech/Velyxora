@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowLeft, Heart, Globe, Server, HardDrive, Code2, ShieldCheck, ExternalLink, QrCode, X, Copy } from 'lucide-react';
-import { VelyxoraLogo } from '../logo/VelyxoraLogo';
+import { BrandLogoRotator } from '../logo/BrandLogoRotator';
 import { IconRenderer } from '../common/IconRenderer';
 import { toast } from '../common/toast';
 import {
@@ -56,7 +56,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBack }) => {
       </button>
 
       <header className="border-b border-white/10 pb-6 text-center">
-        <VelyxoraLogo variant="full" size="lg" className="justify-center" />
+        <BrandLogoRotator size="lg" />
         <p className="mt-4 flex items-center justify-center gap-1.5 text-[10px] font-bold tracking-[.24em] text-rose-400">
           <Heart className="h-3.5 w-3.5" /> APOYO VOLUNTARIO
         </p>

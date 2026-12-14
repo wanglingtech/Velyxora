@@ -34,6 +34,9 @@ import { FeedbackView } from './components/views/FeedbackViews';
 import { ShortLinkView } from './components/views/ShortLinkView';
 import { pathForView, routeFromPath, sanitizeReturnTo } from './services/appRouting';
 import { ServiceStatusProvider } from './context/ServiceStatusContext';
+import { ChristmasScene, ChristmasSantaFlyby, ChristmasTreeLayer } from './components/theme/ChristmasScene';
+import { ChristmasSnowfall } from './components/theme/ChristmasSnowfall';
+import { ChristmasCarolControl } from './components/theme/ChristmasCarolControl';
 
 export default function App() {
   const initialRoute = routeFromPath(window.location.pathname);
@@ -185,7 +188,11 @@ export default function App() {
 
   return (
     <ServiceStatusProvider>
-      <div className="min-h-screen bg-[#08090D] text-[#F5F7FA] flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+      <ChristmasScene />
+      <div className="app-shell min-h-screen bg-[#08090D] text-[#F5F7FA] flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+        <ChristmasSantaFlyby />
+        {activeView === 'home' && <ChristmasTreeLayer />}
+        <ChristmasSnowfall />
         {/* Global Drag and Drop Overlay */}
         <GlobalDropOverlay onDropFile={handleGlobalDropFile} />
 
@@ -334,6 +341,7 @@ export default function App() {
 
       {/* Toast Notification Container */}
       <ToastContainer />
+      <ChristmasCarolControl />
     </div>
     </ServiceStatusProvider>
   );
