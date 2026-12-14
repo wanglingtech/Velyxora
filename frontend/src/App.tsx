@@ -255,7 +255,8 @@ export default function App() {
         {activeView === 'home' && <ChristmasTreeLayer />}
         <ChristmasSnowfall />
         {/* Global Drag and Drop Overlay */}
-        <GlobalDropOverlay onDropFile={handleGlobalDropFile} />
+        {!(activeView === 'tool' && activeTool?.id === 'archive-maker') &&
+          <GlobalDropOverlay onDropFile={handleGlobalDropFile} />}
 
         {/* Top Header */}
         <Header

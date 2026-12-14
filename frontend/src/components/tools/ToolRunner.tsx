@@ -47,6 +47,7 @@ import { StickerMakerTool } from "./subtools/StickerMakerTool";
 import { useAuth } from "../../auth/authContextValue";
 import { ToolWorkspace } from "./workspace/ToolWorkspace";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
+const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -71,6 +72,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "data-code" ||
     runnerKind === "text" ||
     runnerKind === "creative" ||
+    runnerKind === "archive" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -824,6 +826,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
+          {runnerKind === "archive" && <React.Suspense fallback={<p>Cargando archivador…</p>}>
+            <ArchiveMaker initialFile={selectedFile} />
+          </React.Suspense>}
           {runnerKind === "utilities" && (
               <UtilitiesToolRunner
                 tool={tool}

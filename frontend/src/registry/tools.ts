@@ -1200,6 +1200,14 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
 
   // ==================== UTILITIES ====================
   {
+    id: 'archive-maker', slug: 'archive-maker', name: 'Archivador ZIP y 7z',
+    description: 'Comprime archivos y carpetas en tu dispositivo, sin subirlos a un servidor.',
+    category: 'utilities', subcategory: 'Archivos', icon: 'Files',
+    inputTypes: ['*/*'], outputTypes: ['application/zip','application/x-7z-compressed'],
+    processingMode: 'CLIENT_SIDE', engine: 'browser-archive', supportsBatch: true,
+    keywords: ['zip','7z','7zip','archivar','comprimir','carpetas','paquete'], isClientReady: true,
+  },
+  {
     id: 'aspect-ratio-calculator',
     slug: 'aspect-ratio-calculator',
     name: 'Calculadora de Relación de Aspecto',
@@ -1368,8 +1376,9 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
+  if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';
   if (tool.id === 'text-to-speech') return 'speech';

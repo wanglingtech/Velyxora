@@ -13,6 +13,9 @@ export default defineConfig(() => {
     root: path.resolve(__dirname, 'frontend'),
     publicDir: path.resolve(__dirname, 'frontend/public'),
     plugins: [react(), tailwindcss(), artPlugin()],
+    worker: { format: 'es' },
+    // Discover the worker dependency before a user has selected files.
+    optimizeDeps: { include: ['7z-wasm'] },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'frontend/src'),

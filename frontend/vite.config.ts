@@ -5,6 +5,8 @@ import { artPlugin } from "../.scripts/art.mjs";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), artPlugin()],
+  worker: { format: 'es' },
+  optimizeDeps: { include: ['7z-wasm'] },
   resolve: {
     alias: {
       "@": "/src",

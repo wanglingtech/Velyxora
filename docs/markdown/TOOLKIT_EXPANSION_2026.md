@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 6 completadas; Fase 7 pendiente**
+> Estado global: **Fases 1 a 7 completadas; Fase 8 pendiente**
 
 ## 1. Objetivo
 
@@ -56,7 +56,7 @@ cerrar la anterior.
 | 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ✅ Completada |
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ✅ Completada |
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ✅ Completada |
-| 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ⏳ Pendiente |
+| 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ✅ Completada |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ⏳ Pendiente |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
 | 10 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
@@ -249,7 +249,30 @@ de frontend y prueba HTTP de conversión real (GIF, MP4, WAV, audio ausente
 y duración inválida). Cuatro pestañas sin desbordamiento a 360, 768 y 1440 px.
 Descargas de PNG y ZIP verificadas en navegador a 360 px.
 
-### Fase 7 — Archivador
+### Fase 7 — Archivador ✅
+
+Typecheck, lint, 211/211 pruebas de frontend y build correctos.
+Se generaron ZIP y 7z desde la vista previa de producción.
+
+Ruta: Utilidades → Archivador ZIP y 7z (`/tools/archive-maker`). Admite
+selecciones sucesivas y arrastre de archivos. Las carpetas se recorren donde
+el navegador lo permite; se omiten las carpetas vacías. Las rutas finales se
+muestran antes de comprimir. Las colisiones se numeran, también al aplanar.
+
+Máximo 2.000 archivos y 256 MB de entrada por operación. Aviso de memoria
+desde 64 MB o con compresión máxima. Cada formato se ejecuta en un worker
+independiente que termina al cancelar, salir o completar. ZIP indica porcentaje;
+7z muestra actividad sin estimar un porcentaje. El módulo WASM se solicita
+solo al comprimir en 7z. Los datos se procesan en el dispositivo.
+
+Verificación en Windows: WinRAR comprobó y extrajo ambos formatos. Se verificaron
+el contenido, las rutas Unicode, los duplicados y un archivo vacío. Los cuatro
+niveles de 7z generaron archivos. Cancelación y reinicio con 64 MB; sin
+desbordamiento horizontal a 360, 768 y 1440 px. Pendiente de la revisión
+multiplataforma: Archive Utility en macOS para ZIP.
+
+Corrección de navegación de fase 6 (`f9bb047`): la ruta específica de
+stickers tiene prioridad sobre el editor general de WhatsApp.
 
 - Selección múltiple de archivos y carpetas; reordenar/quitar.
 - ZIP con JSZip; 7z con WASM lazy.
