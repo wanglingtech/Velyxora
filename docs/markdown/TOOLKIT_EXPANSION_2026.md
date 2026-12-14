@@ -1,0 +1,233 @@
+# VELYXORA — Plan vivo de expansión del toolkit (2026)
+
+> Documento de seguimiento para no perder ninguna decisión, alcance ni fase.
+> Actualizar este archivo al cerrar cada fase y antes de cada commit.
+>
+> Última actualización: 2026-12-14
+> Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
+> Estado global: **Fase 1 completada; Fase 2 pendiente**
+
+## 1. Objetivo
+
+Ampliar VELYXORA sin romper el modelo actual: herramientas gratuitas,
+client-first, privadas cuando es posible, con avisos honestos cuando una
+capacidad depende del navegador, del sistema operativo o de un binario nativo.
+
+Los seis frentes solicitados son:
+
+1. Footer opaco a ancho completo, igual que el topbar; bugs de tablet del árbol
+   navideño y del botón de villancicos; bloqueo de scroll y cierre al hacer clic
+   fuera en **todos** los modales.
+2. Botón **Regresar** que vuelve a la categoría/herramienta de origen, no
+   siempre a Inicio.
+3. Paneles de trabajo cómodos en escritorio, tablet y móvil, empezando por
+   Markdown → HTML.
+4. Catálogo ampliado: todos los emojis posibles, biblioteca de iconos con 20+
+   fuentes, stickers de WhatsApp (estáticos, animados, con sonido y GIF),
+   archivador ZIP/7z y pruebas de periféricos.
+5. Categoría **Redes**: diagnóstico Wi-Fi, Wi-Fi cercanas, Bluetooth y envío
+   local seguro estilo LocalSend.
+6. Editor HTML/CSS/JS con clases/composabilidad.
+
+## 2. Decisiones aceptadas
+
+El usuario aceptó las recomendaciones del plan:
+
+| Tema | Decisión |
+| --- | --- |
+| Redes | **A**: navegador con diagnóstico real, avisos honestos y compartir por WebRTC. Wi-Fi SSID y LocalSend nativo quedan para un agente local opcional futuro; no se prometen funciones imposibles en una web. |
+| Stickers animados/sonido | **Híbrido**: estático en cliente; animado y Ogg/Opus con FFmpeg del backend cuando el navegador no pueda garantizar el formato. Aviso explícito de procesamiento en servidor. |
+| 7z | **WASM en cliente** (lazy), sin subir archivos; ZIP con JSZip ya existente. |
+| Editor HTML/CSS/JS | Editor funcional básico ahora (iframe sandbox, pestañas, consola, descarga). La composabilidad de clases se anuncia y se implementa después. |
+| Emojis/iconos | Dataset Unicode completo + Iconify (150+ colecciones, 200k+ iconos) con 20+ fuentes destacadas. Caché y fallback offline. |
+| Tablet | Aplicar el diagnóstico de código: carol sobre `MobileNav` hasta 1023 px; árbol compacto y por debajo del contenido. |
+
+## 3. Fases, commits y estado
+
+Cada fase se implementa en una sesión, se verifica con `typecheck`, `lint`,
+tests y build, y termina con el commit indicado. No se empieza la siguiente sin
+cerrar la anterior.
+
+| Fase | Alcance | Commit | Estado |
+| --- | --- | --- | --- |
+| 1 | Shell: footer full-width, tablet navideña, modales | `fix(shell): full-width footer, tablet decorations and modal scroll lock` | ✅ Completada |
+| 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ⏳ Pendiente |
+| 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ⏳ Pendiente |
+| 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ⏳ Pendiente |
+| 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ⏳ Pendiente |
+| 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ⏳ Pendiente |
+| 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ⏳ Pendiente |
+| 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ⏳ Pendiente |
+| 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
+| 10 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
+
+## 4. Fase 1 — completada
+
+### Cambios aplicados
+
+- El `Footer` salió de `<main>` en `App.tsx`; ahora es hermano del contenedor
+  flex principal y ocupa el ancho completo del viewport.
+- El footer usa `bg-[#08090D]/90` + `backdrop-blur-md`, igual que el Header, y
+  se eliminó el override de Christmas que lo hacía 62 % transparente
+  (`index.css`).
+- Se eliminó `mt-16`; el footer conserva `pb-24` en móvil/tablet para no quedar
+  debajo de `MobileNav` y `lg:pb-10` en escritorio.
+- El botón de villancicos se eleva por encima de `MobileNav` hasta 1023 px
+  (`bottom: 4.75rem + safe-area`) y baja a `1.5rem` en escritorio.
+- El árbol navideño se compacta a 140 px en tablet (768–1023 px) y su capa baja
+  a `z-index: 1`; `<main>` tiene `relative z-10`, por lo que las tarjetas ya no
+  quedan cubiertas por la decoración.
+- Se creó `frontend/src/hooks/useModalBehavior.ts`:
+  - `useScrollLock`: bloqueo reference-counted de `body`/`html`, con
+    compensación de scrollbar, `position: fixed` para iOS y restauración de la
+    posición de scroll.
+  - `useEscapeToClose`: cierre con Escape.
+  - `useFocusTrap`: foco inicial, trampa de Tab y restauración del foco previo.
+- Se aplicó el bloqueo/cierre a `CommandPalette`, `SupportPromptModal`,
+  `ThemePreviewModal`, el QR de `SupportView` y el `Sidebar`.
+- `CommandPalette` ahora cierra al hacer clic en el fondo y declara
+  `role="dialog"` / `aria-modal`.
+- Tests actualizados en `frontend/test/shellResponsive.test.ts`.
+
+### Verificación de la Fase 1
+
+- [x] `npm run typecheck`
+- [x] `npx tsx --test frontend/test/shellResponsive.test.ts frontend/test/toolkitNavigation.test.ts`
+- [x] `npm run lint`
+- [x] `npm run build:frontend`
+- [x] Revisión visual 390 / 768 / 1024 / 1920 px: footer a ancho completo, sin overflow horizontal.
+- [x] Revisión visual de Christmas en móvil y tablet: carol 20 px sobre `MobileNav`; árbol compacto y por debajo del contenido.
+- [x] Revisión de modales: la paleta bloquea `body`/`html` con `position: fixed`, restaura el scroll y cierra al hacer clic fuera.
+- [x] Logo 3.1 añadido al README global (`frontend/public/brand/velyxora-logo-3-1.webp`).
+
+## 5. Fases pendientes — alcance detallado
+
+### Fase 2 — Navegación y regreso al origen
+
+- Guardar el origen al abrir una herramienta: categoría, favoritos, historial,
+  búsqueda o Inicio.
+- `ToolRunner` debe recibir el destino y la etiqueta (“Volver a Dev Tools”).
+- Resolver el destino con una función pura testeable.
+- Sincronizar con `pushState`/`popstate` sin duplicar entradas.
+- Enlaces directos a `/tools/:slug`: volver a la categoría derivada o Inicio.
+- Tests en `frontend/test/` para la resolución del destino.
+
+### Fase 3 — Workspace responsive y Markdown → HTML
+
+- Extraer `ToolShell`/`ToolPanel`/`ActionBar`/`OutputPanel` reutilizables.
+- Ancho útil mayor en escritorio; opciones sticky; pestañas en móvil.
+- Markdown → HTML: split editor/preview, toolbar, drag-and-drop `.md`,
+  copiar/descargar, sanitización del HTML y vista previa segura.
+- Revisar CSV/JSON, diff, color, hash, QR, contraseñas, TTS y WhatsApp.
+- Criterio: sin scroll horizontal en 360 px; acciones siempre alcanzables.
+
+### Fase 4 — Emojis completos
+
+- Dataset Unicode completo con nombres, keywords, categorías, tonos de piel y
+  secuencias ZWJ; carga lazy.
+- Búsqueda en español/inglés, categorías, recientes y favoritos.
+- Copiar, descargar PNG y fallback visual para SO sin glifo.
+- Tests de integridad del dataset y búsqueda.
+
+### Fase 5 — Biblioteca de iconos
+
+- Iconify como agregador (150+ colecciones) + 20 fuentes destacadas.
+- Búsqueda/filtro por nombre, colección y categoría.
+- Personalización: color, tamaño, forma, fondo, rotación/flip.
+- Modal de detalle: SVG/PNG/WebP, clases, snippets React/Vue/HTML/CSS,
+  licencia, atribución y enlace a la fuente.
+- Caché de búsquedas, debounce, aviso offline y respeto de licencias.
+
+### Fase 6 — Stickers WhatsApp
+
+- Estático 512×512 ≤ 100 KB.
+- Animado 512×512 ≤ 500 KB y ≤ 10 s.
+- Icono de pack 96×96 PNG.
+- GIF y audio Ogg/Opus; sonido ≤ 10 s (5 s si viene de vídeo).
+- Recorte, fps, loop, medidor de tamaño y auto-calidad.
+- Exportación individual y pack ZIP con manifiesto/instrucciones.
+- Validadores de tamaño, duración y cabecera WebP/Opus.
+
+### Fase 7 — Archivador
+
+- Selección múltiple de archivos y carpetas; reordenar/quitar.
+- ZIP con JSZip; 7z con WASM lazy.
+- Niveles de compresión, conservación de rutas y nombres saneados.
+- Sin subir archivos; aviso de memoria para volúmenes grandes.
+- Verificación abriendo el resultado con 7-Zip/WinRAR/Archive Utility.
+
+### Fase 8 — Redes
+
+- Diagnóstico: estado, tipo de conexión, latencia, DNS-over-HTTPS, IP pública
+  opcional, test de velocidad.
+- Wi-Fi cercanas: aviso de capacidad; el navegador no enumera SSID.
+- Bluetooth: Web Bluetooth donde exista; permisos, servicios y características;
+  fallback informativo en Safari/iOS/Firefox.
+- Envío local: WebRTC data channel, handshake por QR/código, E2E, sin cuenta,
+  sin servidor de señalización; límites y estado de conexión visibles.
+- No afirmar compatibilidad con el protocolo LocalSend sin agente local.
+
+### Fase 9 — Periféricos + editor
+
+- Cámara, micrófono, altavoces, disco (OPFS/File System Access), teclado/ratón,
+  gamepad, pantalla y tarjetas USB/Serial/HID/Bluetooth.
+- Permisos explícitos, estados denegados y matriz de capacidades por navegador.
+- Editor HTML/CSS/JS en iframe sandbox sin `allow-same-origin`; consola,
+  plantillas, import/export y descarga.
+- Composabilidad de clases: aviso “Próximamente” o primera versión básica.
+
+### Fase 10 — QA y release
+
+- Matriz Windows/macOS/Linux/Android/iOS y navegadores principales.
+- Responsive 360/768/1024/1440, accesibilidad, reduced motion.
+- Presupuesto de bundle, lazy loading y errores de red.
+- README, CHANGELOG, este documento y despliegue en preview.
+
+## 6. Matriz de capacidades (realidad del navegador)
+
+| Capacidad | Chrome/Edge | Firefox | Safari/iOS | Nota |
+| --- | --- | --- | --- | --- |
+| Cámara/micrófono | ✅ | ✅ | ✅ | Permiso + HTTPS |
+| Pantalla | ✅ | ✅ | ⚠️ | `getDisplayMedia` |
+| Web Bluetooth | ✅ (escritorio) | ❌ | ❌ | No enumera SSID |
+| WebUSB/Serial/HID | ✅ | ❌ | ❌ | Requiere permiso |
+| File System Access | ✅ | ❌ | ❌ | Fallback OPFS/descarga |
+| OPFS | ✅ | ✅ | ✅ (moderno) | Benchmark local |
+| WebRTC data channel | ✅ | ✅ | ✅ | Handshake manual/QR |
+| Escaneo Wi-Fi SSID | ❌ | ❌ | ❌ | Solo agente/nativo |
+| Descubrimiento LocalSend | ❌ | ❌ | ❌ | Solo agente/nativo |
+| WebP estático | ✅ | ✅ | ✅ | Canvas/WASM |
+| WebP animado | ⚠️ | ⚠️ | ⚠️ | FFmpeg/WASM dedicado |
+| Ogg/Opus | ⚠️ | ⚠️ | ⚠️ | `opus-recorder`/FFmpeg |
+
+## 7. Riesgos y notas técnicas
+
+- **jSquash WebP** solo codifica imágenes estáticas (verificado en su
+  documentación). No usarlo para animaciones.
+- **WebP animado**: evaluar un muxer/encoder WASM específico o una ruta FFmpeg
+  dedicada; validar tamaño y duración antes de descargar.
+- **Ogg/Opus**: `opus-recorder` puede grabar/encode en cliente; para audio de
+  vídeo o máxima compatibilidad, usar FFmpeg del backend con aviso.
+- **7z WASM**: lazy-load y probar memoria con archivos grandes; si falla,
+  mostrar error claro, no fingir éxito.
+- **Iconify**: cachear, hacer debounce y mostrar atribución/licencia; no
+  scrapear sitios con API key.
+- **Emojis**: el set completo pesa; cargar por chunks y ofrecer fallback visual.
+- **Redes**: no prometer escaneo nativo desde la web. Si se añade agente local,
+  documentar instalación, puerto, CORS y modelo de seguridad.
+- **Privacidad**: cualquier ruta que suba archivos debe indicarlo antes de
+  ejecutar y usar el almacenamiento efímero existente.
+
+## 8. Cómo continuar
+
+1. Leer este documento y la fase pendiente.
+2. Implementar solo esa fase.
+3. Ejecutar `npm run typecheck`, `npm run lint`, `npm test` y `npm run build`.
+4. Actualizar la tabla de estado y la sección de la fase en este archivo.
+5. Commit con el nombre indicado.
+6. Reportar el resultado y esperar confirmación para la siguiente fase.
+
+## 9. Registro de cambios del documento
+
+- 2026-12-14: creación del plan vivo; Fase 1 completada; logo 3.1 añadido al
+  README global.

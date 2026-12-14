@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="frontend/public/brand/velyxora-logo-3-1.webp" alt="VELYXORA — toolkit" width="720" />
+</p>
+
 # VELYXORA
 
 A free, open-source, privacy-first toolkit for everyday file, media and document
@@ -381,6 +385,11 @@ The roadmap lives in [docs/markdown/TODO.md](docs/markdown/TODO.md). Highlights 
 cancellation through running native processes, expanding real tool coverage,
 and accessibility/responsive polish. A roadmap item is not implemented merely
 because it is listed.
+
+The active 2026 expansion (new tools, network/peripheral capabilities,
+navigation, responsive workspace and accepted technical decisions) is tracked
+phase by phase in
+[docs/markdown/TOOLKIT_EXPANSION_2026.md](docs/markdown/TOOLKIT_EXPANSION_2026.md).
 
 ## License
 
