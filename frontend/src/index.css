@@ -603,6 +603,17 @@ html[data-reduce-motion="true"] .xm-tree-star-glow { animation: none !important;
 html[data-reduce-motion="true"] .xm-santa,
 html[data-reduce-motion="true"] .xm-snow { display: none; }
 
+/* Markdown workspace preview: keep long URLs/code inside the panel at 360 px. */
+.md-preview { overflow-wrap: anywhere; word-break: break-word; }
+.md-preview > .prose { max-width: 100%; }
+.md-preview h1, .md-preview h2, .md-preview h3 { overflow-wrap: anywhere; }
+.md-preview a { color: #a5b4fc; text-decoration: underline; }
+.md-preview code { overflow-wrap: anywhere; }
+.md-preview pre, .md-preview table { max-width: 100%; overflow-x: auto; }
+.md-preview img { max-width: 100%; height: auto; }
+.md-preview ul { padding-left: 1.1rem; list-style: disc; }
+.md-preview blockquote { border-left: 3px solid #6366f1; padding-left: .75rem; color: #cbd5e1; }
+
 @media print {
   .xm-aura,
   .xm-snow,

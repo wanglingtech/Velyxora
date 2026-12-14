@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 y 2 completadas; Fase 3 pendiente**
+> Estado global: **Fases 1, 2 y 3 completadas; Fase 4 pendiente**
 
 ## 1. Objetivo
 
@@ -52,7 +52,7 @@ cerrar la anterior.
 | --- | --- | --- | --- |
 | 1 | Shell: footer full-width, tablet navideña, modales | `fix(shell): full-width footer, tablet decorations and modal scroll lock` | ✅ Completada |
 | 2 | Navegación y regreso al origen | `fix(nav): return tools to their originating category` | ✅ Completada |
-| 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ⏳ Pendiente |
+| 3 | Workspace responsive + Markdown → HTML | `refactor(tools): responsive workspace and markdown split editor` | ✅ Completada |
 | 4 | Emojis completos | `feat(emoji): add the full Unicode emoji browser` | ⏳ Pendiente |
 | 5 | Biblioteca de iconos | `feat(icons): add multi-source icon library and detail modal` | ⏳ Pendiente |
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ⏳ Pendiente |
@@ -140,16 +140,44 @@ cerrar la anterior.
 - [x] Navegador: herramienta A → paleta → herramienta B → Regresar → categoría original sin apilar herramientas.
 - [x] Navegador: Favoritos → herramienta → Regresar → `/favorites` con “Volver a Favoritos”.
 
-## 6. Fases pendientes — alcance detallado
+## 6. Fase 3 — completada
 
-### Fase 3 — Workspace responsive y Markdown → HTML
+### Cambios aplicados
 
-- Extraer `ToolShell`/`ToolPanel`/`ActionBar`/`OutputPanel` reutilizables.
-- Ancho útil mayor en escritorio; opciones sticky; pestañas en móvil.
-- Markdown → HTML: split editor/preview, toolbar, drag-and-drop `.md`,
-  copiar/descargar, sanitización del HTML y vista previa segura.
-- Revisar CSV/JSON, diff, color, hash, QR, contraseñas, TTS y WhatsApp.
-- Criterio: sin scroll horizontal en 360 px; acciones siempre alcanzables.
+- Nuevo `frontend/src/components/tools/workspace/ToolWorkspace.tsx` con
+  primitivas reutilizables: `ToolWorkspace` (ancho `default`/`wide`),
+  `ToolPanel`, `OutputPanel`, `ActionBar` y `SegmentedTabs`; los estilos de
+  botón viven en `workspaceStyles.ts` para no romper Fast Refresh.
+- `ToolRunner` usa `ToolWorkspace` y ensancha el lienzo en escritorio para
+  editores, texto, creativas, WhatsApp, utilidades y voz (`max-w-6xl`), sin
+  afectar a las herramientas de imagen/archivo que conservan su foco.
+- Nuevo `frontend/src/components/tools/subtools/MarkdownWorkspace.tsx`:
+  - split editor/preview en escritorio y pestañas Editor/Resultado en móvil;
+  - toolbar sticky con encabezado, negrita, cursiva, código, enlace, lista y
+    cita, más atajos Ctrl/Cmd+B, +I y +K;
+  - importación por selector o arrastrando `.md`/`.markdown`/`.txt` (máx. 2 MB),
+    ejemplo, limpieza, contador de palabras/caracteres/líneas;
+  - pestañas Vista previa/HTML, copiar HTML y descargar `.html`;
+  - HTML escapado por el conversor y sanitizado de nuevo antes de renderizar
+    (`script`, `iframe`, `style`, eventos inline, `javascript:`, `url()`).
+- Nuevo `frontend/src/services/markdownService.ts` con `renderMarkdown`,
+  `sanitizeRenderedHtml`, `applyMarkdownEdit`, estadísticas y nombre de descarga.
+- CSV/JSON, diff, color, hash, QR, contraseñas, TTS y WhatsApp revisados a
+  360 px: sin scroll horizontal y acciones alcanzables.
+- CSS `md-preview` para partir URLs/código largo, listas, citas, tablas e
+  imágenes dentro del panel.
+
+### Verificación de la Fase 3
+
+- [x] `npm run typecheck`
+- [x] `npm run lint`
+- [x] `npx tsx --test frontend/test/markdownWorkspace.test.ts frontend/test/convertersUtilitiesDevTools.test.ts frontend/test/toolkitNavigation.test.ts frontend/test/toolOrigin.test.ts`
+- [x] `npm run build:frontend`
+- [x] Navegador 390 px: split oculto, pestañas visibles, negrita aplicada, importación `.md`, HTML copiable y `<script>` neutralizado.
+- [x] Navegador 1440 px: editor y preview a 568 px cada uno, sin overflow.
+- [x] Auditoría 360 px en CSV/JSON, color, diff, hash, QR, contraseñas, TTS, WhatsApp, JWT, JSON y unidades: `scrollWidth` igual al viewport.
+
+## 7. Fases pendientes — alcance detallado
 
 ### Fase 4 — Emojis completos
 
@@ -213,7 +241,7 @@ cerrar la anterior.
 - Presupuesto de bundle, lazy loading y errores de red.
 - README, CHANGELOG, este documento y despliegue en preview.
 
-## 7. Matriz de capacidades (realidad del navegador)
+## 8. Matriz de capacidades (realidad del navegador)
 
 | Capacidad | Chrome/Edge | Firefox | Safari/iOS | Nota |
 | --- | --- | --- | --- | --- |
@@ -230,7 +258,7 @@ cerrar la anterior.
 | WebP animado | ⚠️ | ⚠️ | ⚠️ | FFmpeg/WASM dedicado |
 | Ogg/Opus | ⚠️ | ⚠️ | ⚠️ | `opus-recorder`/FFmpeg |
 
-## 8. Riesgos y notas técnicas
+## 9. Riesgos y notas técnicas
 
 - **jSquash WebP** solo codifica imágenes estáticas (verificado en su
   documentación). No usarlo para animaciones.
@@ -248,7 +276,7 @@ cerrar la anterior.
 - **Privacidad**: cualquier ruta que suba archivos debe indicarlo antes de
   ejecutar y usar el almacenamiento efímero existente.
 
-## 9. Cómo continuar
+## 10. Cómo continuar
 
 1. Leer este documento y la fase pendiente.
 2. Implementar solo esa fase.
@@ -257,9 +285,12 @@ cerrar la anterior.
 5. Commit con el nombre indicado.
 6. Reportar el resultado y esperar confirmación para la siguiente fase.
 
-## 10. Registro de cambios del documento
+## 11. Registro de cambios del documento
 
 - 2026-12-14: creación del plan vivo; Fase 1 completada; logo 3.1 añadido al
   README global.
 - 2026-12-14: Fase 2 completada (origen de herramienta, etiqueta de regreso,
   `history.state`, enlaces directos y tests).
+- 2026-12-14: Fase 3 completada (primitivas de workspace, Markdown con split
+  editor/preview, sanitización, atajos, importación `.md`, descarga y auditoría
+  responsive a 360 px).

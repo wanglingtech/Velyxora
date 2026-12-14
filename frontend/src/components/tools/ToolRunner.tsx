@@ -45,6 +45,7 @@ import { DataAndCodeTools } from "./subtools/DataAndCodeTools";
 import { UtilitiesToolRunner } from "./subtools/UtilitiesToolRunner";
 import { StickerMakerTool } from "./subtools/StickerMakerTool";
 import { useAuth } from "../../auth/authContextValue";
+import { ToolWorkspace } from "./workspace/ToolWorkspace";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
 
 interface ToolRunnerProps {
@@ -64,6 +65,15 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
 }) => {
   const { user } = useAuth();
   const runnerKind = getToolRunnerKind(tool);
+  // Editors, text tools and multi-panel tools benefit from a wider canvas on
+  // desktop; image/file tools keep the focused default width.
+  const wideWorkspace =
+    runnerKind === "data-code" ||
+    runnerKind === "text" ||
+    runnerKind === "creative" ||
+    runnerKind === "whatsapp" ||
+    runnerKind === "utilities" ||
+    runnerKind === "speech";
   const serverExecution = requiresServerAuthentication(tool);
   const canvasConversionTarget = resolveCanvasConversionTarget(tool.outputTypes);
   // Quality only matters for lossy targets. PNG conversions stay lossless and
@@ -732,7 +742,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6">
+    <ToolWorkspace size={wideWorkspace ? "wide" : "default"}>
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center gap-3">
@@ -1550,6 +1560,6 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
             )}
         </div>
       )}
-    </div>
+    </ToolWorkspace>
   );
 };
