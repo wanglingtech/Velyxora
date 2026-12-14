@@ -294,3 +294,5 @@ cerrar la anterior.
 - 2026-12-14: Fase 3 completada (primitivas de workspace, Markdown con split
   editor/preview, sanitización, atajos, importación `.md`, descarga y auditoría
   responsive a 360 px).
+- 2026-12-14: el topbar móvil usa el mismo logo 3 rotativo que escritorio
+  (ambas variantes alternan también por debajo de `sm`).
