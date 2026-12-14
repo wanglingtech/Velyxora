@@ -17,6 +17,12 @@ import {
 
 const WHATSAPP_IDS = ['whatsapp-link-generator', 'whatsapp-message-builder', 'whatsapp-qr-generator'];
 
+test('WhatsApp abre el editor específico de stickers', () => {
+  const tool = getToolsForGroup('whatsapp').find(item => item.id === 'sticker-maker');
+  assert.ok(tool);
+  assert.equal(getToolRunnerKind(tool), 'sticker-maker');
+});
+
 test('normaliza teléfonos internacionales sin inventar código de país', () => {
   const formatted = normalizeWhatsAppPhone('+51 968 555 200');
   assert.deepEqual(formatted, { ok: true, digits: '51968555200', e164: '+51968555200' });

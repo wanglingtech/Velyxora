@@ -1370,9 +1370,9 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
 
 export type ToolRunnerKind = 'standard-file' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
+  if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';
   if (tool.id === 'text-to-speech') return 'speech';
-  if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (['url-shortener','icon-maker','icon-library','social-text-studio','emoji-tool'].includes(tool.id)) return 'creative';
   if (tool.id === 'password-generator') return 'text';
   if (['images-to-pdf', 'text-to-pdf', 'merge-pdf', 'split-pdf', 'pdf-to-images'].includes(tool.id)) return 'pdf';
