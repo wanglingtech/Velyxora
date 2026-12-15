@@ -60,6 +60,12 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
       - run: npm ci
+      - name: Install media integration dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
+          ffprobe -version
       - run: npm run db:generate
       - run: npm run db:migrate
       - run: npm run test
@@ -97,6 +103,12 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+      - name: Verify published frontend assets
+        run: |
+          test -s dist/index.html
+          test -s dist/art/emoji/1F600.svg
+          test -n "$(find dist/assets -name '*.wasm' -size +0c -print -quit)"
+          node -e "const sets = require('./dist/art/catalog.json'); if (!sets.length) throw Error('Empty icon catalog'); for (const {prefix,names} of sets) { const page = require('./dist/art/' + prefix + '/0.json'); if (!names.length || !page[0]?.body) throw Error(prefix); }"
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist

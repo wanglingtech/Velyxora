@@ -1,0 +1,21 @@
+name: Verify production
+
+on: deployment_status
+
+permissions: {}
+
+jobs:
+  smoke:
+    if: github.event.deployment.environment == 'Production' && github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public routes and generated assets
+        run: |
+          base=https://velyxora.vercel.app
+          for path in tools/local-share art/emoji/1F600.svg art/catalog.json; do
+            curl --fail --silent --show-error --retry 3 --max-time 30 "$base/$path" -o "${path##*/}"
+          done
+          grep -q 'id="root"' local-share
+          grep -q '<svg' 1F600.svg
+          node -e "if (!require('./catalog.json')[0]?.names?.length) throw Error('Invalid icon catalog')"
