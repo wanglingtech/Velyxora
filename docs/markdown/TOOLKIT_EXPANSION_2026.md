@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 8 completadas; Fase 9 pendiente**
+> Estado global: **Fases 1 a 8 completadas; estabilización 8.1 antes de la fase 9**
 
 ## 1. Objetivo
 
@@ -58,8 +58,16 @@ cerrar la anterior.
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ✅ Completada |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ✅ Completada |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ✅ Completada |
+| 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | En validación |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
-| 10 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
+| 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
+| 11 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
+
+**Publicación:** trabajar en `phase/<fase>` con commits normales en GitHub.
+Vercel omite esas ramas. Un PR a `main` al cerrar la fase tras validar CI.
+Comprobar el SHA en producción, `/tools/local-share`, `/art/catalog.json` y
+`/art/emoji/1F600.svg`. Si falla, restaurar la última versión funcional en
+Vercel y corregir mediante PR. Configurar Oracle Cloud al finalizar las fases.
 
 ## 4. Fase 1 — completada
 
@@ -340,7 +348,19 @@ Conservar borradores, clases reutilizables y exportación del prototipo.
   plantillas, import/export y descarga.
 - Composabilidad de clases: aviso “Próximamente” o primera versión básica.
 
-### Fase 10 — QA y release
+### Fase 10 — Digitalización con VELYXORA Bridge
+
+- 10A: categoría `/category/scanning` y captura desde cámara o archivos.
+- 10B: miniaturas reordenables, recorte, perspectiva, rotación, orientación,
+  limpieza, ajustes por lote, originales recuperables y borradores locales.
+- 10C: OCR, PDF buscable, Word visual o editable, imágenes y ZIP. Separar tamaño
+  de captura del formato de salida (A4, A5, carta, legal y personalizado).
+- 10D: Bridge local opcional con autorización explícita, origen permitido,
+  vinculación revocable y detección de escáneres multifunción. Consultar capacidades
+  antes de ofrecer DPI, color, cristal, ADF o dúplex. Evaluar WIA/TWAIN en Windows,
+  Image Capture en macOS, SANE en Linux y eSCL en red. Validar con hardware real.
+
+### Fase 11 — QA y release
 
 - Matriz Windows/macOS/Linux/Android/iOS y navegadores principales.
 - Responsive 360/768/1024/1440, accesibilidad, reduced motion.
