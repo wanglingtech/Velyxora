@@ -3,6 +3,7 @@
   "git": {
     "deploymentEnabled": {
       "phase/**": false,
+      "dependabot/**": false,
       "main": true
     }
   },
