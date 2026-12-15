@@ -18,6 +18,7 @@ export const ChristmasTreeLayer: React.FC = () => {
   return (
     <div className="xm-tree-layer" aria-hidden="true">
       <ChristmasTree />
+      <img className="xm-fireplace" src="/svg/chimenea.svg" alt="" width={900} height={760} draggable={false}/>
     </div>
   );
 };
