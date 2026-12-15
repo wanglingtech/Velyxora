@@ -102,11 +102,12 @@ componentes, audio y reglas de rendimiento propias.
 - La música no se reproduce hasta que el usuario interactúa y puede silenciarse
   en cualquier momento.
 
-## Splash
+## Primer pintado
 
-Con este tema activo, el splash de arranque toma `#04120C` como fondo, oro en la
-marca y rojo en la barra, porque `ThemeProvider` guarda la paleta en
-`kv_boot_palette_v1`.
+`frontend/index.html` declara un `theme-color` estático (`#08090D`). El tema se
+aplica cuando `ThemeProvider` hidrata, así que no existe un splash temático
+persistido ni un script de arranque: la CSP principal de `frontend/vercel.json`
+solo permite `script-src 'self'` y bloquearía cualquier script inline.
 
 ## Reutilización
 

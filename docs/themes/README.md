@@ -1,10 +1,10 @@
 # 🎨 Sistema de Temas (Theme Engine)
 
-Guía completa del motor de apariencia del portafolio: **18 temas**, 16 tokens de color,
-14 efectos ambientales, acento personalizado, splash de arranque temático y escena
-navideña inmersiva.
+Guía completa del motor de apariencia del portafolio: **18 temas**, 15 tokens de
+color documentados más tokens de estado, arte ambiental por tema, acento
+personalizado y escena navideña inmersiva.
 
-> Estado: ✅ vigente · Última revisión: 2026-12-13
+> Estado: ✅ vigente · Última revisión: 2026-12-15
 
 ---
 
@@ -13,8 +13,7 @@ navideña inmersiva.
 - Cambiar la identidad visual de **toda** la aplicación sin tocar componentes.
 - Mantener una única fuente de verdad de colores (`ThemeDefinition`) mapeada a variables CSS.
 - Permitir que el administrador publique un tema global (Supabase + `localStorage`).
-- Añadir acentos y efectos sin duplicar estilos.
-- Adaptar la **pantalla de carga** al tema activo antes de que React hidrate.
+- Añadir acentos y arte ambiental por tema sin duplicar estilos.
 - Ofrecer una experiencia ligera y accesible (sin jank) incluso con animaciones.
 
 ---

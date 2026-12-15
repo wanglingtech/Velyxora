@@ -32,7 +32,7 @@ const appLoader = readSrc("../src/components/common/AppLoader.tsx");
 const footer = readSrc("../src/components/layout/Footer.tsx");
 
 
-test("el tema se persiste y aplica los 16 tokens documentados", () => {
+test("el tema se persiste y aplica los 15 tokens documentados", () => {
   for (const required of [
     "velyxora_theme_v1",
     "root.dataset.theme",
