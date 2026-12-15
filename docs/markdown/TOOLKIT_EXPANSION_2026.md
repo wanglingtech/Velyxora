@@ -282,6 +282,12 @@ stickers tiene prioridad sobre el editor general de WhatsApp.
 
 ### Fase 8 — Redes ✅
 
+**Despliegue:** Vercel instala y compila en `frontend/` con `npm ci` y
+`npm run build`. Mantener disponibles los archivos externos de `.scripts/`.
+Actualizar ambos manifiestos y lockfiles al añadir dependencias compartidas.
+Antes de fusionar, comprobar `Build Frontend Only (Vercel Simulation)` en CI:
+una compilación desde la raíz puede ocultar dependencias ausentes.
+
 Acceso: `/category/network`. Las cuatro herramientas funcionan sin una cuenta.
 
 | Herramienta | Ruta y alcance |
