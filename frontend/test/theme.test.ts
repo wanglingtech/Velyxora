@@ -100,8 +100,13 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
   for (const required of ["requestAnimationFrame", "devicePixelRatio", "visibilitychange", "mobile ? 30 : 45", "mobile ? 50 : 100"]) {
     assert.ok(christmasSnow.includes(required), `la nieve debe incluir "${required}"`);
   }
-  assert.ok(christmasTree.includes("TREE_LIGHTS"), "el árbol debe declarar sus luces");
-  assert.ok((christmasTree.match(/cx:/g) || []).length >= 20, "el árbol debe tener 20 luces");
+  assert.ok(christmasTree.includes('/svg/arbolnavidad.svg'));
+  assert.ok(christmasScene.includes('/svg/chimenea.svg'));
+  for (const name of ['arbolnavidad','chimenea']) {
+    const asset=readSrc(`../public/svg/${name}.svg`);
+    assert.match(asset, /<svg\b/);
+    assert.doesNotMatch(asset, /<script|<foreignObject/i);
+  }
   assert.ok(christmasGarland.includes("length: 16"), "la guirnalda debe tener 16 bombillas");
   assert.ok(css.includes(".xm-bulb:nth-child(n+9)"), "en móvil deben quedar 8 bombillas");
   assert.ok(css.includes("@keyframes xm-santa-fly"), "Papá Noel debe cruzar la pantalla");

@@ -474,48 +474,27 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   overflow: hidden;
   pointer-events: none;
 }
-.xm-tree {
+.xm-tree, .xm-fireplace {
   position: absolute;
-  left: -84px;
-  bottom: -24px;
+  bottom: 0;
+  height: auto;
   z-index: 1;
-  width: min(380px, 30vw);
-  opacity: .58;
+  width: min(300px, 21vw, 36vh);
+  opacity: .52;
   pointer-events: none;
-  filter: drop-shadow(0 18px 38px rgba(0,0,0,.45));
 }
+.xm-tree { left: 0; }
+.xm-fireplace { right: 0; }
 @media (max-width: 640px) {
-  .xm-tree { left: -86px; bottom: -22px; width: min(250px, 64vw); opacity: .46; }
+  .xm-tree, .xm-fireplace { bottom: calc(4rem + env(safe-area-inset-bottom)); width: 27vw; opacity: .32; }
 }
-/* Tablet: a compact tree cannot cover cards or the bottom navigation. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .xm-tree { left: -42px; bottom: 0.75rem; width: 140px; opacity: .34; }
+  .xm-tree { width: 140px; }
+  .xm-fireplace { width: 140px; }
+  .xm-tree, .xm-fireplace { bottom: .75rem; opacity: .34; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .xm-tree { left: -92px; bottom: -10px; width: 210px; opacity: .4; }
-}
-.xm-tree-light {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: xm-tree-twinkle 2.8s ease-in-out infinite alternate;
-}
-@keyframes xm-tree-twinkle {
-  from { opacity: .45; filter: brightness(.8); }
-  to { opacity: 1; filter: brightness(1.45); }
-}
-.xm-tree-star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: xm-star 2.8s ease-in-out infinite;
-}
-.xm-tree-star-glow { animation: xm-star-glow 2.8s ease-in-out infinite; }
-@keyframes xm-star {
-  0%, 100% { transform: scale(.92); opacity: .85; }
-  50% { transform: scale(1.1); opacity: 1; }
-}
-@keyframes xm-star-glow {
-  0%, 100% { opacity: .5; transform: scale(.9); }
-  50% { opacity: .95; transform: scale(1.12); }
+  .xm-tree, .xm-fireplace { width: 25vh; opacity: .28; }
 }
 
 .xm-santa-layer {
@@ -585,15 +564,14 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xm-bulb, .xm-santa, .xm-tree-light, .xm-tree-star, .xm-tree-star-glow { animation: none !important; }
+  .xm-bulb, .xm-santa { animation: none !important; }
+  .xm-tree-layer { display: none; }
   .xm-santa { display: none; }
   .xm-snow { display: none; }
 }
 html[data-reduce-motion="true"] .xm-bulb,
-html[data-reduce-motion="true"] .xm-santa,
-html[data-reduce-motion="true"] .xm-tree-light,
-html[data-reduce-motion="true"] .xm-tree-star,
-html[data-reduce-motion="true"] .xm-tree-star-glow { animation: none !important; }
+html[data-reduce-motion="true"] .xm-santa { animation: none !important; }
+html[data-reduce-motion="true"] .xm-tree-layer,
 html[data-reduce-motion="true"] .xm-santa,
 html[data-reduce-motion="true"] .xm-snow { display: none; }
 
@@ -614,7 +592,7 @@ html[data-reduce-motion="true"] .xm-snow { display: none; }
 @media print {
   .xm-aura,
   .xm-snow,
-  .xm-tree,
+  .xm-tree-layer,
   .xm-santa-layer,
   .xm-carol,
   .xm-garland-strip { display: none !important; }

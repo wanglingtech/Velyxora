@@ -1,5 +1,15 @@
 # VELYXORA — Supported Formats & Conversion Matrix
 
+| Herramienta local | Entrada | Salida |
+|---|---|---|
+| Web Studio | HTML completo o fragmento, CSS, JS, JSON de proyecto | HTML, JSON, ZIP con servidor Node.js |
+| Salud de discos | JSON Windows v1 o smartctl JSON | Panel por disco, atributos SMART disponibles |
+| Wi-Fi | Texto de Windows en español/inglés o CSV del router | Lista local |
+| Envío local | Hasta 20 archivos y 256 MiB en total | Archivos originales por WebRTC |
+| Archivador | Archivos y carpetas | ZIP o 7z |
+
+## Conversiones
+
 | Input Format              | Output Format  | Engine                 | Execution Environment          | Status                     |
 | :------------------------ | :------------- | :--------------------- | :----------------------------- | :------------------------- |
 | **PNG**                   | JPG, WebP      | BrowserImageEngine     | Browser Canvas                 | `COMPLETE`                 |

@@ -77,16 +77,26 @@ export async function getPackage(file:string,download:boolean) {
   return source;
 }
 
+function documentHTML(markup:string,style:string,scripts:string) {
+  const clean=markup.replace(/<link\b[^>]*\bhref=["'](?:\.\/)?styles?\.css["'][^>]*>/gi,'')
+    .replace(/<script\b[^>]*\bsrc=["'](?:\.\/)?app\.js["'][^>]*>\s*<\/script>/gi,'');
+  if (/^\s*(?:<!doctype html>\s*)?<html\b/i.test(clean)) {
+    const styled=/<\/head>/i.test(clean)?clean.replace(/<\/head>/i,()=>`${style}</head>`):clean.replace(/<html\b[^>]*>/i,tag=>`${tag}<head>${style}</head>`);
+    return /<\/body>/i.test(styled)?styled.replace(/<\/body>/i,()=>`${scripts}</body>`):styled+scripts;
+  }
+  return `<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prototipo</title>${style}</head>\n<body>${clean}\n${scripts}</body></html>`;
+}
+
 export function standalone(source:Source,libraries:string[]) {
   const style=source.css.replace(/<\/style/gi,'<\\/style');
   const scripts=[...libraries,source.js].map(code=>`<script>${code.replace(/<\/script/gi,'<\\/script')}\n</script>`).join('\n');
-  return `<!doctype html>\n<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prototipo</title><style>${style}</style></head>\n<body>${source.html}\n${scripts}</body></html>`;
+  return documentHTML(source.html,`<style>${style}</style>`,scripts);
 }
 
 export function projectZip(source:Source,libraries:string[]) {
   const zip=new JSZip();
   zip.file('proyecto.json',JSON.stringify(source));
-  zip.file('index.html',`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Prototipo</title><link rel="stylesheet" href="style.css"><body>${source.html}\n<script src="vendor.js"></script><script src="app.js"></script></body></html>`);
+  zip.file('index.html',documentHTML(source.html,'<link rel="stylesheet" href="style.css">','<script src="vendor.js"></script><script src="app.js"></script>'));
   zip.file('style.css',source.css);
   zip.file('app.js',source.js);
   zip.file('vendor.js',libraries.join('\n;\n'));

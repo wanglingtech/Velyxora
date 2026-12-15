@@ -19,6 +19,22 @@ export function deviceRows(csv: string): Record<string,unknown>[] {
 }
 
 export type Check = 'latency' | 'download' | 'dns' | 'ip';
+// Parse only visible link details, ignoring hardware addresses and profile IDs.
+export function wifiLinks(input:string) {
+  const links:Record<string,string>[]=[];
+  let current:Record<string,string>|undefined;
+  for (const line of input.slice(0,65536).split(/\r?\n/)) {
+    const entry=line.match(/^\s*([^:]+?)\s*:\s*(.+?)\s*$/);
+    if (!entry) continue;
+    const [,key,value]=entry;
+    if (/^SSID(?: \d+)?$/i.test(key)) {
+      current={SSID:value};links.push(current);
+    } else if (current && /^(signal|señal|channel|canal|radio type|tipo de radio|band|banda|authentication|autenticación|receive rate.*|transmit rate.*|velocidad.*|rssi)$/i.test(key)) {
+      current[key]=value;
+    }
+  }
+  return links;
+}
 export async function runCheck(check:Check, signal:AbortSignal):Promise<string> {
   async function get(url:string,accept='*/*') {
     const response = await fetch(url,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal,headers:{Accept:accept}});
@@ -54,6 +70,8 @@ export async function runCheck(check:Check, signal:AbortSignal):Promise<string> 
   }
   const start = performance.now();
   const bytes = await Promise.all(Array.from({length:16},(_,i)=>sample(i)));
-  const rate = 8*bytes.reduce((sum,n)=>sum+n,0)/Math.max(1,performance.now()-start)/1000;
-  return `${rate.toFixed(1)} Mb/s · descarga estimada desde VELYXORA`;
+  const total=bytes.reduce((sum,n)=>sum+n,0);
+  const duration=Math.max(1,performance.now()-start);
+  const rate = 8*total/duration/1000;
+  return `${rate.toFixed(1)} Mb/s · ${Math.round(total/1024)} KiB en ${Math.round(duration)} ms desde VELYXORA`;
 }

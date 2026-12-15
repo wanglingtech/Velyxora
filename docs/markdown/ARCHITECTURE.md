@@ -1,5 +1,24 @@
 # VELYXORA — System Architecture & Design
 
+## Separación del navegador y el equipo local
+
+Web Studio se abre en el shell o en `/tools/web-studio?workspace=full`.
+El prototipo recibe las fuentes por un `MessageChannel` verificado en un
+iframe sin `allow-same-origin`. El almacenamiento del prototipo es temporal
+y distinto del borrador del editor. La política del documento aislado no
+se aplica a la página principal.
+
+Los recursos públicos están separados por responsabilidad:
+`frontend/public/studio/` contiene `frame.html`, `frame.css` y `frame.js`
+(sin estilos ni scripts incrustados); `frontend/public/downloads/windows/`
+contiene el lector `velyxora-disks.ps1`. La ruta especial
+`/studio/frame.html` recibe su propia CSP en `frontend/vercel.json` y
+`backend/src/app.ts`, y el resto de archivos públicos usa la política normal.
+
+Redes usa WebRTC directo y APIs del navegador. Los [informes de hardware](HARDWARE.md)
+se leen localmente. El lector de Windows no escucha puertos. Bridge para
+escáneres sigue [planificado](ROADMAP.md).
+
 ## Free & open source model
 
 El código está bajo AGPLv3. VELYXORA es gratuito: no hay planes, créditos,
