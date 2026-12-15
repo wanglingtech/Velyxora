@@ -60,7 +60,9 @@ const FONT_BODY = "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif";
 const FONT_MONO = "'JetBrains Mono', ui-monospace, monospace";
 
 // Palettes taken verbatim from docs/themes/*.md. Every theme also ships an
-// ambient SVG in frontend/public/svg/themes/<id>/ambient.svg.
+// ambient SVG in frontend/public/svg/themes/<id>/ambient.svg. This is a
+// declarative table: the token names repeat on purpose and only the values
+// change, so it is excluded from Sonar CPD in .sonarcloud.properties.
 export const THEMES: ThemeDefinition[] = [
   {
     id: 'velyxora',
