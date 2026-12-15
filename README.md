@@ -46,6 +46,16 @@ still change.
 
 Tools are grouped by area in `frontend/src/registry/tools.ts`:
 
+- **[Networks](https://velyxora.vercel.app/category/network)** — HTTP diagnostics,
+  DNS and IP checks, Wi-Fi reports, router CSV, Bluetooth LE and direct WebRTC transfers.
+- **[Peripherals](https://velyxora.vercel.app/category/devices)** — camera, mic,
+  stereo, keyboard and pointer, gamepads, display, USB/serial/HID and
+  [disk health](docs/markdown/HARDWARE.md) via Windows or smartctl reports.
+- **[Web Studio](https://velyxora.vercel.app/tools/web-studio?workspace=full)** —
+  dedicated editor tab, full-screen sandbox, console, HTML/CSS/JS projects,
+  browser library cache, standalone HTML and ZIP with a local Node.js server.
+- **Libraries and archives** — Unicode emoji, icon collections, WhatsApp
+  stickers, ZIP and 7z packs.
 - **Images** — PNG/JPG/WebP conversion, compression, resizing, cropping,
   filters, watermarking, SVG rasterization, base64 export, favicons, color
   extraction and a 512×512 sticker maker.
@@ -381,7 +391,9 @@ acceptance by the maintainer.
 
 ## Roadmap
 
-The roadmap lives in [docs/markdown/TODO.md](docs/markdown/TODO.md). Highlights include wiring
+The [product roadmap](docs/markdown/ROADMAP.md) covers scanning and Bridge,
+SVG, SQL diagrams, UML and CV editing. See [engineering tasks](docs/markdown/TODO.md)
+and [implementation status](docs/markdown/IMPLEMENTATION_STATUS.md). Highlights include wiring
 cancellation through running native processes, expanding real tool coverage,
 and accessibility/responsive polish. A roadmap item is not implemented merely
 because it is listed.

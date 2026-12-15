@@ -50,7 +50,8 @@ componentes, audio y reglas de rendimiento propias.
 | `ChristmasScene.tsx` | Orquestador; retorna `null` fuera del tema |
 | `ChristmasSnowfall.tsx` | Nieve en canvas con capas de profundidad |
 | `ChristmasGarland.tsx` | 16 bombillas de colores bajo la barra superior |
-| `ChristmasTree.tsx` | Árbol SVG fijo abajo a la izquierda con 20 luces |
+| `ChristmasTree.tsx` | `/svg/arbolnavidad.svg`, abajo a la izquierda en Inicio |
+| `ChristmasScene.tsx` | `/svg/chimenea.svg`, abajo a la derecha en Inicio |
 | `SantaSleighFlyby.tsx` | SVG de Papá Noel con trineo, renos y estelas |
 | `ChristmasCarolControl.tsx` | Botón flotante para reproducir/silenciar |
 | `useChristmasCarol.ts` | Villancico sintetizado con Web Audio |
@@ -72,7 +73,7 @@ componentes, audio y reglas de rendimiento propias.
 | Nieve · píxeles | `devicePixelRatio` máx. 1.5 |
 | Pausa | Al ocultar la pestaña se cancela el `requestAnimationFrame` |
 | Guirnalda | 8 bombillas visibles en móvil (CSS), 16 en pantallas grandes |
-| Árbol | Oculto bajo 640 px y en landscape de altura ≤ 560 px |
+| Árbol y chimenea | SVG transparentes; ocultos con movimiento reducido o impresión |
 | Glow | Círculos SVG estáticos en lugar de `drop-shadow` |
 | Trineo | `transform` + `will-change`; sin filtros por frame |
 | Nieve duplicada | Si el efecto ambiental es `snow`, se suprime el canvas genérico |
@@ -80,11 +81,11 @@ componentes, audio y reglas de rendimiento propias.
 
 ## Responsive
 
-- **360×640 / 390×844**: trineo 240 px, sin árbol lateral, control de villancico
+- **360×640 / 390×844**: trineo hasta 310 px, árbol y chimenea de 27vw, control de villancico
   compacto con safe-area inferior, guirnalda reducida.
-- **768×1024**: árbol compacto (80 px), guirnalda completa.
-- **844×390 (landscape)**: árbol oculto por altura; trineo bajo la barra.
-- **1920×1080**: árbol 112 px, trineo hasta 420 px, sin desbordes.
+- **768×1024**: árbol y chimenea de 21vw, guirnalda completa.
+- **844×390 (landscape)**: decoraciones inferiores de 25vh; trineo bajo la barra.
+- **1920×1080**: árbol y chimenea de 300 px, trineo hasta 510 px.
 
 ## Accesibilidad
 

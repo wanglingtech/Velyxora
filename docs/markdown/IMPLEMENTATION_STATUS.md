@@ -1,5 +1,26 @@
 # VELYXORA — Tool Implementation Status Matrix
 
+## Catálogo público — fase 9.1
+
+93 herramientas agrupadas por `getToolsForGroup` en 10 categorías. La
+presencia en el catálogo no garantiza soporte de hardware o backend.
+
+| Ruta bajo `/category/` | Cantidad | Cobertura |
+|---|---:|---|
+| `devices` | 8 | Cámara, micrófono, altavoces, teclado/ratón, gamepad, pantalla, salud de discos y puertos |
+| `network` | 4 | Diagnóstico, Wi-Fi e inventario, BLE y envío local |
+| `multimedia` | 12 | Audio, vídeo y descarga |
+| `documents` | 11 | Documentos y PDF |
+| `audio-speech` | 6 | Voz y audio |
+| `images` | 26 | Imagen e iconos |
+| `whatsapp` | 4 | Enlaces y stickers |
+| `converters` | 7 | Conversión de datos y unidades |
+| `utilities` | 8 | Utilidades, emojis, QR y archivos |
+| `dev-tools` | 7 | Código, seguridad y Web Studio |
+
+Ver [guía de hardware](HARDWARE.md) y [fases pendientes](ROADMAP.md).
+Las secciones siguientes son auditorías históricas.
+
 ## Fase Auth + PostgreSQL + Admin Beta (modelo comercial RETIRADO)
 
 > Planes, créditos, ledger y pagos fueron retirados. VELYXORA es gratuito y

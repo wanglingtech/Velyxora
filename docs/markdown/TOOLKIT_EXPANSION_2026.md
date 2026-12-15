@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 9 implementadas; fase 10 pendiente**
+> Estado global: **Fases 1 a 9.1 implementadas; fase 10 pendiente**
 
 ## 1. Objetivo
 
@@ -60,6 +60,7 @@ cerrar la anterior.
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ✅ Completada |
 | 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | ✅ Implementada |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(studio): add isolated web prototyping and local projects` | ✅ Implementada |
+| 9.1 | Pantalla completa, salud de discos, Wi-Fi, BLE y escena navideña | [Guía de uso](HARDWARE.md) | ✅ Implementada |
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
 | 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ⏳ Pendiente |
 | 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ⏳ Pendiente |
@@ -343,7 +344,7 @@ requiere hardware y permisos del entorno local.
 ### Fase 9 — Periféricos + editor
 
 `/category/devices`: ocho pruebas locales. La cámara y el micrófono se activan
-por separado. El disco usa 1 MiB temporal en OPFS. USB, serie e HID muestran
+por separado. El disco admite informes Windows/SMART y una prueba independiente de 1 MiB temporal en OPFS. USB, serie e HID muestran
 identificación y BLE consulta servicios. La disponibilidad depende del equipo,
 HTTPS y permisos. Validar con periféricos reales en cada sistema antes de
 afirmar compatibilidad completa.
@@ -374,6 +375,19 @@ Conservar borradores, clases reutilizables y exportación del prototipo.
 - Editor HTML/CSS/JS en iframe sandbox sin `allow-same-origin`; consola,
   plantillas, import/export y descarga.
 - Clases CSS reutilizables: tarjeta, centro y mosaico.
+
+### Fase 9.1 — Correcciones de uso real
+
+`/tools/web-studio?workspace=full` abre el editor sin navegación. Elige vista
+dividida, solo código o solo resultado. La consola se puede plegar y el
+resultado admite pantalla completa. Pega HTML completo, CSS y JS por separado;
+`styles.css` y `app.js` se sustituyen en la exportación. El prototipo tiene
+un `localStorage` temporal (métodos, 512 KiB) entre ejecuciones de la pestaña,
+sin acceso al origen de VELYXORA. Al recargar se pierde; el borrador de código
+se conserva. El almacenamiento no se incluye en la exportación.
+
+[Discos y Redes](HARDWARE.md) · [Escena navideña](../themes/christmas.md) ·
+[Catálogo](IMPLEMENTATION_STATUS.md) · [Hoja de ruta](ROADMAP.md)
 
 ### Fase 10 — Digitalización con VELYXORA Bridge
 
