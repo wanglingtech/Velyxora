@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 8 completadas; estabilización 8.1 antes de la fase 9**
+> Estado global: **Fases 1 a 8.1 implementadas; fase 9 pendiente**
 
 ## 1. Objetivo
 
@@ -58,13 +58,16 @@ cerrar la anterior.
 | 6 | Stickers WhatsApp avanzados | `feat(whatsapp): add animated, sound and GIF stickers` | ✅ Completada |
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ✅ Completada |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ✅ Completada |
-| 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | En validación |
+| 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | ✅ Implementada |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
 | 11 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
 
 **Publicación:** trabajar en `phase/<fase>` con commits normales en GitHub.
-Vercel omite esas ramas. Un PR a `main` al cerrar la fase tras validar CI.
+Vercel omite esas ramas y `dependabot/**`. Fusionar un PR a `main` al cerrar
+la fase tras validar CI. La regla 29613227 exige la compilación aislada de
+GitHub Actions con la rama actualizada. Conservar el nombre del trabajo
+`Build Frontend Only (Vercel Simulation)` o actualizar también la regla.
 Comprobar el SHA en producción, `/tools/local-share`, `/art/catalog.json` y
 `/art/emoji/1F600.svg`. Si falla, restaurar la última versión funcional en
 Vercel y corregir mediante PR. Configurar Oracle Cloud al finalizar las fases.
