@@ -1,0 +1,1021 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1275" height="425" viewBox="-75 35 1275 425">
+  <title>Papá Noel y sus renos — vuelo animado</title>
+  <desc>Cinco renos galopando, Papá Noel animado y trineo oscilante sobre fondo transparente.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0%" stop-color="#fff4c2"/>
+      <stop offset="22%" stop-color="#f9d976"/>
+      <stop offset="45%" stop-color="#b77920"/>
+      <stop offset="65%" stop-color="#ffe8a3"/>
+      <stop offset="100%" stop-color="#76410e"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b70"/>
+      <stop offset="30%" stop-color="#d51d37"/>
+      <stop offset="70%" stop-color="#920c22"/>
+      <stop offset="100%" stop-color="#420715"/>
+    </linearGradient>
+    <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="20%" stop-color="#d91936"/>
+      <stop offset="60%" stop-color="#8a0928"/>
+      <stop offset="100%" stop-color="#300819"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#9aafc4"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".35" cy=".3">
+      <stop offset="0%" stop-color="#ffe2c2"/>
+      <stop offset="65%" stop-color="#e8a17e"/>
+      <stop offset="100%" stop-color="#ad6048"/>
+    </radialGradient>
+    <linearGradient id="leather" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#52515d"/>
+      <stop offset="45%" stop-color="#211e29"/>
+      <stop offset="100%" stop-color="#090a12"/>
+    </linearGradient>
+    <linearGradient id="deerCoat" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0%" stop-color="#eac19a"/>
+      <stop offset="25%" stop-color="#b58054"/>
+      <stop offset="65%" stop-color="#835033"/>
+      <stop offset="100%" stop-color="#40271f"/>
+    </linearGradient>
+    <linearGradient id="deerNeck" x1="0" y1="0" x2="1" y2=".6">
+      <stop offset="0%" stop-color="#754329"/>
+      <stop offset="45%" stop-color="#bc8b64"/>
+      <stop offset="75%" stop-color="#f0d2af"/>
+      <stop offset="100%" stop-color="#986545"/>
+    </linearGradient>
+    <linearGradient id="antler" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0d9b9"/>
+      <stop offset="50%" stop-color="#b79676"/>
+      <stop offset="100%" stop-color="#664936"/>
+    </linearGradient>
+    <linearGradient id="sack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ddaf77"/>
+      <stop offset="50%" stop-color="#99643d"/>
+      <stop offset="100%" stop-color="#472819"/>
+    </linearGradient>
+    <linearGradient id="giftGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="40%" stop-color="#13865d"/>
+      <stop offset="100%" stop-color="#043a32"/>
+    </linearGradient>
+    <linearGradient id="giftBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="40%" stop-color="#3561bc"/>
+      <stop offset="100%" stop-color="#182755"/>
+    </linearGradient>
+    <linearGradient id="giftPurple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8b4fe"/>
+      <stop offset="40%" stop-color="#9333ea"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%">
+      <feDropShadow dx="3" dy="9" stdDeviation="8" flood-color="#020617" flood-opacity=".55"/>
+    </filter>
+    <g id="star">
+      <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8                Q-1 1 -8 0 Q-1 -1 0 -8Z" fill="#fff8db"/>
+      <circle r="1.8" fill="#ffffff"/>
+    </g>
+    <g id="presentGreen">
+      <rect width="62" height="58" rx="3" fill="url(#giftGreen)"/>
+      <path d="M62 0 L77 -12 L77 46 L62 58Z" fill="#074736"/>
+      <path d="M0 0 L15 -12 L77 -12 L62 0Z" fill="#60c8a2"/>
+      <rect x="-3" y="-3" width="68" height="12" rx="2" fill="#259d73"/>
+      <rect x="25" y="-3" width="12" height="61" fill="url(#gold)"/>
+      <path d="M25 -3 L40 -15 L52 -15 L37 -3Z" fill="#ffeab1"/>
+      <path d="M31 -4 C-3 -8 9 -34 29 -15                L32 -5 C65 -37 75 -8 32 -4Z" fill="url(#gold)"/>
+      <path d="M31 -4 L15 16 L29 10 L35 18 L39 -4" fill="#d5a23f"/>
+      <path d="M5 12 V49" stroke="#ffffff" stroke-opacity=".2"/>
+    </g>
+    <g id="presentBlue">
+      <rect width="62" height="58" rx="3" fill="url(#giftBlue)"/>
+      <path d="M62 0 L77 -12 L77 46 L62 58Z" fill="#122e69"/>
+      <path d="M0 0 L15 -12 L77 -12 L62 0Z" fill="#86b4f0"/>
+      <rect x="-3" y="-3" width="68" height="12" rx="2" fill="#4b83de"/>
+      <rect x="25" y="-3" width="12" height="61" fill="url(#fur)"/>
+      <path d="M25 -3 L40 -15 L52 -15 L37 -3Z" fill="#e6f1ff"/>
+      <path d="M31 -4 C-3 -8 9 -34 29 -15                L32 -5 C65 -37 75 -8 32 -4Z" fill="url(#fur)"/>
+      <path d="M31 -4 L15 16 L29 10 L35 18 L39 -4" fill="#b9d0eb"/>
+    </g>
+    <g id="presentPurple">
+      <rect width="62" height="58" rx="3" fill="url(#giftPurple)"/>
+      <path d="M62 0 L77 -12 L77 46 L62 58Z" fill="#50148c"/>
+      <path d="M0 0 L15 -12 L77 -12 L62 0Z" fill="#c084fc"/>
+      <rect x="-3" y="-3" width="68" height="12" rx="2" fill="#a855f7"/>
+      <rect x="25" y="-3" width="12" height="61" fill="url(#gold)"/>
+      <path d="M25 -3 L40 -15 L52 -15 L37 -3Z" fill="#ffeab1"/>
+      <path d="M31 -4 C-3 -8 9 -34 29 -15                L32 -5 C65 -37 75 -8 32 -4Z" fill="url(#gold)"/>
+    </g>
+    <g id="presentRed">
+      <rect width="62" height="58" rx="3" fill="url(#red)"/>
+      <path d="M62 0 L77 -12 L77 46 L62 58Z" fill="#780d29"/>
+      <path d="M0 0 L15 -12 L77 -12 L62 0Z" fill="#ff8793"/>
+      <rect x="-3" y="-3" width="68" height="12" rx="2" fill="#e5324d"/>
+      <rect x="25" y="-3" width="12" height="61" fill="url(#gold)"/>
+      <rect y="25" width="62" height="9" fill="url(#gold)"/>
+      <path d="M31 -4 C-3 -8 9 -34 29 -15                L32 -5 C65 -37 75 -8 32 -4Z" fill="url(#gold)"/>
+    </g>
+    <g id="reindeer-0">
+      <!-- Patas posteriores lejanas -->
+      <g id="far-leg-0-0">
+        <animateTransform attributeName="transform" type="rotate" values="0 40 74;18 40 74;-12 40 74;-23 40 74;0 40 74" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+        <path d="M40 74                Q27 100 6 105                L-22 128 L-18 139                L14 118 Q39 111 55 87Z" fill="#513323"/>
+        <path d="M-24 127 L-15 136 L-24 145                L-36 139Z" fill="#242027"/>
+      </g>
+      <g id="far-leg-1-0">
+        <animateTransform attributeName="transform" type="rotate" values="0 107 76;-20 107 76;12 107 76;22 107 76;0 107 76" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+        <path d="M107 76 Q119 96 137 104                L163 91 L169 98                L142 120 Q125 118 101 99Z" fill="#563a2b"/>
+        <path d="M160 91 L171 90 L179 98 L168 104Z" fill="#25212a"/>
+      </g>
+      <!-- Cola -->
+      <g id="tail-0">
+        <animateTransform attributeName="transform" type="rotate" values="0 14 47;12 14 47;0 14 47;-12 14 47;0 14 47" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+        <path d="M14 47 Q-8 23 -20 32                Q-12 52 16 60Z" fill="url(#deerCoat)"/>
+        <path d="M-20 32 Q-15 46 -7 47                L-2 40Z" fill="#d7bea3"/>
+      </g>
+      <!-- Torso -->
+      <path d="M5 50                C15 25 56 28 77 32                C102 35 111 26 126 30                C148 34 151 57 138 73                C115 93 88 91 65 88                C33 96 8 78 5 50Z" fill="url(#deerCoat)" stroke="#61422c" stroke-width="1"/>
+      <path d="M17 43 Q58 21 105 39" fill="none" stroke="#f9d9b7" stroke-width="3" stroke-opacity=".45"/>
+      <path d="M22 67 Q64 91 108 76                Q84 96 51 88 Q29 83 22 67Z" fill="#ddbb94" opacity=".65"/>
+      <!-- Musculatura y pelaje -->
+      <path d="M28 45 Q12 65 38 79                M48 37 Q35 53 51 74                M90 43 Q111 54 99 75" fill="none" stroke="#694329" stroke-width="2" opacity=".4"/>
+      <g fill="none" stroke="#e4b88f" stroke-width="1" opacity=".4">
+        <path d="M40 41 l12 4 M42 46 l15 5"/>
+        <path d="M64 38 l14 5 M65 44 l15 4"/>
+        <path d="M22 55 l13 8 M25 60 l10 7"/>
+        <path d="M78 70 l14 -5 M81 75 l14 -5"/>
+        <path d="M110 43 l9 8 M111 49 l10 8"/>
+      </g>
+      <!-- Pata posterior cercana -->
+      <g id="hind-leg-0">
+        <animateTransform attributeName="transform" type="rotate" values="0 35 70;-26 35 70;-8 35 70;24 35 70;0 35 70" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+        <path d="M35 67                C24 67 22 82 33 91                L58 108 L39 134                L47 141 L76 112                Q80 106 72 100                L51 76Z" fill="url(#deerCoat)" stroke="#6a462f" stroke-width="1"/>
+        <path d="M37 131 L49 138 L48 148                L33 144 L31 138Z" fill="url(#leather)"/>
+      </g>
+      <!-- Pata delantera cercana -->
+      <g id="front-leg-0">
+        <animateTransform attributeName="transform" type="rotate" values="0 119 66;28 119 66;4 119 66;-26 119 66;0 119 66" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+        <path d="M119 62                Q101 68 113 89                L143 116 L176 119                L179 109 L149 105                L135 80 Q139 66 119 62Z" fill="url(#deerCoat)" stroke="#65422d"/>
+        <path d="M173 108 L184 109 L188 119                L174 123Z" fill="url(#leather)"/>
+      </g>
+      <!-- Cuello -->
+      <path d="M105 57                Q118 38 123 10                Q129 -12 147 -19                L161 -6                Q142 18 150 36                Q155 63 133 78                Q114 77 105 57Z" fill="url(#deerNeck)"/>
+      <path d="M146 -6                Q132 15 137 36                L127 57 Q152 45 151 26Z" fill="#efcfad" opacity=".8"/>
+      <g stroke="#f4d2a9" stroke-width="1" stroke-linecap="round" opacity=".5">
+        <path d="M130 4 l-5 14 M136 4 l-5 17"/>
+        <path d="M127 24 l-6 13 M132 27 l-7 14"/>
+        <path d="M130 41 l-8 15 M135 43 l-7 14"/>
+      </g>
+      <!-- Oreja trasera -->
+      <path d="M145 -14 Q126 -38 117 -33                Q118 -12 139 -6Z" fill="#9e6f4f"/>
+      <path d="M137 -15 L122 -29                Q122 -17 137 -10Z" fill="#c69b90"/>
+      <!-- Cornamentas posteriores -->
+      <g fill="none" stroke="#8c715b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M148 -17 Q126 -43 130 -67                  Q132 -88 113 -105" stroke-width="7"/>
+        <path d="M130 -61 Q111 -67 99 -86                  M132 -75 Q146 -89 138 -109                  M122 -92 L102 -103" stroke-width="5"/>
+      </g>
+      <!-- Cornamenta principal -->
+      <g fill="none" stroke="url(#antler)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M155 -19                  Q147 -43 150 -59                  Q157 -83 147 -104                  L139 -121" stroke-width="8"/>
+        <path d="M151 -44 Q171 -61 177 -80                  L175 -98" stroke-width="5"/>
+        <path d="M153 -65 Q134 -73 125 -90                  L122 -106" stroke-width="5"/>
+        <path d="M150 -91 Q170 -107 164 -127" stroke-width="4.5"/>
+        <path d="M176 -78 L190 -90                  M128 -83 L108 -91                  M147 -106 L130 -119" stroke-width="3.5"/>
+      </g>
+      <path d="M155 -20 Q148 -45 152 -60                Q159 -82 148 -104" fill="none" stroke="#fff1d9" stroke-opacity=".4" stroke-width="1.5"/>
+      <!-- Cabeza -->
+      <path d="M137 -15                Q145 -30 164 -24                Q179 -20 182 -7                L200 5                Q207 12 200 22                Q181 30 163 13                Q143 17 136 2Z" fill="url(#deerCoat)" stroke="#66432f" stroke-width="1"/>
+      <!-- Oreja delantera -->
+      <path d="M151 -15 Q150 -43 169 -47                Q178 -25 157 -13Z" fill="url(#deerCoat)"/>
+      <path d="M156 -21 Q155 -34 165 -40                Q169 -27 156 -21Z" fill="#d9a29b"/>
+      <!-- Hocico -->
+      <path d="M175 -1 L198 6                Q207 12 198 23                Q182 26 173 13Z" fill="#dbba98"/>
+      <ellipse cx="199" cy="10" rx="8" ry="6" fill="#29222a"/>
+      <ellipse cx="197" cy="8" rx="3" ry="1.6" fill="#b9a4a2"/>
+      <path d="M183 19 Q192 22 199 17" fill="none" stroke="#4b342b" stroke-width="1.5"/>
+      <!-- Ojo -->
+      <path d="M163 -9 Q170 -15 178 -7                Q170 0 163 -9Z" fill="#30221f"/>
+      <ellipse cx="171" cy="-8" rx="3.3" ry="4" fill="#110e13"/>
+      <circle cx="172" cy="-10" r="1.6" fill="#ffffff"/>
+      <path d="M162 -13 Q170 -19 179 -12" fill="none" stroke="#503322" stroke-width="2"/>
+      <!-- Arnés corporal -->
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#510b1c" stroke-width="14"/>
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#c5293e" stroke-width="8"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#570c21" stroke-width="12"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#da354e" stroke-width="6"/>
+      <!-- Hebilla -->
+      <rect x="81" y="52" width="15" height="18" rx="2" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M84 60 H94" stroke="#ffe2a1" stroke-width="2"/>
+      <!-- Cascabeles -->
+      <g fill="url(#gold)" stroke="#91601f">
+        <circle cx="122" cy="35" r="5"/>
+        <circle cx="133" cy="40" r="5.5"/>
+        <circle cx="145" cy="36" r="5"/>
+        <circle cx="93" cy="80" r="4"/>
+      </g>
+      <g stroke="#5c3915" stroke-width="1.4">
+        <path d="M119 36 l6 1"/>
+        <path d="M129 42 l8 0"/>
+        <path d="M142 37 l6 0"/>
+      </g>
+      <!-- Brida -->
+      <path d="M157 -16 Q162 6 179 17                L194 17 M169 1 L193 7" fill="none" stroke="#64172a" stroke-width="3"/>
+      <circle cx="178" cy="17" r="4.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+    <g id="reindeer-1">
+      <!-- Patas posteriores lejanas -->
+      <g id="far-leg-0-1">
+        <animateTransform attributeName="transform" type="rotate" values="0 40 74;18 40 74;-12 40 74;-23 40 74;0 40 74" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+        <path d="M40 74                Q27 100 6 105                L-22 128 L-18 139                L14 118 Q39 111 55 87Z" fill="#513323"/>
+        <path d="M-24 127 L-15 136 L-24 145                L-36 139Z" fill="#242027"/>
+      </g>
+      <g id="far-leg-1-1">
+        <animateTransform attributeName="transform" type="rotate" values="0 107 76;-20 107 76;12 107 76;22 107 76;0 107 76" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+        <path d="M107 76 Q119 96 137 104                L163 91 L169 98                L142 120 Q125 118 101 99Z" fill="#563a2b"/>
+        <path d="M160 91 L171 90 L179 98 L168 104Z" fill="#25212a"/>
+      </g>
+      <!-- Cola -->
+      <g id="tail-1">
+        <animateTransform attributeName="transform" type="rotate" values="0 14 47;12 14 47;0 14 47;-12 14 47;0 14 47" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+        <path d="M14 47 Q-8 23 -20 32                Q-12 52 16 60Z" fill="url(#deerCoat)"/>
+        <path d="M-20 32 Q-15 46 -7 47                L-2 40Z" fill="#d7bea3"/>
+      </g>
+      <!-- Torso -->
+      <path d="M5 50                C15 25 56 28 77 32                C102 35 111 26 126 30                C148 34 151 57 138 73                C115 93 88 91 65 88                C33 96 8 78 5 50Z" fill="url(#deerCoat)" stroke="#61422c" stroke-width="1"/>
+      <path d="M17 43 Q58 21 105 39" fill="none" stroke="#f9d9b7" stroke-width="3" stroke-opacity=".45"/>
+      <path d="M22 67 Q64 91 108 76                Q84 96 51 88 Q29 83 22 67Z" fill="#ddbb94" opacity=".65"/>
+      <!-- Musculatura y pelaje -->
+      <path d="M28 45 Q12 65 38 79                M48 37 Q35 53 51 74                M90 43 Q111 54 99 75" fill="none" stroke="#694329" stroke-width="2" opacity=".4"/>
+      <g fill="none" stroke="#e4b88f" stroke-width="1" opacity=".4">
+        <path d="M40 41 l12 4 M42 46 l15 5"/>
+        <path d="M64 38 l14 5 M65 44 l15 4"/>
+        <path d="M22 55 l13 8 M25 60 l10 7"/>
+        <path d="M78 70 l14 -5 M81 75 l14 -5"/>
+        <path d="M110 43 l9 8 M111 49 l10 8"/>
+      </g>
+      <!-- Pata posterior cercana -->
+      <g id="hind-leg-1">
+        <animateTransform attributeName="transform" type="rotate" values="0 35 70;-26 35 70;-8 35 70;24 35 70;0 35 70" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+        <path d="M35 67                C24 67 22 82 33 91                L58 108 L39 134                L47 141 L76 112                Q80 106 72 100                L51 76Z" fill="url(#deerCoat)" stroke="#6a462f" stroke-width="1"/>
+        <path d="M37 131 L49 138 L48 148                L33 144 L31 138Z" fill="url(#leather)"/>
+      </g>
+      <!-- Pata delantera cercana -->
+      <g id="front-leg-1">
+        <animateTransform attributeName="transform" type="rotate" values="0 119 66;28 119 66;4 119 66;-26 119 66;0 119 66" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+        <path d="M119 62                Q101 68 113 89                L143 116 L176 119                L179 109 L149 105                L135 80 Q139 66 119 62Z" fill="url(#deerCoat)" stroke="#65422d"/>
+        <path d="M173 108 L184 109 L188 119                L174 123Z" fill="url(#leather)"/>
+      </g>
+      <!-- Cuello -->
+      <path d="M105 57                Q118 38 123 10                Q129 -12 147 -19                L161 -6                Q142 18 150 36                Q155 63 133 78                Q114 77 105 57Z" fill="url(#deerNeck)"/>
+      <path d="M146 -6                Q132 15 137 36                L127 57 Q152 45 151 26Z" fill="#efcfad" opacity=".8"/>
+      <g stroke="#f4d2a9" stroke-width="1" stroke-linecap="round" opacity=".5">
+        <path d="M130 4 l-5 14 M136 4 l-5 17"/>
+        <path d="M127 24 l-6 13 M132 27 l-7 14"/>
+        <path d="M130 41 l-8 15 M135 43 l-7 14"/>
+      </g>
+      <!-- Oreja trasera -->
+      <path d="M145 -14 Q126 -38 117 -33                Q118 -12 139 -6Z" fill="#9e6f4f"/>
+      <path d="M137 -15 L122 -29                Q122 -17 137 -10Z" fill="#c69b90"/>
+      <!-- Cornamentas posteriores -->
+      <g fill="none" stroke="#8c715b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M148 -17 Q126 -43 130 -67                  Q132 -88 113 -105" stroke-width="7"/>
+        <path d="M130 -61 Q111 -67 99 -86                  M132 -75 Q146 -89 138 -109                  M122 -92 L102 -103" stroke-width="5"/>
+      </g>
+      <!-- Cornamenta principal -->
+      <g fill="none" stroke="url(#antler)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M155 -19                  Q147 -43 150 -59                  Q157 -83 147 -104                  L139 -121" stroke-width="8"/>
+        <path d="M151 -44 Q171 -61 177 -80                  L175 -98" stroke-width="5"/>
+        <path d="M153 -65 Q134 -73 125 -90                  L122 -106" stroke-width="5"/>
+        <path d="M150 -91 Q170 -107 164 -127" stroke-width="4.5"/>
+        <path d="M176 -78 L190 -90                  M128 -83 L108 -91                  M147 -106 L130 -119" stroke-width="3.5"/>
+      </g>
+      <path d="M155 -20 Q148 -45 152 -60                Q159 -82 148 -104" fill="none" stroke="#fff1d9" stroke-opacity=".4" stroke-width="1.5"/>
+      <!-- Cabeza -->
+      <path d="M137 -15                Q145 -30 164 -24                Q179 -20 182 -7                L200 5                Q207 12 200 22                Q181 30 163 13                Q143 17 136 2Z" fill="url(#deerCoat)" stroke="#66432f" stroke-width="1"/>
+      <!-- Oreja delantera -->
+      <path d="M151 -15 Q150 -43 169 -47                Q178 -25 157 -13Z" fill="url(#deerCoat)"/>
+      <path d="M156 -21 Q155 -34 165 -40                Q169 -27 156 -21Z" fill="#d9a29b"/>
+      <!-- Hocico -->
+      <path d="M175 -1 L198 6                Q207 12 198 23                Q182 26 173 13Z" fill="#dbba98"/>
+      <ellipse cx="199" cy="10" rx="8" ry="6" fill="#29222a"/>
+      <ellipse cx="197" cy="8" rx="3" ry="1.6" fill="#b9a4a2"/>
+      <path d="M183 19 Q192 22 199 17" fill="none" stroke="#4b342b" stroke-width="1.5"/>
+      <!-- Ojo -->
+      <path d="M163 -9 Q170 -15 178 -7                Q170 0 163 -9Z" fill="#30221f"/>
+      <ellipse cx="171" cy="-8" rx="3.3" ry="4" fill="#110e13"/>
+      <circle cx="172" cy="-10" r="1.6" fill="#ffffff"/>
+      <path d="M162 -13 Q170 -19 179 -12" fill="none" stroke="#503322" stroke-width="2"/>
+      <!-- Arnés corporal -->
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#510b1c" stroke-width="14"/>
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#c5293e" stroke-width="8"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#570c21" stroke-width="12"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#da354e" stroke-width="6"/>
+      <!-- Hebilla -->
+      <rect x="81" y="52" width="15" height="18" rx="2" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M84 60 H94" stroke="#ffe2a1" stroke-width="2"/>
+      <!-- Cascabeles -->
+      <g fill="url(#gold)" stroke="#91601f">
+        <circle cx="122" cy="35" r="5"/>
+        <circle cx="133" cy="40" r="5.5"/>
+        <circle cx="145" cy="36" r="5"/>
+        <circle cx="93" cy="80" r="4"/>
+      </g>
+      <g stroke="#5c3915" stroke-width="1.4">
+        <path d="M119 36 l6 1"/>
+        <path d="M129 42 l8 0"/>
+        <path d="M142 37 l6 0"/>
+      </g>
+      <!-- Brida -->
+      <path d="M157 -16 Q162 6 179 17                L194 17 M169 1 L193 7" fill="none" stroke="#64172a" stroke-width="3"/>
+      <circle cx="178" cy="17" r="4.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+    <g id="reindeer-2">
+      <!-- Patas posteriores lejanas -->
+      <g id="far-leg-0-2">
+        <animateTransform attributeName="transform" type="rotate" values="0 40 74;18 40 74;-12 40 74;-23 40 74;0 40 74" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+        <path d="M40 74                Q27 100 6 105                L-22 128 L-18 139                L14 118 Q39 111 55 87Z" fill="#513323"/>
+        <path d="M-24 127 L-15 136 L-24 145                L-36 139Z" fill="#242027"/>
+      </g>
+      <g id="far-leg-1-2">
+        <animateTransform attributeName="transform" type="rotate" values="0 107 76;-20 107 76;12 107 76;22 107 76;0 107 76" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+        <path d="M107 76 Q119 96 137 104                L163 91 L169 98                L142 120 Q125 118 101 99Z" fill="#563a2b"/>
+        <path d="M160 91 L171 90 L179 98 L168 104Z" fill="#25212a"/>
+      </g>
+      <!-- Cola -->
+      <g id="tail-2">
+        <animateTransform attributeName="transform" type="rotate" values="0 14 47;12 14 47;0 14 47;-12 14 47;0 14 47" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+        <path d="M14 47 Q-8 23 -20 32                Q-12 52 16 60Z" fill="url(#deerCoat)"/>
+        <path d="M-20 32 Q-15 46 -7 47                L-2 40Z" fill="#d7bea3"/>
+      </g>
+      <!-- Torso -->
+      <path d="M5 50                C15 25 56 28 77 32                C102 35 111 26 126 30                C148 34 151 57 138 73                C115 93 88 91 65 88                C33 96 8 78 5 50Z" fill="url(#deerCoat)" stroke="#61422c" stroke-width="1"/>
+      <path d="M17 43 Q58 21 105 39" fill="none" stroke="#f9d9b7" stroke-width="3" stroke-opacity=".45"/>
+      <path d="M22 67 Q64 91 108 76                Q84 96 51 88 Q29 83 22 67Z" fill="#ddbb94" opacity=".65"/>
+      <!-- Musculatura y pelaje -->
+      <path d="M28 45 Q12 65 38 79                M48 37 Q35 53 51 74                M90 43 Q111 54 99 75" fill="none" stroke="#694329" stroke-width="2" opacity=".4"/>
+      <g fill="none" stroke="#e4b88f" stroke-width="1" opacity=".4">
+        <path d="M40 41 l12 4 M42 46 l15 5"/>
+        <path d="M64 38 l14 5 M65 44 l15 4"/>
+        <path d="M22 55 l13 8 M25 60 l10 7"/>
+        <path d="M78 70 l14 -5 M81 75 l14 -5"/>
+        <path d="M110 43 l9 8 M111 49 l10 8"/>
+      </g>
+      <!-- Pata posterior cercana -->
+      <g id="hind-leg-2">
+        <animateTransform attributeName="transform" type="rotate" values="0 35 70;-26 35 70;-8 35 70;24 35 70;0 35 70" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+        <path d="M35 67                C24 67 22 82 33 91                L58 108 L39 134                L47 141 L76 112                Q80 106 72 100                L51 76Z" fill="url(#deerCoat)" stroke="#6a462f" stroke-width="1"/>
+        <path d="M37 131 L49 138 L48 148                L33 144 L31 138Z" fill="url(#leather)"/>
+      </g>
+      <!-- Pata delantera cercana -->
+      <g id="front-leg-2">
+        <animateTransform attributeName="transform" type="rotate" values="0 119 66;28 119 66;4 119 66;-26 119 66;0 119 66" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+        <path d="M119 62                Q101 68 113 89                L143 116 L176 119                L179 109 L149 105                L135 80 Q139 66 119 62Z" fill="url(#deerCoat)" stroke="#65422d"/>
+        <path d="M173 108 L184 109 L188 119                L174 123Z" fill="url(#leather)"/>
+      </g>
+      <!-- Cuello -->
+      <path d="M105 57                Q118 38 123 10                Q129 -12 147 -19                L161 -6                Q142 18 150 36                Q155 63 133 78                Q114 77 105 57Z" fill="url(#deerNeck)"/>
+      <path d="M146 -6                Q132 15 137 36                L127 57 Q152 45 151 26Z" fill="#efcfad" opacity=".8"/>
+      <g stroke="#f4d2a9" stroke-width="1" stroke-linecap="round" opacity=".5">
+        <path d="M130 4 l-5 14 M136 4 l-5 17"/>
+        <path d="M127 24 l-6 13 M132 27 l-7 14"/>
+        <path d="M130 41 l-8 15 M135 43 l-7 14"/>
+      </g>
+      <!-- Oreja trasera -->
+      <path d="M145 -14 Q126 -38 117 -33                Q118 -12 139 -6Z" fill="#9e6f4f"/>
+      <path d="M137 -15 L122 -29                Q122 -17 137 -10Z" fill="#c69b90"/>
+      <!-- Cornamentas posteriores -->
+      <g fill="none" stroke="#8c715b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M148 -17 Q126 -43 130 -67                  Q132 -88 113 -105" stroke-width="7"/>
+        <path d="M130 -61 Q111 -67 99 -86                  M132 -75 Q146 -89 138 -109                  M122 -92 L102 -103" stroke-width="5"/>
+      </g>
+      <!-- Cornamenta principal -->
+      <g fill="none" stroke="url(#antler)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M155 -19                  Q147 -43 150 -59                  Q157 -83 147 -104                  L139 -121" stroke-width="8"/>
+        <path d="M151 -44 Q171 -61 177 -80                  L175 -98" stroke-width="5"/>
+        <path d="M153 -65 Q134 -73 125 -90                  L122 -106" stroke-width="5"/>
+        <path d="M150 -91 Q170 -107 164 -127" stroke-width="4.5"/>
+        <path d="M176 -78 L190 -90                  M128 -83 L108 -91                  M147 -106 L130 -119" stroke-width="3.5"/>
+      </g>
+      <path d="M155 -20 Q148 -45 152 -60                Q159 -82 148 -104" fill="none" stroke="#fff1d9" stroke-opacity=".4" stroke-width="1.5"/>
+      <!-- Cabeza -->
+      <path d="M137 -15                Q145 -30 164 -24                Q179 -20 182 -7                L200 5                Q207 12 200 22                Q181 30 163 13                Q143 17 136 2Z" fill="url(#deerCoat)" stroke="#66432f" stroke-width="1"/>
+      <!-- Oreja delantera -->
+      <path d="M151 -15 Q150 -43 169 -47                Q178 -25 157 -13Z" fill="url(#deerCoat)"/>
+      <path d="M156 -21 Q155 -34 165 -40                Q169 -27 156 -21Z" fill="#d9a29b"/>
+      <!-- Hocico -->
+      <path d="M175 -1 L198 6                Q207 12 198 23                Q182 26 173 13Z" fill="#dbba98"/>
+      <ellipse cx="199" cy="10" rx="8" ry="6" fill="#29222a"/>
+      <ellipse cx="197" cy="8" rx="3" ry="1.6" fill="#b9a4a2"/>
+      <path d="M183 19 Q192 22 199 17" fill="none" stroke="#4b342b" stroke-width="1.5"/>
+      <!-- Ojo -->
+      <path d="M163 -9 Q170 -15 178 -7                Q170 0 163 -9Z" fill="#30221f"/>
+      <ellipse cx="171" cy="-8" rx="3.3" ry="4" fill="#110e13"/>
+      <circle cx="172" cy="-10" r="1.6" fill="#ffffff"/>
+      <path d="M162 -13 Q170 -19 179 -12" fill="none" stroke="#503322" stroke-width="2"/>
+      <!-- Arnés corporal -->
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#510b1c" stroke-width="14"/>
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#c5293e" stroke-width="8"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#570c21" stroke-width="12"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#da354e" stroke-width="6"/>
+      <!-- Hebilla -->
+      <rect x="81" y="52" width="15" height="18" rx="2" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M84 60 H94" stroke="#ffe2a1" stroke-width="2"/>
+      <!-- Cascabeles -->
+      <g fill="url(#gold)" stroke="#91601f">
+        <circle cx="122" cy="35" r="5"/>
+        <circle cx="133" cy="40" r="5.5"/>
+        <circle cx="145" cy="36" r="5"/>
+        <circle cx="93" cy="80" r="4"/>
+      </g>
+      <g stroke="#5c3915" stroke-width="1.4">
+        <path d="M119 36 l6 1"/>
+        <path d="M129 42 l8 0"/>
+        <path d="M142 37 l6 0"/>
+      </g>
+      <!-- Brida -->
+      <path d="M157 -16 Q162 6 179 17                L194 17 M169 1 L193 7" fill="none" stroke="#64172a" stroke-width="3"/>
+      <circle cx="178" cy="17" r="4.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+    <g id="reindeer-3">
+      <!-- Patas posteriores lejanas -->
+      <g id="far-leg-0-3">
+        <animateTransform attributeName="transform" type="rotate" values="0 40 74;18 40 74;-12 40 74;-23 40 74;0 40 74" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+        <path d="M40 74                Q27 100 6 105                L-22 128 L-18 139                L14 118 Q39 111 55 87Z" fill="#513323"/>
+        <path d="M-24 127 L-15 136 L-24 145                L-36 139Z" fill="#242027"/>
+      </g>
+      <g id="far-leg-1-3">
+        <animateTransform attributeName="transform" type="rotate" values="0 107 76;-20 107 76;12 107 76;22 107 76;0 107 76" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+        <path d="M107 76 Q119 96 137 104                L163 91 L169 98                L142 120 Q125 118 101 99Z" fill="#563a2b"/>
+        <path d="M160 91 L171 90 L179 98 L168 104Z" fill="#25212a"/>
+      </g>
+      <!-- Cola -->
+      <g id="tail-3">
+        <animateTransform attributeName="transform" type="rotate" values="0 14 47;12 14 47;0 14 47;-12 14 47;0 14 47" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+        <path d="M14 47 Q-8 23 -20 32                Q-12 52 16 60Z" fill="url(#deerCoat)"/>
+        <path d="M-20 32 Q-15 46 -7 47                L-2 40Z" fill="#d7bea3"/>
+      </g>
+      <!-- Torso -->
+      <path d="M5 50                C15 25 56 28 77 32                C102 35 111 26 126 30                C148 34 151 57 138 73                C115 93 88 91 65 88                C33 96 8 78 5 50Z" fill="url(#deerCoat)" stroke="#61422c" stroke-width="1"/>
+      <path d="M17 43 Q58 21 105 39" fill="none" stroke="#f9d9b7" stroke-width="3" stroke-opacity=".45"/>
+      <path d="M22 67 Q64 91 108 76                Q84 96 51 88 Q29 83 22 67Z" fill="#ddbb94" opacity=".65"/>
+      <!-- Musculatura y pelaje -->
+      <path d="M28 45 Q12 65 38 79                M48 37 Q35 53 51 74                M90 43 Q111 54 99 75" fill="none" stroke="#694329" stroke-width="2" opacity=".4"/>
+      <g fill="none" stroke="#e4b88f" stroke-width="1" opacity=".4">
+        <path d="M40 41 l12 4 M42 46 l15 5"/>
+        <path d="M64 38 l14 5 M65 44 l15 4"/>
+        <path d="M22 55 l13 8 M25 60 l10 7"/>
+        <path d="M78 70 l14 -5 M81 75 l14 -5"/>
+        <path d="M110 43 l9 8 M111 49 l10 8"/>
+      </g>
+      <!-- Pata posterior cercana -->
+      <g id="hind-leg-3">
+        <animateTransform attributeName="transform" type="rotate" values="0 35 70;-26 35 70;-8 35 70;24 35 70;0 35 70" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+        <path d="M35 67                C24 67 22 82 33 91                L58 108 L39 134                L47 141 L76 112                Q80 106 72 100                L51 76Z" fill="url(#deerCoat)" stroke="#6a462f" stroke-width="1"/>
+        <path d="M37 131 L49 138 L48 148                L33 144 L31 138Z" fill="url(#leather)"/>
+      </g>
+      <!-- Pata delantera cercana -->
+      <g id="front-leg-3">
+        <animateTransform attributeName="transform" type="rotate" values="0 119 66;28 119 66;4 119 66;-26 119 66;0 119 66" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+        <path d="M119 62                Q101 68 113 89                L143 116 L176 119                L179 109 L149 105                L135 80 Q139 66 119 62Z" fill="url(#deerCoat)" stroke="#65422d"/>
+        <path d="M173 108 L184 109 L188 119                L174 123Z" fill="url(#leather)"/>
+      </g>
+      <!-- Cuello -->
+      <path d="M105 57                Q118 38 123 10                Q129 -12 147 -19                L161 -6                Q142 18 150 36                Q155 63 133 78                Q114 77 105 57Z" fill="url(#deerNeck)"/>
+      <path d="M146 -6                Q132 15 137 36                L127 57 Q152 45 151 26Z" fill="#efcfad" opacity=".8"/>
+      <g stroke="#f4d2a9" stroke-width="1" stroke-linecap="round" opacity=".5">
+        <path d="M130 4 l-5 14 M136 4 l-5 17"/>
+        <path d="M127 24 l-6 13 M132 27 l-7 14"/>
+        <path d="M130 41 l-8 15 M135 43 l-7 14"/>
+      </g>
+      <!-- Oreja trasera -->
+      <path d="M145 -14 Q126 -38 117 -33                Q118 -12 139 -6Z" fill="#9e6f4f"/>
+      <path d="M137 -15 L122 -29                Q122 -17 137 -10Z" fill="#c69b90"/>
+      <!-- Cornamentas posteriores -->
+      <g fill="none" stroke="#8c715b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M148 -17 Q126 -43 130 -67                  Q132 -88 113 -105" stroke-width="7"/>
+        <path d="M130 -61 Q111 -67 99 -86                  M132 -75 Q146 -89 138 -109                  M122 -92 L102 -103" stroke-width="5"/>
+      </g>
+      <!-- Cornamenta principal -->
+      <g fill="none" stroke="url(#antler)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M155 -19                  Q147 -43 150 -59                  Q157 -83 147 -104                  L139 -121" stroke-width="8"/>
+        <path d="M151 -44 Q171 -61 177 -80                  L175 -98" stroke-width="5"/>
+        <path d="M153 -65 Q134 -73 125 -90                  L122 -106" stroke-width="5"/>
+        <path d="M150 -91 Q170 -107 164 -127" stroke-width="4.5"/>
+        <path d="M176 -78 L190 -90                  M128 -83 L108 -91                  M147 -106 L130 -119" stroke-width="3.5"/>
+      </g>
+      <path d="M155 -20 Q148 -45 152 -60                Q159 -82 148 -104" fill="none" stroke="#fff1d9" stroke-opacity=".4" stroke-width="1.5"/>
+      <!-- Cabeza -->
+      <path d="M137 -15                Q145 -30 164 -24                Q179 -20 182 -7                L200 5                Q207 12 200 22                Q181 30 163 13                Q143 17 136 2Z" fill="url(#deerCoat)" stroke="#66432f" stroke-width="1"/>
+      <!-- Oreja delantera -->
+      <path d="M151 -15 Q150 -43 169 -47                Q178 -25 157 -13Z" fill="url(#deerCoat)"/>
+      <path d="M156 -21 Q155 -34 165 -40                Q169 -27 156 -21Z" fill="#d9a29b"/>
+      <!-- Hocico -->
+      <path d="M175 -1 L198 6                Q207 12 198 23                Q182 26 173 13Z" fill="#dbba98"/>
+      <ellipse cx="199" cy="10" rx="8" ry="6" fill="#29222a"/>
+      <ellipse cx="197" cy="8" rx="3" ry="1.6" fill="#b9a4a2"/>
+      <path d="M183 19 Q192 22 199 17" fill="none" stroke="#4b342b" stroke-width="1.5"/>
+      <!-- Ojo -->
+      <path d="M163 -9 Q170 -15 178 -7                Q170 0 163 -9Z" fill="#30221f"/>
+      <ellipse cx="171" cy="-8" rx="3.3" ry="4" fill="#110e13"/>
+      <circle cx="172" cy="-10" r="1.6" fill="#ffffff"/>
+      <path d="M162 -13 Q170 -19 179 -12" fill="none" stroke="#503322" stroke-width="2"/>
+      <!-- Arnés corporal -->
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#510b1c" stroke-width="14"/>
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#c5293e" stroke-width="8"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#570c21" stroke-width="12"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#da354e" stroke-width="6"/>
+      <!-- Hebilla -->
+      <rect x="81" y="52" width="15" height="18" rx="2" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M84 60 H94" stroke="#ffe2a1" stroke-width="2"/>
+      <!-- Cascabeles -->
+      <g fill="url(#gold)" stroke="#91601f">
+        <circle cx="122" cy="35" r="5"/>
+        <circle cx="133" cy="40" r="5.5"/>
+        <circle cx="145" cy="36" r="5"/>
+        <circle cx="93" cy="80" r="4"/>
+      </g>
+      <g stroke="#5c3915" stroke-width="1.4">
+        <path d="M119 36 l6 1"/>
+        <path d="M129 42 l8 0"/>
+        <path d="M142 37 l6 0"/>
+      </g>
+      <!-- Brida -->
+      <path d="M157 -16 Q162 6 179 17                L194 17 M169 1 L193 7" fill="none" stroke="#64172a" stroke-width="3"/>
+      <circle cx="178" cy="17" r="4.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+    <g id="reindeer-4">
+      <!-- Patas posteriores lejanas -->
+      <g id="far-leg-0-4">
+        <animateTransform attributeName="transform" type="rotate" values="0 40 74;18 40 74;-12 40 74;-23 40 74;0 40 74" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.76s"/>
+        <path d="M40 74                Q27 100 6 105                L-22 128 L-18 139                L14 118 Q39 111 55 87Z" fill="#513323"/>
+        <path d="M-24 127 L-15 136 L-24 145                L-36 139Z" fill="#242027"/>
+      </g>
+      <g id="far-leg-1-4">
+        <animateTransform attributeName="transform" type="rotate" values="0 107 76;-20 107 76;12 107 76;22 107 76;0 107 76" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.76s"/>
+        <path d="M107 76 Q119 96 137 104                L163 91 L169 98                L142 120 Q125 118 101 99Z" fill="#563a2b"/>
+        <path d="M160 91 L171 90 L179 98 L168 104Z" fill="#25212a"/>
+      </g>
+      <!-- Cola -->
+      <g id="tail-4">
+        <animateTransform attributeName="transform" type="rotate" values="0 14 47;12 14 47;0 14 47;-12 14 47;0 14 47" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.76s"/>
+        <path d="M14 47 Q-8 23 -20 32                Q-12 52 16 60Z" fill="url(#deerCoat)"/>
+        <path d="M-20 32 Q-15 46 -7 47                L-2 40Z" fill="#d7bea3"/>
+      </g>
+      <!-- Torso -->
+      <path d="M5 50                C15 25 56 28 77 32                C102 35 111 26 126 30                C148 34 151 57 138 73                C115 93 88 91 65 88                C33 96 8 78 5 50Z" fill="url(#deerCoat)" stroke="#61422c" stroke-width="1"/>
+      <path d="M17 43 Q58 21 105 39" fill="none" stroke="#f9d9b7" stroke-width="3" stroke-opacity=".45"/>
+      <path d="M22 67 Q64 91 108 76                Q84 96 51 88 Q29 83 22 67Z" fill="#ddbb94" opacity=".65"/>
+      <!-- Musculatura y pelaje -->
+      <path d="M28 45 Q12 65 38 79                M48 37 Q35 53 51 74                M90 43 Q111 54 99 75" fill="none" stroke="#694329" stroke-width="2" opacity=".4"/>
+      <g fill="none" stroke="#e4b88f" stroke-width="1" opacity=".4">
+        <path d="M40 41 l12 4 M42 46 l15 5"/>
+        <path d="M64 38 l14 5 M65 44 l15 4"/>
+        <path d="M22 55 l13 8 M25 60 l10 7"/>
+        <path d="M78 70 l14 -5 M81 75 l14 -5"/>
+        <path d="M110 43 l9 8 M111 49 l10 8"/>
+      </g>
+      <!-- Pata posterior cercana -->
+      <g id="hind-leg-4">
+        <animateTransform attributeName="transform" type="rotate" values="0 35 70;-26 35 70;-8 35 70;24 35 70;0 35 70" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.76s"/>
+        <path d="M35 67                C24 67 22 82 33 91                L58 108 L39 134                L47 141 L76 112                Q80 106 72 100                L51 76Z" fill="url(#deerCoat)" stroke="#6a462f" stroke-width="1"/>
+        <path d="M37 131 L49 138 L48 148                L33 144 L31 138Z" fill="url(#leather)"/>
+      </g>
+      <!-- Pata delantera cercana -->
+      <g id="front-leg-4">
+        <animateTransform attributeName="transform" type="rotate" values="0 119 66;28 119 66;4 119 66;-26 119 66;0 119 66" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.76s"/>
+        <path d="M119 62                Q101 68 113 89                L143 116 L176 119                L179 109 L149 105                L135 80 Q139 66 119 62Z" fill="url(#deerCoat)" stroke="#65422d"/>
+        <path d="M173 108 L184 109 L188 119                L174 123Z" fill="url(#leather)"/>
+      </g>
+      <!-- Cuello -->
+      <path d="M105 57                Q118 38 123 10                Q129 -12 147 -19                L161 -6                Q142 18 150 36                Q155 63 133 78                Q114 77 105 57Z" fill="url(#deerNeck)"/>
+      <path d="M146 -6                Q132 15 137 36                L127 57 Q152 45 151 26Z" fill="#efcfad" opacity=".8"/>
+      <g stroke="#f4d2a9" stroke-width="1" stroke-linecap="round" opacity=".5">
+        <path d="M130 4 l-5 14 M136 4 l-5 17"/>
+        <path d="M127 24 l-6 13 M132 27 l-7 14"/>
+        <path d="M130 41 l-8 15 M135 43 l-7 14"/>
+      </g>
+      <!-- Oreja trasera -->
+      <path d="M145 -14 Q126 -38 117 -33                Q118 -12 139 -6Z" fill="#9e6f4f"/>
+      <path d="M137 -15 L122 -29                Q122 -17 137 -10Z" fill="#c69b90"/>
+      <!-- Cornamentas posteriores -->
+      <g fill="none" stroke="#8c715b" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M148 -17 Q126 -43 130 -67                  Q132 -88 113 -105" stroke-width="7"/>
+        <path d="M130 -61 Q111 -67 99 -86                  M132 -75 Q146 -89 138 -109                  M122 -92 L102 -103" stroke-width="5"/>
+      </g>
+      <!-- Cornamenta principal -->
+      <g fill="none" stroke="url(#antler)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M155 -19                  Q147 -43 150 -59                  Q157 -83 147 -104                  L139 -121" stroke-width="8"/>
+        <path d="M151 -44 Q171 -61 177 -80                  L175 -98" stroke-width="5"/>
+        <path d="M153 -65 Q134 -73 125 -90                  L122 -106" stroke-width="5"/>
+        <path d="M150 -91 Q170 -107 164 -127" stroke-width="4.5"/>
+        <path d="M176 -78 L190 -90                  M128 -83 L108 -91                  M147 -106 L130 -119" stroke-width="3.5"/>
+      </g>
+      <path d="M155 -20 Q148 -45 152 -60                Q159 -82 148 -104" fill="none" stroke="#fff1d9" stroke-opacity=".4" stroke-width="1.5"/>
+      <!-- Cabeza -->
+      <path d="M137 -15                Q145 -30 164 -24                Q179 -20 182 -7                L200 5                Q207 12 200 22                Q181 30 163 13                Q143 17 136 2Z" fill="url(#deerCoat)" stroke="#66432f" stroke-width="1"/>
+      <!-- Oreja delantera -->
+      <path d="M151 -15 Q150 -43 169 -47                Q178 -25 157 -13Z" fill="url(#deerCoat)"/>
+      <path d="M156 -21 Q155 -34 165 -40                Q169 -27 156 -21Z" fill="#d9a29b"/>
+      <!-- Hocico -->
+      <path d="M175 -1 L198 6                Q207 12 198 23                Q182 26 173 13Z" fill="#dbba98"/>
+      <ellipse cx="199" cy="10" rx="8" ry="6" fill="#29222a"/>
+      <ellipse cx="197" cy="8" rx="3" ry="1.6" fill="#b9a4a2"/>
+      <path d="M183 19 Q192 22 199 17" fill="none" stroke="#4b342b" stroke-width="1.5"/>
+      <!-- Ojo -->
+      <path d="M163 -9 Q170 -15 178 -7                Q170 0 163 -9Z" fill="#30221f"/>
+      <ellipse cx="171" cy="-8" rx="3.3" ry="4" fill="#110e13"/>
+      <circle cx="172" cy="-10" r="1.6" fill="#ffffff"/>
+      <path d="M162 -13 Q170 -19 179 -12" fill="none" stroke="#503322" stroke-width="2"/>
+      <!-- Arnés corporal -->
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#510b1c" stroke-width="14"/>
+      <path d="M91 35 Q79 60 91 89" fill="none" stroke="#c5293e" stroke-width="8"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#570c21" stroke-width="12"/>
+      <path d="M118 24 Q133 33 149 30" fill="none" stroke="#da354e" stroke-width="6"/>
+      <!-- Hebilla -->
+      <rect x="81" y="52" width="15" height="18" rx="2" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M84 60 H94" stroke="#ffe2a1" stroke-width="2"/>
+      <!-- Cascabeles -->
+      <g fill="url(#gold)" stroke="#91601f">
+        <circle cx="122" cy="35" r="5"/>
+        <circle cx="133" cy="40" r="5.5"/>
+        <circle cx="145" cy="36" r="5"/>
+        <circle cx="93" cy="80" r="4"/>
+      </g>
+      <g stroke="#5c3915" stroke-width="1.4">
+        <path d="M119 36 l6 1"/>
+        <path d="M129 42 l8 0"/>
+        <path d="M142 37 l6 0"/>
+      </g>
+      <!-- Brida -->
+      <path d="M157 -16 Q162 6 179 17                L194 17 M169 1 L193 7" fill="none" stroke="#64172a" stroke-width="3"/>
+      <circle cx="178" cy="17" r="4.5" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    </g>
+  </defs>
+  <g id="flyingTeam">
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 -10;0 0;0 8;0 0" dur="4.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+    <g id="magic-trail">
+      <g transform="translate(58 305)">
+        <circle r="1.6" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.01s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.01s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(74 324)">
+        <circle r="2.25" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.18s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.18s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(90 343)">
+        <circle r="2.9000000000000004" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.35s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.35s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(106 362)">
+        <circle r="1.6" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.52s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.52s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(58 381)">
+        <circle r="2.25" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.69s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.69s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(74 400)">
+        <circle r="2.9000000000000004" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-0.86s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-0.86s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(90 323)">
+        <circle r="1.6" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.03s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.03s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(106 342)">
+        <circle r="2.25" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.20s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.20s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(58 361)">
+        <circle r="2.9000000000000004" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.37s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.37s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(74 380)">
+        <circle r="1.6" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.54s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.54s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(90 399)">
+        <circle r="2.25" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.71s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.71s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(106 322)">
+        <circle r="2.9000000000000004" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-1.88s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-1.88s" repeatCount="indefinite" from="0 0"/>
+      </g>
+      <g transform="translate(58 341)">
+        <circle r="1.6" fill="#f7ce77">
+          <animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="-2.05s" repeatCount="indefinite"/>
+        </circle>
+        <animateTransform attributeName="transform" type="translate" additive="sum" to="-105 15" dur="2.2s" begin="-2.05s" repeatCount="indefinite" from="0 0"/>
+      </g>
+    </g>
+    <!-- Renos del lado lejano -->
+    <g opacity=".88">
+      <g transform="translate(475 224) scale(.72)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 3;0 0" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="0s"/>
+          <use xlink:href="#reindeer-0"/>
+        </g>
+      </g>
+      <g transform="translate(695 191) scale(.72)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 3;0 0" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.19s"/>
+          <use xlink:href="#reindeer-1"/>
+        </g>
+      </g>
+    </g>
+    <!-- Correas entre los renos -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M367 302 Q445 271 536 270                Q658 249 756 234                Q876 209 970 214" stroke="#421524" stroke-width="4"/>
+      <path d="M367 301 Q445 270 536 269                Q658 248 756 233                Q876 208 970 213" stroke="#e2b16a" stroke-width="1.2"/>
+    </g>
+    <!-- Renos principales -->
+    <g filter="url(#shadow)">
+      <g transform="translate(450 267) scale(.84)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 3;0 0" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
+          <use xlink:href="#reindeer-2"/>
+        </g>
+      </g>
+      <g transform="translate(690 229) scale(.84)">
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 3;0 0" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.57s"/>
+          <use xlink:href="#reindeer-3"/>
+        </g>
+      </g>
+      <!-- Rodolfo -->
+      <g transform="translate(940 190) scale(.88)">
+        <use xlink:href="#reindeer-4"/>
+        <!-- Nariz luminosa de Rodolfo -->
+        <circle cx="201" cy="10" r="14" fill="#ff263f" opacity=".35" filter="url(#glow)">
+          <animate attributeName="opacity" values=".25;.65;.25" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <ellipse cx="201" cy="10" rx="8" ry="6.5" fill="#ff354e" stroke="#ffb3ba"/>
+        <ellipse cx="199" cy="8" rx="3" ry="2" fill="#fff0ef"/>
+      </g>
+    </g>
+    <!-- Correas delanteras -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M343 295                Q440 323 524 322                Q668 293 764 284                Q910 250 1015 244" stroke="#481321" stroke-width="4"/>
+      <path d="M343 294                Q440 322 524 321                Q668 292 764 283                Q910 249 1015 243" stroke="#d79e58" stroke-width="1"/>
+    </g>
+    <!-- ================================= -->
+    <!-- TRINEO DE PAPÁ NOEL               -->
+    <!-- ================================= -->
+    <g transform="translate(60 155)" filter="url(#shadow)">
+      <g id="sleigh-rock">
+        <animateTransform attributeName="transform" type="rotate" values="0 300 140;-2 300 140;0 300 140;2 300 140;0 300 140" dur="3.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+        <!-- Patines metálicos -->
+        <path d="M27 223                Q15 256 62 261                L286 261                Q345 261 357 224                Q361 207 346 202                Q332 201 329 216" fill="none" stroke="#583313" stroke-width="13" stroke-linecap="round"/>
+        <path d="M27 223                Q15 256 62 261                L286 261                Q345 261 357 224                Q361 207 346 202                Q332 201 329 216" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M40 222                Q33 244 70 247                L283 247                Q324 248 340 225" fill="none" stroke="#ffe6a1" stroke-width="2" opacity=".7"/>
+        <!-- Soportes inferiores -->
+        <path d="M77 214 L65 255                M142 224 L131 258                M236 220 L253 258                M291 208 L309 251" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+        <!-- Respaldo del trineo -->
+        <path d="M34 104                Q8 101 12 72                Q15 50 39 64                L81 108 L89 184 L35 201Z" fill="url(#sleighRed)" stroke="url(#gold)" stroke-width="5"/>
+        <path d="M27 77 Q53 95 67 123" fill="none" stroke="#ffe6a2" stroke-width="2.5"/>
+        <!-- Interior acolchado -->
+        <path d="M57 115                Q145 96 233 121                L311 146 L279 204 L65 203Z" fill="#2a1226" stroke="#6d2339" stroke-width="4"/>
+        <!-- Saco de regalos -->
+        <g transform="translate(40 10)">
+          <path d="M22 103                  Q4 63 31 40                  Q51 23 91 31                  L94 10                  Q111 1 130 13                  L119 37                  Q160 61 159 109                  Q171 145 135 158                  Q62 177 24 149                  Q9 131 22 103Z" fill="url(#sack)" stroke="#65422c" stroke-width="2"/>
+          <path d="M99 12 Q108 24 113 36                  M124 14 L113 35                  M44 53 Q26 87 46 127                  M72 43 Q53 102 79 148                  M133 55 Q151 98 126 145" fill="none" stroke="#583a25" stroke-width="3" opacity=".35"/>
+          <path d="M93 36 Q107 46 125 37" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M112 42 Q89 56 95 69                  M112 42 Q136 54 127 75" fill="none" stroke="#e5b46a" stroke-width="3"/>
+          <path d="M31 111 Q38 142 73 150" fill="none" stroke="#e7b983" stroke-width="4" opacity=".3"/>
+        </g>
+        <!-- Regalos apilados -->
+        <g transform="translate(2 112) rotate(-12) scale(.74)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0 31 58;-3 31 58;0 31 58;3 31 58;0 31 58" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.1s"/>
+            <use xlink:href="#presentPurple"/>
+          </g>
+        </g>
+        <g transform="translate(55 100) rotate(9) scale(.85)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0 31 58;-3 31 58;0 31 58;3 31 58;0 31 58" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.4s"/>
+            <use xlink:href="#presentGreen"/>
+          </g>
+        </g>
+        <g transform="translate(15 59) rotate(-9) scale(.62)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0 31 58;-3 31 58;0 31 58;3 31 58;0 31 58" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.7s"/>
+            <use xlink:href="#presentBlue"/>
+          </g>
+        </g>
+        <g transform="translate(104 120) rotate(-6) scale(.73)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="0 31 58;-3 31 58;0 31 58;3 31 58;0 31 58" dur="2.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.9999999999999999s"/>
+            <use xlink:href="#presentRed"/>
+          </g>
+        </g>
+        <!-- =============================== -->
+        <!-- PAPÁ NOEL                       -->
+        <!-- =============================== -->
+        <g transform="translate(150 -6)">
+          <g id="santa-body">
+            <animateTransform attributeName="transform" type="rotate" values="0 60 140;-3 60 140;0 60 140;2 60 140;0 60 140" dur="3.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+            <!-- Botas -->
+            <path d="M64 154 L108 150 L125 172                  Q146 176 151 190                  Q132 202 100 190                  L77 186Z" fill="url(#leather)"/>
+            <path d="M103 186 Q131 192 151 186                  L151 195 Q128 204 103 195Z" fill="#090b12"/>
+            <path d="M104 164 L111 183" stroke="#6a6470" stroke-width="3" opacity=".6"/>
+            <!-- Piernas -->
+            <path d="M27 121                  Q53 109 82 122                  L111 157                  Q100 177 78 168                  L58 143 L25 150Z" fill="url(#red)" stroke="#750f23" stroke-width="2"/>
+            <!-- Cuerpo del abrigo -->
+            <path d="M22 48                  Q47 34 71 50                  Q102 61 105 99                  Q117 130 94 148                  Q51 164 12 146                  Q-4 124 5 90Z" fill="url(#red)" stroke="#760d22" stroke-width="1.5"/>
+            <!-- Sombras de tela -->
+            <path d="M15 73                  Q26 103 18 125                  Q51 140 81 133                  Q52 161 12 145                  Q0 120 15 73Z" fill="#730c25" opacity=".4"/>
+            <path d="M30 65 Q22 98 30 116                  M80 76 Q95 93 90 116" fill="none" stroke="#ff8291" stroke-width="2.8" opacity=".4"/>
+            <!-- Borde de pelaje inferior -->
+            <path d="M11 141                  Q21 135 31 143                  Q41 137 51 146                  Q64 139 75 145                  Q86 137 98 141                  L100 154                  Q85 163 70 157                  Q55 165 40 157                  Q24 163 9 151Z" fill="url(#fur)"/>
+            <!-- Línea de pelaje frontal -->
+            <path d="M59 65 Q78 99 73 140" fill="none" stroke="#c5d5e4" stroke-width="17" stroke-linecap="round"/>
+            <path d="M59 65 Q78 99 73 140" fill="none" stroke="#f5f8fb" stroke-width="11" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <!-- Cinturón -->
+            <path d="M8 113 Q53 130 103 114                  L106 132 Q56 148 7 132Z" fill="url(#leather)" stroke="#17121d" stroke-width="1.5"/>
+            <rect x="59" y="117" width="29" height="23" rx="4" fill="url(#gold)" transform="rotate(-4 73 128)"/>
+            <rect x="65" y="122" width="17" height="13" rx="2" fill="#241b24"/>
+            <path d="M73 128 H87" stroke="#fce2a0" stroke-width="3" stroke-linecap="round"/>
+            <g fill="#ad9292">
+              <circle cx="28" cy="127" r="1.7"/>
+              <circle cx="39" cy="130" r="1.7"/>
+              <circle cx="50" cy="131" r="1.7"/>
+            </g>
+            <!-- Brazo trasero -->
+            <g id="santa-arm">
+              <animateTransform attributeName="transform" type="rotate" values="0 20 65;-20 20 65;-8 20 65;-16 20 65;0 20 65" dur="4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+              <path d="M28 57                  Q3 51 -3 76                  L-14 112 Q-1 127 18 115                  L31 90 Q43 72 28 57Z" fill="url(#red)"/>
+              <path d="M-15 107 Q0 110 16 115                  L12 129 Q-4 132 -19 121Z" fill="url(#fur)"/>
+              <path d="M-15 120 Q-30 129 -16 140                  Q-2 144 9 132 L5 126Z" fill="url(#leather)"/>
+            </g>
+            <!-- Cuello blanco -->
+            <path d="M23 42                  Q45 30 76 43                  L88 62 Q56 84 22 60Z" fill="url(#fur)"/>
+            <!-- Cabeza -->
+            <g id="santa-head">
+              <animateTransform attributeName="transform" type="rotate" values="0 55 55;3 55 55;0 55 55;-3 55 55;0 55 55" dur="3.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+              <path d="M26 4                  Q49 -14 75 0                  Q94 14 89 38                  L82 56 Q54 77 29 51                  Q17 32 26 4Z" fill="url(#skin)" stroke="#bc795f"/>
+              <!-- Oreja -->
+              <ellipse cx="25" cy="27" rx="9" ry="12" fill="url(#skin)"/>
+              <path d="M25 21 Q18 27 25 33" fill="none" stroke="#b56f56" stroke-width="2"/>
+              <!-- Mejillas sonrojadas -->
+              <ellipse cx="43" cy="36" rx="10" ry="7" fill="#e86e76" opacity=".34"/>
+              <ellipse cx="80" cy="34" rx="7" ry="6" fill="#e96e76" opacity=".4"/>
+              <!-- Cabello lateral -->
+              <path d="M24 6                  Q15 14 21 33                  Q24 44 34 46                  L38 12Z" fill="url(#fur)"/>
+              <!-- Barba tridimensional -->
+              <g id="santa-beard">
+                <animateTransform attributeName="transform" type="rotate" values="0 60 38;-4 60 38;0 60 38;3 60 38;0 60 38" dur="1.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
+                <path d="M31 37                  Q20 35 21 48                  Q13 57 25 67                  Q20 81 38 83                  Q39 98 57 95                  Q71 103 82 88                  Q102 85 97 66                  Q111 51 89 37                  Q65 56 31 37Z" fill="url(#fur)" stroke="#d1dee9" stroke-width="1"/>
+                <!-- Mechones de la barba -->
+                <g fill="none" stroke-linecap="round">
+                  <path d="M30 45 Q24 62 37 72                    Q31 82 45 86" stroke="#8fa8bc" stroke-width="2"/>
+                  <path d="M44 49 Q33 65 49 76                    Q42 86 55 94" stroke="#a4bacd" stroke-width="2"/>
+                  <path d="M60 54 Q48 67 64 80                    Q55 90 64 95" stroke="#a7bbcf" stroke-width="2"/>
+                  <path d="M77 51 Q89 61 73 75                    Q83 84 71 91" stroke="#9eb4c8" stroke-width="2"/>
+                  <path d="M88 46 Q103 60 89 71                    Q91 79 82 84" stroke="#96acc2" stroke-width="2"/>
+                  <path d="M33 44 Q23 62 39 73                    M46 52 Q38 67 53 79                    M59 56 Q52 71 67 83                    M84 50 Q95 60 82 74" stroke="#ffffff" stroke-width="3"/>
+                </g>
+              </g>
+              <!-- Boca -->
+              <path d="M51 43 Q65 53 77 42                  Q69 60 57 52Z" fill="#77343a"/>
+              <path d="M56 45 Q66 49 73 45" stroke="#fff6ed" stroke-width="2.5"/>
+              <!-- Bigote -->
+              <path d="M63 36                  Q48 31 35 47                  Q49 52 65 43                  Q78 52 91 43                  Q79 34 63 36Z" fill="url(#fur)"/>
+              <path d="M63 39 Q49 39 43 46                  M67 39 Q81 40 86 44" fill="none" stroke="#a7bdcf" stroke-width="1.3"/>
+              <!-- Nariz -->
+              <ellipse cx="71" cy="31" rx="11" ry="8" fill="url(#skin)"/>
+              <ellipse cx="72" cy="28" rx="4" ry="2.2" fill="#ffe1cc" opacity=".75"/>
+              <!-- Ojos -->
+              <g id="santa-eyes" transform="translate(0 23)">
+                <g>
+                  <animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .08;1 1;1 1" keyTimes="0;.90;.93;.96;1" dur="4.8s" repeatCount="indefinite"/>
+                  <g transform="translate(0 -23)">
+                    <ellipse cx="49" cy="23" rx="6" ry="4.7" fill="#fff7ed"/>
+                    <ellipse cx="79" cy="22" rx="5" ry="4.5" fill="#fff7ed"/>
+                    <circle cx="51" cy="23" r="3.2" fill="#527b9a"/>
+                    <circle cx="80" cy="22" r="2.9" fill="#527b9a"/>
+                    <circle cx="52" cy="23" r="1.8" fill="#172234"/>
+                    <circle cx="81" cy="22" r="1.7" fill="#172234"/>
+                    <circle cx="52" cy="21.5" r="1" fill="#fff"/>
+                    <circle cx="81" cy="20.5" r=".9" fill="#fff"/>
+                  </g>
+                </g>
+              </g>
+              <!-- Cejas -->
+              <path d="M40 15 Q49 9 57 16                  M73 14 Q81 9 86 15" fill="none" stroke="url(#fur)" stroke-width="5" stroke-linecap="round"/>
+              <!-- Arrugas faciales -->
+              <path d="M37 24 l-5 2 M39 29 l-5 2                  M87 27 l4 2" fill="none" stroke="#b97c65" stroke-width="1" opacity=".6"/>
+              <!-- Gorro -->
+              <path d="M18 5                  Q8 -17 24 -44                  Q38 -72 66 -61                  Q84 -54 91 -30                  L111 -13                  Q77 -8 69 -33                  L80 6Z" fill="url(#red)" stroke="#8a132b" stroke-width="1.5"/>
+              <path d="M23 -13 Q21 -47 49 -57                  Q65 -62 78 -41" fill="none" stroke="#ff9ba5" stroke-width="3.5" opacity=".5"/>
+              <path d="M49 -54 Q57 -31 69 -23" fill="none" stroke="#771027" stroke-width="4" opacity=".6"/>
+              <!-- Borde blanco del gorro -->
+              <path d="M15 0                  Q23 -9 32 -5                  Q41 -12 49 -6                  Q61 -11 69 -4                  Q81 -10 89 0                  L90 14                  Q77 20 67 14                  Q55 21 44 14                  Q31 19 19 13Z" fill="url(#fur)" stroke="#d9e4ee"/>
+              <path d="M21 2 Q55 -5 82 3" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="2 4"/>
+              <!-- Pompón -->
+              <circle cx="109" cy="-13" r="14" fill="url(#fur)"/>
+              <g fill="#ffffff" opacity=".75">
+                <circle cx="103" cy="-20" r="5"/>
+                <circle cx="112" cy="-22" r="4"/>
+                <circle cx="100" cy="-12" r="4"/>
+                <circle cx="115" cy="-14" r="5"/>
+              </g>
+            </g>
+            <!-- Brazo que sostiene las riendas -->
+            <path d="M84 64                  Q101 55 112 75                  L139 94 L160 78                  Q179 78 181 96                  L151 122                  Q141 130 127 121                  L91 100 Q78 91 84 64Z" fill="url(#red)" stroke="#8a1028" stroke-width="1.5"/>
+            <path d="M96 73 Q116 94 137 103                  L151 94" fill="none" stroke="#ff8b98" stroke-width="3" opacity=".35"/>
+            <!-- Puño blanco -->
+            <path d="M152 81 Q159 75 167 71                  L183 89 Q182 98 171 106Z" fill="url(#fur)"/>
+            <!-- Guante -->
+            <path d="M168 75                  Q177 62 188 65                  L194 71 L190 78                  Q204 79 201 89                  Q194 100 180 91Z" fill="url(#leather)"/>
+            <path d="M177 73 Q185 69 191 75                  M184 84 L195 87" stroke="#77717a" stroke-width="2" fill="none"/>
+          </g>
+        </g>
+        <!-- Riendas en la mano -->
+        <path d="M333 76 Q355 86 379 134" fill="none" stroke="#4f1e25" stroke-width="3.2"/>
+        <!-- Carrocería frontal -->
+        <path d="M14 149                Q95 174 169 160                Q232 152 274 133                Q302 118 308 88                Q314 65 334 72                Q350 80 338 97                Q327 110 327 141                Q326 192 289 216                Q263 236 209 235                L81 229                Q22 225 14 149Z" fill="url(#sleighRed)" stroke="#5b0c22" stroke-width="2"/>
+        <!-- Reflejos de la carrocería -->
+        <path d="M28 169                Q100 192 178 177                Q261 164 311 120" fill="none" stroke="#ff9aa9" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+        <path d="M44 208 Q155 234 275 207" fill="none" stroke="#340818" stroke-width="10" stroke-opacity=".35"/>
+        <!-- Moldura dorada superior -->
+        <path d="M14 149                Q95 174 169 160                Q232 152 274 133                Q302 118 308 88                Q314 65 334 72                Q350 80 338 97" fill="none" stroke="#714415" stroke-width="9" stroke-linecap="round"/>
+        <path d="M14 149                Q95 174 169 160                Q232 152 274 133                Q302 118 308 88                Q314 65 334 72                Q350 80 338 97" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+        <!-- Moldura inferior -->
+        <path d="M29 194                Q41 223 84 225                L207 230                Q290 233 318 173" fill="none" stroke="url(#gold)" stroke-width="4.5"/>
+        <!-- Ornamentación clásica dorada -->
+        <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-width="2.2">
+          <path d="M45 186                  C74 172 93 202 119 185                  S169 173 181 190                  C192 206 170 216 161 205                  Q153 196 168 190"/>
+          <path d="M181 190                  Q204 167 230 182                  Q258 191 279 166                  Q291 149 301 153"/>
+          <path d="M55 198                  Q83 218 104 202                  Q112 192 121 204                  Q132 217 143 205"/>
+          <path d="M204 205 Q229 217 257 195                  Q265 186 250 186"/>
+        </g>
+        <!-- Medallón central -->
+        <circle cx="139" cy="192" r="20" fill="#700d25" stroke="url(#gold)" stroke-width="2.5"/>
+        <g transform="translate(139 192)" stroke="url(#gold)" fill="none" stroke-width="2">
+          <path d="M0 -14 V14 M-12 -7 L12 7                  M-12 7 L12 -7"/>
+          <path d="M-4 -10 L0 -5 L4 -10                  M-4 10 L0 5 L4 10                  M-10 -2 L-5 -3 L-7 -8                  M10 2 L5 3 L7 8"/>
+        </g>
+        <!-- Remaches -->
+        <g fill="url(#gold)">
+          <circle cx="38" cy="174" r="2.7"/>
+          <circle cx="65" cy="181" r="2.7"/>
+          <circle cx="96" cy="183" r="2.7"/>
+          <circle cx="189" cy="175" r="2.7"/>
+          <circle cx="220" cy="167" r="2.7"/>
+          <circle cx="251" cy="154" r="2.7"/>
+          <circle cx="281" cy="135" r="2.7"/>
+          <circle cx="305" cy="109" r="2.7"/>
+        </g>
+        <!-- Luces navideñas -->
+        <g filter="url(#glow)">
+          <circle cx="50" cy="222" r="3" fill="#ffe5a3"/>
+          <circle cx="79" cy="231" r="3" fill="#ffe5a3"/>
+          <circle cx="111" cy="234" r="3" fill="#ffe5a3"/>
+          <circle cx="143" cy="235" r="3" fill="#ffe5a3"/>
+          <circle cx="175" cy="235" r="3" fill="#ffe5a3"/>
+          <circle cx="207" cy="235" r="3" fill="#ffe5a3"/>
+          <circle cx="239" cy="232" r="3" fill="#ffe5a3"/>
+          <circle cx="270" cy="222" r="3" fill="#ffe5a3"/>
+          <circle cx="296" cy="204" r="3" fill="#ffe5a3"/>
+          <animate attributeName="opacity" values=".65;1;.65" dur="2s" repeatCount="indefinite"/>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

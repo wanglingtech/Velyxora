@@ -113,10 +113,12 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
 
 test("el trineo lleva los renos delante y Papá Noel dentro del trineo", () => {
   assert.ok(santaSleigh.includes('data-lead="reindeer"'), "los renos deben liderar el vuelo");
-  assert.ok(santaSleigh.includes("reindeer sit on the RIGHT"), "la orientación debe documentarse en el SVG");
-  assert.ok(santaSleigh.includes("Santa: red suit, white beard"), "Papá Noel debe distinguirse dentro del trineo");
-  assert.ok(santaSleigh.indexOf("<Reindeer") < santaSleigh.indexOf("Sleigh runner"), "los renos deben dibujarse delante del cuerpo del trineo");
-  assert.ok((santaSleigh.match(/cx="40[0-9]"/g) || []).length >= 1, "las cabezas de los renos deben estar a la derecha");
+  assert.ok(santaSleigh.includes('/svg/papanoel.svg'));
+  const artwork = readSrc('../public/svg/papanoel.svg');
+  assert.equal(artwork.match(/<use xlink:href="#reindeer-\d"/g)?.length, 5);
+  assert.match(artwork, /id="santa-body">\s*<animateTransform/);
+  assert.ok(artwork.indexOf('#reindeer-4') < artwork.indexOf('id="sleigh-rock"'));
+  assert.match(artwork, /translate\(940 190\) scale\(.88\)">\s*<use xlink:href="#reindeer-4"/);
 });
 
 test("los villancicos suenan con volumen audible y control flotante", () => {
