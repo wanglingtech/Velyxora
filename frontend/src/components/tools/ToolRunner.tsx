@@ -49,6 +49,7 @@ import { ToolWorkspace } from "./workspace/ToolWorkspace";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
 const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
 const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
+const DeviceTools = React.lazy(() => import("./subtools/DeviceTools"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -75,6 +76,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "creative" ||
     runnerKind === "archive" ||
     runnerKind === "network" ||
+    runnerKind === "devices" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -828,6 +830,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
+          {runnerKind === "devices" && <React.Suspense fallback={<p>Cargando periféricos…</p>}>
+            <DeviceTools key={tool.id} id={tool.id}/>
+          </React.Suspense>}
           {runnerKind === "network" && <React.Suspense fallback={<p>Cargando Redes…</p>}>
             <NetworkTools key={tool.id} id={tool.id}/>
           </React.Suspense>}
