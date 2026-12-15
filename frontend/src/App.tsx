@@ -42,6 +42,7 @@ import {
   type ToolOrigin,
 } from './services/toolOrigin';
 import { ServiceStatusProvider } from './context/ServiceStatusContext';
+import { ThemeAmbient } from './components/theme/ThemeAmbient';
 import { ChristmasScene, ChristmasSantaFlyby, ChristmasTreeLayer } from './components/theme/ChristmasScene';
 import { ChristmasSnowfall } from './components/theme/ChristmasSnowfall';
 import { ChristmasCarolControl } from './components/theme/ChristmasCarolControl';
@@ -249,6 +250,7 @@ export default function App() {
 
   return (
     <ServiceStatusProvider>
+      <ThemeAmbient />
       <ChristmasScene />
       <div className="app-shell min-h-screen bg-[#08090D] text-[#F5F7FA] flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
         <ChristmasSantaFlyby />

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="ambient-primary" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity=".27"/>
+      <stop offset=".6" stop-color="#8B5CF6" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-accent" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity=".19"/>
+      <stop offset=".64" stop-color="#38BDF8" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-vignette" cx="50%" cy="46%" r="72%">
+      <stop offset=".42" stop-color="#040412" stop-opacity="0"/>
+      <stop offset="1" stop-color="#040412" stop-opacity=".92"/>
+    </radialGradient>
+    <pattern id="ambient-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#38BDF8" fill-opacity=".1"/>
+    </pattern>
+  </defs>
+  <circle cx="1050" cy="140" r="640" fill="url(#ambient-primary)"/>
+  <circle cx="240" cy="820" r="580" fill="url(#ambient-accent)"/>
+  <circle cx="760" cy="450" r="430" fill="url(#ambient-primary)" opacity=".34"/>
+  <rect width="1440" height="900" fill="url(#ambient-dots)"/>
+  <g fill="#38BDF8">
+    <circle cx="70" cy="50" r="2.6" fill-opacity="0.65"/><circle cx="263" cy="177" r="1.2" fill-opacity="0.35"/><circle cx="456" cy="304" r="1.2" fill-opacity="0.35"/><circle cx="649" cy="431" r="1.2" fill-opacity="0.65"/><circle cx="842" cy="558" r="2.6" fill-opacity="0.35"/><circle cx="1035" cy="685" r="1.2" fill-opacity="0.35"/><circle cx="1228" cy="812" r="1.2" fill-opacity="0.65"/><circle cx="101" cy="159" r="1.2" fill-opacity="0.35"/><circle cx="294" cy="286" r="2.6" fill-opacity="0.35"/><circle cx="487" cy="413" r="1.2" fill-opacity="0.65"/><circle cx="680" cy="540" r="1.2" fill-opacity="0.35"/><circle cx="873" cy="667" r="1.2" fill-opacity="0.35"/><circle cx="1066" cy="794" r="2.6" fill-opacity="0.65"/><circle cx="1259" cy="141" r="1.2" fill-opacity="0.35"/><circle cx="132" cy="268" r="1.2" fill-opacity="0.35"/><circle cx="325" cy="395" r="1.2" fill-opacity="0.65"/><circle cx="518" cy="522" r="2.6" fill-opacity="0.35"/><circle cx="711" cy="649" r="1.2" fill-opacity="0.35"/><circle cx="904" cy="776" r="1.2" fill-opacity="0.65"/><circle cx="1097" cy="123" r="1.2" fill-opacity="0.35"/><circle cx="1290" cy="250" r="2.6" fill-opacity="0.35"/><circle cx="163" cy="377" r="1.2" fill-opacity="0.65"/><circle cx="356" cy="504" r="1.2" fill-opacity="0.35"/><circle cx="549" cy="631" r="1.2" fill-opacity="0.35"/><circle cx="742" cy="758" r="2.6" fill-opacity="0.65"/><circle cx="935" cy="105" r="1.2" fill-opacity="0.35"/><circle cx="1128" cy="232" r="1.2" fill-opacity="0.35"/><circle cx="1321" cy="359" r="1.2" fill-opacity="0.65"/><circle cx="194" cy="486" r="2.6" fill-opacity="0.35"/><circle cx="387" cy="613" r="1.2" fill-opacity="0.35"/><circle cx="580" cy="740" r="1.2" fill-opacity="0.65"/><circle cx="773" cy="87" r="1.2" fill-opacity="0.35"/><circle cx="966" cy="214" r="2.6" fill-opacity="0.35"/><circle cx="1159" cy="341" r="1.2" fill-opacity="0.65"/><circle cx="1352" cy="468" r="1.2" fill-opacity="0.35"/><circle cx="225" cy="595" r="1.2" fill-opacity="0.35"/><circle cx="418" cy="722" r="2.6" fill-opacity="0.65"/><circle cx="611" cy="69" r="1.2" fill-opacity="0.35"/><circle cx="804" cy="196" r="1.2" fill-opacity="0.35"/><circle cx="997" cy="323" r="1.2" fill-opacity="0.65"/>
+  </g>
+  <path d="M180 760 C420 500 620 820 880 560 S1240 340 1420 520" fill="none" stroke="#8B5CF6" stroke-opacity=".22" stroke-width="1.4"/>
+  <rect width="1440" height="900" fill="url(#ambient-vignette)"/>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="ambient-primary" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#06B6D4" stop-opacity=".27"/>
+      <stop offset=".6" stop-color="#06B6D4" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-accent" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#14B8A6" stop-opacity=".19"/>
+      <stop offset=".64" stop-color="#14B8A6" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-vignette" cx="50%" cy="46%" r="72%">
+      <stop offset=".42" stop-color="#030712" stop-opacity="0"/>
+      <stop offset="1" stop-color="#030712" stop-opacity=".92"/>
+    </radialGradient>
+    <pattern id="ambient-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#14B8A6" fill-opacity=".1"/>
+    </pattern>
+  </defs>
+  <circle cx="1050" cy="140" r="640" fill="url(#ambient-primary)"/>
+  <circle cx="240" cy="820" r="580" fill="url(#ambient-accent)"/>
+  <circle cx="760" cy="450" r="430" fill="url(#ambient-primary)" opacity=".34"/>
+  <rect width="1440" height="900" fill="url(#ambient-dots)"/>
+  <g fill="none" stroke="#06B6D4" stroke-opacity=".22">
+    <path d="M180 250 L380 420 L250 620 L520 720 L760 540 L980 640 L1210 420 L1040 240 L760 330 Z"/>
+    <path d="M380 420 L760 330 L760 540 M250 620 L520 720 L760 540 M980 640 L1210 420 M520 720 L760 880"/>
+  </g>
+  <g fill="#14B8A6">
+    <circle cx="180" cy="250" r="4.5"/><circle cx="380" cy="420" r="5"/><circle cx="250" cy="620" r="3.5"/>
+    <circle cx="520" cy="720" r="4.5"/><circle cx="760" cy="540" r="6"/><circle cx="980" cy="640" r="4.5"/>
+    <circle cx="1210" cy="420" r="5"/><circle cx="1040" cy="240" r="3.5"/><circle cx="760" cy="330" r="4.5"/>
+  </g>
+  <rect width="1440" height="900" fill="url(#ambient-vignette)"/>
+</svg>

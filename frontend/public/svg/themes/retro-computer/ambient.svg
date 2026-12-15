@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="ambient-primary" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F59E0B" stop-opacity=".27"/>
+      <stop offset=".6" stop-color="#F59E0B" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-accent" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FBBF24" stop-opacity=".19"/>
+      <stop offset=".64" stop-color="#FBBF24" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#FBBF24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-vignette" cx="50%" cy="46%" r="72%">
+      <stop offset=".42" stop-color="#0C0A04" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0C0A04" stop-opacity=".92"/>
+    </radialGradient>
+    <pattern id="ambient-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#FBBF24" fill-opacity=".1"/>
+    </pattern>
+  </defs>
+  <circle cx="1050" cy="140" r="640" fill="url(#ambient-primary)"/>
+  <circle cx="240" cy="820" r="580" fill="url(#ambient-accent)"/>
+  <circle cx="760" cy="450" r="430" fill="url(#ambient-primary)" opacity=".34"/>
+  <rect width="1440" height="900" fill="url(#ambient-dots)"/>
+  <g stroke="#F59E0B" stroke-opacity=".07">
+    <path d="M0 0 H1440"/><path d="M0 36 H1440"/><path d="M0 72 H1440"/><path d="M0 108 H1440"/><path d="M0 144 H1440"/><path d="M0 180 H1440"/><path d="M0 216 H1440"/><path d="M0 252 H1440"/><path d="M0 288 H1440"/><path d="M0 324 H1440"/><path d="M0 360 H1440"/><path d="M0 396 H1440"/><path d="M0 432 H1440"/><path d="M0 468 H1440"/><path d="M0 504 H1440"/><path d="M0 540 H1440"/><path d="M0 576 H1440"/><path d="M0 612 H1440"/><path d="M0 648 H1440"/><path d="M0 684 H1440"/><path d="M0 720 H1440"/><path d="M0 756 H1440"/><path d="M0 792 H1440"/><path d="M0 828 H1440"/><path d="M0 864 H1440"/><path d="M0 900 H1440"/>
+  </g>
+  <g fill="#FBBF24" fill-opacity=".28">
+    <rect x="170" y="70" width="2" height="48"/><rect x="262" y="96" width="2" height="78"/><rect x="354" y="122" width="2" height="108"/><rect x="446" y="148" width="2" height="138"/><rect x="538" y="174" width="2" height="48"/><rect x="630" y="70" width="2" height="78"/><rect x="722" y="96" width="2" height="108"/><rect x="814" y="122" width="2" height="138"/><rect x="906" y="148" width="2" height="48"/><rect x="998" y="174" width="2" height="78"/><rect x="1090" y="70" width="2" height="108"/><rect x="1182" y="96" width="2" height="138"/>
+  </g>
+  <rect width="1440" height="900" fill="url(#ambient-vignette)"/>
+</svg>

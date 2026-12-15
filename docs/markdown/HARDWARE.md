@@ -42,3 +42,29 @@ lectura del navegador, sin identificar el disco físico.
   respuesta → emisor. Compara las huellas y acepta los archivos. No hay
   retransmisor; el aislamiento de clientes, permisos de LAN o una VPN
   pueden impedir el enlace incluso si ambos equipos tienen Internet.
+
+## Validación física pendiente (post-fases)
+
+El código ya expone lectores, informes y comprobaciones, pero la validación con
+hardware real sigue pendiente. Hasta completarla, la interfaz debe describir
+límites y no prometer detección automática.
+
+| Área | Qué falta validar | Criterio de aceptación |
+|---|---|---|
+| SMART/NVMe/SATA/USB | Ejecutar `velyxora-disks.ps1` y `smartctl -a -j` en al menos un SSD SATA, un NVMe y una caja USB | Temperatura, horas, ciclos y desgaste aparecen cuando el controlador los expone; el informe declara `null` en lugar de inventar valores |
+| Escáneres | Bridge local con WIA/TWAIN (Windows) o SANE (Linux), ADF, dúplex y DPI | El usuario elige dispositivo y opciones; cancelar libera el escáner; los errores de controlador se muestran sin bloquear la app |
+| Impresoras | IPP/IPPS y cola del sistema; tamaños A4/A5/carta | Vista previa, número de copias y estado de la cola; sin acceso directo a la red desde el navegador |
+| Bluetooth | Dispositivo BLE real que exponga batería/modelo/firmware | Lectura correcta tras gesto del usuario; desconexión y reconexión controladas; Bluetooth clásico sigue fuera de alcance |
+| Wi-Fi y LAN | `netsh wlan` en Windows y CSV del router | SSID y equipos solo desde datos aportados por el usuario; sin enumeración nativa desde el navegador |
+| Almacenamiento web | OPFS de 1 MiB en Chrome, Edge y Firefox | La prueba mide escritura/lectura del navegador y no identifica el disco físico |
+
+Reglas:
+
+- Nada de permisos permanentes: Bluetooth, cámara y archivos se piden por gesto
+  y se liberan al terminar.
+- Los informes originales pueden contener identificadores privados; se procesan
+  localmente y no se envían al backend.
+- Un controlador que no expone un dato debe mostrarse como no disponible, nunca
+  como cero.
+- La validación física se documenta por modelo y sistema operativo antes de
+  considerar la herramienta estable.

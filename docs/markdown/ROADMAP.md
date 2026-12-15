@@ -32,3 +32,8 @@ técnico y los criterios de validación están en
 
 Después: configurar el backend en Oracle Cloud. Evaluar costes y licencias
 antes de considerar planes SaaS. No hay planes de pago activos.
+El estado actual (API de Railway con `404 Application not found`), la migración
+a Oracle y las invariantes de seguridad están en
+[PRODUCTION_READINESS.md](PRODUCTION_READINESS.md#current-production-status-december-2026).
+La validación con discos, escáneres, impresoras y Bluetooth reales está en
+[HARDWARE.md](HARDWARE.md#validación-física-pendiente-post-fases).

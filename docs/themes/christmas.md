@@ -49,18 +49,20 @@ componentes, audio y reglas de rendimiento propias.
 |---|---|
 | `ChristmasScene.tsx` | Orquestador; retorna `null` fuera del tema |
 | `ChristmasSnowfall.tsx` | Nieve en canvas con capas de profundidad |
-| `ChristmasGarland.tsx` | 16 bombillas de colores bajo la barra superior |
-| `ChristmasTree.tsx` | `/svg/arbolnavidad.svg`, abajo a la izquierda en Inicio |
-| `ChristmasScene.tsx` | `/svg/chimenea.svg`, abajo a la derecha en Inicio |
-| `SantaSleighFlyby.tsx` | SVG de Papá Noel con trineo, renos y estelas |
+| `ChristmasGarland.tsx` | `/svg/themes/christmas/lights.svg`, guirnalda LED secuencial |
+| `ChristmasTree.tsx` | `/svg/themes/christmas/tree.svg`, abajo a la izquierda en Inicio |
+| `ChristmasScene.tsx` | `/svg/themes/christmas/fireplace.svg`, abajo a la derecha en Inicio |
+| `SantaSleighFlyby.tsx` | `/svg/themes/christmas/santa.svg` con trineo, renos y estelas |
 | `ChristmasCarolControl.tsx` | Botón flotante para reproducir/silenciar |
 | `useChristmasCarol.ts` | Villancico sintetizado con Web Audio |
 
 - Aura de fondo con dos gradientes radiales (oro y rojo).
+- La guirnalda conserva el SVG del usuario: cable, casquillos, cristal, brillo
+  LED y secuencia de 12 s con 12 fases independientes.
 - El trineo cruza cada 34 s (3 s de espera) con balanceo suave.
-- El villancico es “Jingle Bells” (dominio público, 1857) interpretado con
+- El villancico es "Jingle Bells" (dominio público, 1857) interpretado con
   campanillas sintetizadas: sin MP3, sin red y sin derechos.
-- Preferencia de audio en `kv_christmas_carol_enabled_v1`.
+- Preferencia de audio en `velyxora_theme_v1` (campo `music`).
 - Arranca tras el primer gesto del usuario (política de autoplay) y se puede
   silenciar.
 
@@ -69,29 +71,33 @@ componentes, audio y reglas de rendimiento propias.
 | Medida | Valor |
 |---|---|
 | Nieve · fps | 30 móvil / 45 escritorio |
-| Nieve · copos | 30–70 móvil / 55–120 escritorio |
+| Nieve · copos | 50 móvil / 100 escritorio |
 | Nieve · píxeles | `devicePixelRatio` máx. 1.5 |
 | Pausa | Al ocultar la pestaña se cancela el `requestAnimationFrame` |
-| Guirnalda | 8 bombillas visibles en móvil (CSS), 16 en pantallas grandes |
-| Árbol y chimenea | SVG transparentes; ocultos con movimiento reducido o impresión |
+| Guirnalda | Un `<img>` SVG escalado con `transform`; 0 nodos de bombilla en el DOM |
+| Árbol, chimenea y trineo | SVG transparentes; ocultos con movimiento reducido o impresión |
 | Glow | Círculos SVG estáticos en lugar de `drop-shadow` |
 | Trineo | `transform` + `will-change`; sin filtros por frame |
-| Nieve duplicada | Si el efecto ambiental es `snow`, se suprime el canvas genérico |
-| Imágenes | `loading="lazy"` y `decoding="async"` |
+| Nieve duplicada | Una sola capa; no se monta arte ambiental adicional en Navidad |
 
 ## Responsive
 
 - **360×640 / 390×844**: trineo hasta 310 px, árbol y chimenea de 27vw, control de villancico
-  compacto con safe-area inferior, guirnalda reducida.
-- **768×1024**: árbol y chimenea de 140 px, guirnalda completa.
+  compacto con safe-area inferior, guirnalda a escala `0.4` (50 px de alto).
+- **768×1024**: árbol y chimenea de 140 px, guirnalda a escala `0.52`.
 - **844×390 (landscape)**: decoraciones inferiores de 25vh; trineo bajo la barra.
-- **1920×1080**: árbol y chimenea de 300 px, trineo hasta 510 px.
+- **1920×1080**: árbol y chimenea de 300 px, trineo hasta 510 px, guirnalda a escala `0.62`.
+- La guirnalda nunca genera scroll horizontal: el contenedor recorta y la imagen
+  se escala desde la esquina superior izquierda.
 
 ## Accesibilidad
 
 - Toda la decoración es `aria-hidden` y `pointer-events-none`.
 - El botón del villancico tiene `aria-label`, `aria-pressed` y `title`.
-- `prefers-reduced-motion: reduce`: sin nieve, sin trineo y luces estáticas.
+- `prefers-reduced-motion: reduce`: sin nieve, sin trineo y luces encendidas sin
+  secuencia ni balanceo (regla dentro de `lights.svg`).
+- El ajuste interno de movimiento reducido (`data-reduce-motion`) oculta la
+  guirnalda junto con árbol, trineo y nieve.
 - Blanco sobre `--primary` `#B4232B` ronda 6.5:1 (AA).
 - La música no se reproduce hasta que el usuario interactúa y puede silenciarse
   en cualquier momento.
@@ -129,13 +135,15 @@ marca y rojo en la barra, porque `ThemeProvider` guarda la paleta en
 ```
 
 Para reutilizar la escena en otro proyecto, copia
-`frontend/src/components/effects/christmas/`, `frontend/src/hooks/useChristmasCarol.ts`
-y el bloque CSS `.xm-*` de `frontend/src/index.css`.
+`frontend/src/components/theme/`, `frontend/public/svg/themes/christmas/` y el
+bloque CSS `.xm-*` de `frontend/src/index.css`.
 
 ## Archivos
 
-- Definición: `frontend/src/themes/themes/christmas.ts`
-- Escena: `frontend/src/components/effects/christmas/`
-- Audio: `frontend/src/hooks/useChristmasCarol.ts`
-- Estilos y animaciones: `frontend/src/index.css` (sección “Christmas Magic”)
-- Registro: `frontend/src/themes/theme.registry.ts`
+- Definición: `frontend/src/services/themeCatalog.ts` (objeto `christmas`)
+- Escena: `frontend/src/components/theme/`
+- Audio: `frontend/src/services/christmasMusicService.ts` y
+  `frontend/src/components/theme/useChristmasCarol.ts`
+- Estilos y animaciones: `frontend/src/index.css` (sección "Christmas Magic")
+- Arte: `frontend/public/svg/themes/christmas/{tree,fireplace,santa,lights}.svg`
+- Registro: `frontend/src/services/themeService.ts`
