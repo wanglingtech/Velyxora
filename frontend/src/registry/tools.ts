@@ -17,6 +17,14 @@ const deviceTools: ToolDefinition[] = [
 
 export const TOOL_REGISTRY: ToolDefinition[] = [
   ...deviceTools,
+  {
+    id:'web-studio', slug:'web-studio', name:'Editor HTML, CSS y JavaScript',
+    description:'Crea un prototipo con vista previa, consola, bibliotecas y exportación.',
+    category:'developer', subcategory:'Código', icon:'Code',
+    inputTypes:['text/html','text/css','text/javascript'], outputTypes:['text/html','application/zip'],
+    keywords:['html','css','js','javascript','editor','playground','código','web','prototipo'],
+    processingMode:'CLIENT_SIDE', engine:'web-studio', isClientReady:true,
+  },
   // ==================== IMAGE TOOLS ====================
   {
     id: 'png-to-jpg',
@@ -1428,10 +1436,11 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'studio' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.category === 'network') return 'network';
   if (tool.category === 'devices') return 'devices';
+  if (tool.id === 'web-studio') return 'studio';
   if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';

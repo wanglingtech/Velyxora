@@ -50,6 +50,7 @@ const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((
 const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
 const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
 const DeviceTools = React.lazy(() => import("./subtools/DeviceTools"));
+const WebStudio = React.lazy(() => import("./subtools/WebStudio"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -77,6 +78,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "archive" ||
     runnerKind === "network" ||
     runnerKind === "devices" ||
+    runnerKind === "studio" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -774,7 +776,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           </div>
         </div>
 
-        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && (
+        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && runnerKind !== "studio" && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Privado en tu navegador</span>
@@ -827,6 +829,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           )}
 
           {/* ==================== DATA & CODE TOOLS ==================== */}
+          {runnerKind === "studio" && <React.Suspense fallback={<p>Cargando editor…</p>}><WebStudio/></React.Suspense>}
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
