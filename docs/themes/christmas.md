@@ -83,7 +83,7 @@ componentes, audio y reglas de rendimiento propias.
 
 - **360×640 / 390×844**: trineo hasta 310 px, árbol y chimenea de 27vw, control de villancico
   compacto con safe-area inferior, guirnalda reducida.
-- **768×1024**: árbol y chimenea de 21vw, guirnalda completa.
+- **768×1024**: árbol y chimenea de 140 px, guirnalda completa.
 - **844×390 (landscape)**: decoraciones inferiores de 25vh; trineo bajo la barra.
 - **1920×1080**: árbol y chimenea de 300 px, trineo hasta 510 px.
 

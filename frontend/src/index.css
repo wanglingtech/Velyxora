@@ -488,6 +488,11 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 @media (max-width: 640px) {
   .xm-tree, .xm-fireplace { bottom: calc(4rem + env(safe-area-inset-bottom)); width: 27vw; opacity: .32; }
 }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .xm-tree { width: 140px; }
+  .xm-fireplace { width: 140px; }
+  .xm-tree, .xm-fireplace { bottom: .75rem; opacity: .34; }
+}
 @media (max-height: 560px) and (orientation: landscape) {
   .xm-tree, .xm-fireplace { width: 25vh; opacity: .28; }
 }
