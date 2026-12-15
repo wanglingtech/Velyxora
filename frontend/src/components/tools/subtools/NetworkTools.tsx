@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ToolPanel } from '../workspace/ToolWorkspace';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
-import { deviceRows, runCheck, type NetworkInfo, type Check } from '../../../services/networkChecks';
+import { deviceRows, runCheck, wifiLinks, type NetworkInfo, type Check } from '../../../services/networkChecks';
 const LocalShare = React.lazy(()=>import('./LocalShare'));
 
 const checks: Record<Check,string> = {
@@ -73,6 +73,8 @@ function Wifi() {
   const [rows,setRows] = useState<Record<string,unknown>[]>([]);
   const [query,setQuery] = useState('');
   const [error,setError] = useState('');
+  const [report,setReport]=useState('');
+  const links=wifiLinks(report);
   async function load(file:File) {
     setRows([]); setQuery(''); setError('');
     try {
@@ -82,7 +84,15 @@ function Wifi() {
   }
   const filtered = rows.filter(row=>Object.values(row).join(' ').toLowerCase().includes(query.toLowerCase()));
   return <div className="grid gap-4 md:grid-cols-2">
-    <ToolPanel title="Redes Wi-Fi cercanas" description="El navegador no muestra el nombre de la red, otras redes disponibles ni su intensidad. Consulta el selector de tu dispositivo.">
+    <ToolPanel title="Lectura Wi-Fi del sistema" description="La web no puede consultar directamente la antena. En Windows, pega la salida de uno de estos comandos para ver la última lectura. Los datos se procesan aquí.">
+      <div className="mb-3 space-y-3 text-sm">
+        <p>Conexión actual: <code>netsh wlan show interfaces</code></p>
+        <p>Redes visibles: <code>netsh wlan show networks</code></p>
+        <textarea className="w-full rounded-lg bg-black/30 p-3" rows={4} maxLength={65536} aria-label="Informe Wi-Fi" placeholder="Pega la salida de Windows en español o inglés…" value={report} onChange={e=>setReport(e.target.value)}/>
+        {report && <button className={button.ghost} onClick={()=>setReport('')}>Borrar lectura</button>}
+        {report && !links.length && <p role="status">No se encontró un SSID. Verifica que Wi-Fi esté activo y que Windows permita consultar la ubicación.</p>}
+        {links.map((link,i)=><dl key={i} className="rounded-xl bg-black/20 p-3">{Object.entries(link).map(([key,value])=><div key={key} className="break-all"><dt className="inline text-slate-400">{key}: </dt><dd className="inline">{value}</dd></div>)}</dl>)}
+      </div>
       <ul className="space-y-3 text-sm text-slate-300">
         <li>Windows: pulsa Win + A y abre la lista junto a Wi-Fi.</li>
         <li>macOS o Linux: abre el menú de red de la barra superior o del panel.</li>
@@ -106,10 +116,20 @@ function Wifi() {
   </div>;
 }
 
+interface Characteristic {uuid:string;properties?:{read:boolean};readValue():Promise<DataView>}
+async function describe(c:Characteristic) {
+  const code=c.uuid.slice(4,8);
+  const label=new Map([['2a19','Batería'],['2a29','Fabricante'],['2a24','Modelo'],['2a26','Firmware']]).get(code);
+  if (!label || !c.properties?.read) return c.uuid;
+  try {
+    const value=await c.readValue();
+    return `${label}: ${code==='2a19'?`${value.getUint8(0)} %`:new TextDecoder().decode(value)}`;
+  } catch {return `${label}: lectura no disponible`;}
+}
 interface Device extends EventTarget {
   name?:string;
   gatt?: {
-    connect():Promise<{getPrimaryServices():Promise<{uuid:string;getCharacteristics():Promise<{uuid:string}[]>}[]>}>;
+    connect():Promise<{getPrimaryServices():Promise<{uuid:string;getCharacteristics():Promise<Characteristic[]>}[]>}>;
     disconnect():void;
   };
 }
@@ -147,7 +167,12 @@ function BluetoothCheck() {
       if (!server) throw new Error();
       setStatus('Conectado. Consultando servicios…');
       const list = await server.getPrimaryServices().catch(()=>[]);
-      const details = await Promise.all(list.map(async s=>({uuid:s.uuid,ids:(await s.getCharacteristics().catch(()=>[])).map(c=>c.uuid)})));
+      const details=[];
+      for (const service of list) {
+        const ids:string[]=[];
+        for (const c of await service.getCharacteristics().catch(()=>[])) ids.push(await describe(c));
+        details.push({uuid:service.uuid,ids});
+      }
       if (active.current===id) {
         setServices(details);
         setStatus(details.length ? 'Conectado' : 'Conectado, sin servicios autorizados visibles.');
@@ -167,7 +192,7 @@ function BluetoothCheck() {
           <button className={button.primary} disabled={busy} onClick={()=>void select()}>Buscar dispositivo</button>}
         <p role="status">{status}</p>
         {services.map(s=><div key={s.uuid} className="break-all rounded-xl bg-black/20 p-3">
-          <p>Servicio: {s.uuid}</p><p className="text-slate-400">Características: {s.ids.join(', ') || 'No disponibles'}</p>
+          <p>Servicio: {s.uuid}</p>{s.ids.length?s.ids.map(id=><p key={id} className="text-slate-300">{id}</p>):<p>Sin características accesibles.</p>}
         </div>)}
       </div>}
   </ToolPanel>;

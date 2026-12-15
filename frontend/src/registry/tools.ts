@@ -7,7 +7,7 @@ const deviceTools: ToolDefinition[] = [
   ['input-test','Teclado y ratón','Prueba teclas, botones, puntero y rueda en una zona local.','Type','mouse keyboard'],
   ['gamepad-test','Mando de juegos','Visualiza botones y ejes del mando conectado.','Sliders','gamepad joystick'],
   ['screen-test','Pantalla','Revisa píxeles y uniformidad con fondos de prueba.','Presentation','monitor colores'],
-  ['storage-test','Almacenamiento','Verifica escritura y lectura en el almacenamiento privado del navegador.','HardDrive','disco opfs'],
+  ['storage-test','Salud de discos y almacenamiento','Consulta informes de SSD, NVMe o HDD y prueba la lectura y escritura del navegador.','HardDrive','disco opfs smart ssd hdd nvme temperatura desgaste'],
   ['ports-test','USB, serie e HID','Selecciona un periférico y consulta sus identificadores sin abrir el puerto.','Radio','serial hardware'],
 ].map(([id,name,description,icon,tags]) => ({
   id, slug:id, name, description, icon, category:'devices', subcategory:'Periféricos',
@@ -1233,7 +1233,7 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   },
   {
     id: 'wifi-info', slug: 'wifi-info', name: 'Wi-Fi y dispositivos',
-    description: 'Revisa la conexión y aprende a consultar redes cercanas y equipos conectados.',
+    description: 'Analiza la salida Wi-Fi de Windows y el inventario CSV de tu router.',
     category: 'network', subcategory: 'Wi-Fi y LAN', icon: 'Radio',
     inputTypes: ['text/csv', 'text/plain'], outputTypes: ['text/plain'],
     processingMode: 'CLIENT_SIDE', engine: 'browser-network',

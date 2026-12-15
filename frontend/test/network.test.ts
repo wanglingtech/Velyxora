@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getToolRunnerKind, getToolsForGroup } from '../src/registry/tools';
 import { categoryIdForTool } from '../src/services/toolOrigin';
-import { deviceRows, runCheck } from '../src/services/networkChecks';
+import { deviceRows, runCheck, wifiLinks } from '../src/services/networkChecks';
+
+test('Wi-Fi distingue SSID de BSSID y conserva valores de señal y nombres con dos puntos',()=>{
+  assert.deepEqual(wifiLinks('  SSID : Casa:2\n BSSID : 00:00:00:00:00:00\n Señal : 87%\r\n Canal : 6\n'),[{SSID:'Casa:2',Señal:'87%',Canal:'6'}]);
+  assert.deepEqual(wifiLinks('SSID 1 : Uno\nSSID 2 : Dos\nAuthentication : WPA2'),[{SSID:'Uno'},{SSID:'Dos',Authentication:'WPA2'}]);
+  assert.deepEqual(wifiLinks('Sin conexión'),[]);
+});
 import { decodeSignal, encodeSignal, readManifest, TRANSFER_LIMIT, verification } from '../src/services/localTransfer';
 
 const description = (hex:string) => [

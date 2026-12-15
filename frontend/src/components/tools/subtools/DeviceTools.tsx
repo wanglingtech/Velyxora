@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ToolPanel } from '../workspace/ToolWorkspace';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
 import NetworkTools from './NetworkTools';
+import DiskHealth from './DiskHealth';
 
 const unavailable = 'Función no disponible en este navegador. Comprueba que usas HTTPS y un dispositivo compatible.';
 function reason(error: unknown) {
@@ -216,7 +217,7 @@ export default function DeviceTools({id}:{id:string}) {
     case 'input-test': return <InputTest/>;
     case 'gamepad-test': return <Gamepads/>;
     case 'screen-test': return <Display/>;
-    case 'storage-test': return <Probe disk/>;
+    case 'storage-test': return <div className="space-y-4"><DiskHealth/><Probe disk/></div>;
     default: return <div className="space-y-4"><Probe disk={false}/><NetworkTools id="bluetooth-check"/></div>;
   }
 }

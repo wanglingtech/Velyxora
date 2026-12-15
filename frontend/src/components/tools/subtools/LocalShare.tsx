@@ -151,12 +151,18 @@ export default function LocalShare() {
     setCode('');setError('');setBusy(false);setWaiting(false);setValue(undefined);setRole(undefined);
   }
   async function pair(action:'create'|'answer'|'finish',text='') {
-    const session = peer.current ?? new LocalTransfer(setValue,message=>{
+    let session:LocalTransfer;
+    try {
+      session = peer.current ?? new LocalTransfer(setValue,message=>{
       if (peer.current!==session) return;
       setError(message); setBusy(false); setWaiting(false);
       setValue(old=>old?.state==='received' || old?.state==='sent' ? old : undefined);
       peer.current=null;
-    });
+      });
+    } catch {
+      setError('El navegador bloqueó WebRTC. Comprueba los permisos de red local y reinicia la sesión.');
+      return;
+    }
     peer.current=session;
     setBusy(true);setError('');
     try {
@@ -167,10 +173,12 @@ export default function LocalShare() {
         const output = action==='create' ? await session.create() : await session.answer(text);
         if (peer.current===session) setCode(output);
       }
-    } catch {
+    } catch (cause) {
       if (peer.current===session) {
         session.close();peer.current=null;
-        setError('No se pudo vincular. Comprueba la red local, los permisos y el orden de los códigos. Reinicia e inténtalo otra vez.');
+        setBusy(false);
+        setError(cause instanceof Error && /^(No hay una ruta|Este navegador|Código o datos)/.test(cause.message)
+          ? cause.message : 'No se pudo vincular. Comprueba la red local, los permisos y el orden de los códigos. Reinicia e inténtalo otra vez.');
       }
     } finally { if (peer.current===session) setBusy(false); }
   }
