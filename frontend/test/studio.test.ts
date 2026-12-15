@@ -4,6 +4,20 @@ import JSZip from 'jszip';
 import {getToolsForGroup, getToolRunnerKind} from '../src/registry/tools';
 import {examples, parseSource, draftLimit, packageURL, projectZip, standalone} from '../src/services/webStudio';
 
+test('un dashboard HTML completo conserva su cabecera y no carga app.js dos veces',async()=>{
+  const source={html:'<!DOCTYPE html><html lang="es"><head><title>Nova</title><link rel="stylesheet" href="styles.css"></head><body class="dark"><main></main><script src="app.js"></script></body></html>',css:'main{display:grid}',js:'const $ = s=>document.querySelector(s);'};
+  const html=standalone(source,[]);
+  assert.equal(html.match(/<!doctype/gi)?.length,1);
+  assert.match(html,/<title>Nova<\/title>/);
+  assert.match(html,/<body class="dark">/);
+  assert.doesNotMatch(html,/app\.js|styles\.css/);
+  assert.ok(html.includes(source.js));
+  const zip=await JSZip.loadAsync(await (await projectZip(source,[])).arrayBuffer());
+  const index=await zip.file('index.html')!.async('text');
+  assert.equal(index.match(/app\.js/g)?.length,1);
+  assert.equal(index.match(/style\.css/g)?.length,1);
+});
+
 test('periféricos y editor tienen rutas y runners locales',()=>{
   const tools=getToolsForGroup('devices');
   assert.equal(tools.length,8);
