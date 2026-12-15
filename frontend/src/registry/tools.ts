@@ -1,6 +1,30 @@
 import { ToolDefinition } from '../types';
 
+const deviceTools: ToolDefinition[] = [
+  ['camera-test','Cámara','Prueba la webcam y revisa su resolución.','Video','webcam vídeo'],
+  ['mic-test','Micrófono','Comprueba el nivel de entrada sin grabar.','Mic','audio voz'],
+  ['speaker-test','Altavoces','Escucha un tono por cada canal estéreo.','Volume2','auriculares sonido'],
+  ['input-test','Teclado y ratón','Prueba teclas, botones, puntero y rueda en una zona local.','Type','mouse keyboard'],
+  ['gamepad-test','Mando de juegos','Visualiza botones y ejes del mando conectado.','Sliders','gamepad joystick'],
+  ['screen-test','Pantalla','Revisa píxeles y uniformidad con fondos de prueba.','Presentation','monitor colores'],
+  ['storage-test','Almacenamiento','Verifica escritura y lectura en el almacenamiento privado del navegador.','HardDrive','disco opfs'],
+  ['ports-test','USB, serie e HID','Selecciona un periférico y consulta sus identificadores sin abrir el puerto.','Radio','serial hardware'],
+].map(([id,name,description,icon,tags]) => ({
+  id, slug:id, name, description, icon, category:'devices', subcategory:'Periféricos',
+  inputTypes:['device'], outputTypes:['text/plain'], keywords:tags.split(' '),
+  processingMode:'CLIENT_SIDE', engine:'browser-devices', isClientReady:true,
+}));
+
 export const TOOL_REGISTRY: ToolDefinition[] = [
+  ...deviceTools,
+  {
+    id:'web-studio', slug:'web-studio', name:'Editor HTML, CSS y JavaScript',
+    description:'Crea un prototipo con vista previa, consola, bibliotecas y exportación.',
+    category:'developer', subcategory:'Código', icon:'Code',
+    inputTypes:['text/html','text/css','text/javascript'], outputTypes:['text/html','application/zip'],
+    keywords:['html','css','js','javascript','editor','playground','código','web','prototipo'],
+    processingMode:'CLIENT_SIDE', engine:'web-studio', isClientReady:true,
+  },
   // ==================== IMAGE TOOLS ====================
   {
     id: 'png-to-jpg',
@@ -1332,6 +1356,7 @@ export const CATEGORIES_CONFIG = [
   { id: 'documents', name: 'Documentos', icon: 'Files' },
   { id: 'utilities', name: 'Utilidades', icon: 'Wrench' },
   { id: 'network', name: 'Redes', icon: 'Globe' },
+  { id: 'devices', name: 'Periféricos', icon: 'HardDrive' },
 ] as const;
 
 export const PUBLIC_TOOL_REGISTRY = TOOL_REGISTRY.filter((tool) => tool.public !== false);
@@ -1360,6 +1385,7 @@ const CONVERTER_TOOL_IDS = [
 ];
 
 export const TOOLKIT_GROUPS: ToolkitGroup[] = [
+  { id:'devices', name:'Periféricos', description:'Prueba cámara, audio, pantalla, mandos y puertos.', icon:'HardDrive', categories:['devices'] },
   { id: 'network', name: 'Redes', description: 'Conexión, Wi-Fi, Bluetooth y envío local.', icon: 'Globe', categories: ['network'] },
   { id: 'multimedia', name: 'Multimedia', description: 'Video, audio y descarga de medios.', icon: 'Video', categories: ['video', 'media-downloader'] },
   { id: 'documents', name: 'Documents', description: 'PDF y documentos de oficina.', icon: 'Files', categories: ['pdf', 'documents'] },
@@ -1410,9 +1436,11 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'studio' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.category === 'network') return 'network';
+  if (tool.category === 'devices') return 'devices';
+  if (tool.id === 'web-studio') return 'studio';
   if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';

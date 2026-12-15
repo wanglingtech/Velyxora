@@ -16,7 +16,12 @@ export function createBackendApp(): Express {
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
-    res.setHeader('Permissions-Policy', 'camera=(self), bluetooth=(self), microphone=(), geolocation=()');
+    if (req.path === '/studio-frame.html') {
+      res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=()');
+      res.setHeader('Content-Security-Policy', "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+      return next();
+    }
+    res.setHeader('Permissions-Policy', 'camera=(self), bluetooth=(self), microphone=(self), geolocation=()');
     const isApi = /^\/(api|s)(\/|$)/.test(req.path);
     if (isApi) {
       // Respuestas de API/redirect: JSON puro, bloquear todo

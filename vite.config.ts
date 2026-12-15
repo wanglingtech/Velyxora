@@ -34,6 +34,7 @@ export default defineConfig(() => {
             if (id.includes('pdfjs-dist')) return 'pdfjs';
             if (id.includes('pdf-lib')) return 'pdf-lib';
             if (id.includes('jszip')) return 'zip';
+            if (/\/(@codemirror|codemirror|@lezer|style-mod|w3c-keyname|crelt)\//.test(id)) return 'studio-editor';
             if (id.includes('qrcode')) return 'qrcode';
             // Emoji datasets are dynamically imported on demand; keeping them
             // out of the shared vendor chunk avoids shipping ~1.5 MB to every

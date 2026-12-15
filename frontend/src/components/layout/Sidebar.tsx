@@ -5,6 +5,7 @@ import {
   Image,
   Images,
   Globe,
+  HardDrive,
   Video,
   Music,
   Files,
@@ -68,6 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     converters: <RefreshCw className="w-4 h-4" />,
     utilities: <Wrench className="w-4 h-4" />,
     network: <Globe className="w-4 h-4" />,
+    devices: <HardDrive className="w-4 h-4" />,
     'dev-tools': <Code className="w-4 h-4" />
   };
 

@@ -5,7 +5,7 @@
 >
 > Última actualización: 2026-12-14
 > Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 8.1 implementadas; fase 9 pendiente**
+> Estado global: **Fases 1 a 9 implementadas; fase 10 pendiente**
 
 ## 1. Objetivo
 
@@ -59,9 +59,13 @@ cerrar la anterior.
 | 7 | Archivador ZIP/7z | `feat(archive): add multi-file ZIP and 7z export` | ✅ Completada |
 | 8 | Redes y envío local | `feat(network): add LAN diagnostics, Bluetooth and secure sharing` | ✅ Completada |
 | 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | ✅ Implementada |
-| 9 | Periféricos + editor HTML/CSS/JS | `feat(devices): add peripheral tests and HTML/CSS/JS editor` | ⏳ Pendiente |
+| 9 | Periféricos + editor HTML/CSS/JS | `feat(studio): add isolated web prototyping and local projects` | ✅ Implementada |
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
-| 11 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
+| 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ⏳ Pendiente |
+| 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ⏳ Pendiente |
+| 13 | Diagramas UML | `feat(uml): add code and visual diagram editors` | ⏳ Pendiente |
+| 14 | Editor de CV | `feat(cv): add source editor and printable resume preview` | ⏳ Pendiente |
+| 15 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
 
 **Publicación:** trabajar en `phase/<fase>` con commits normales en GitHub.
 Vercel omite esas ramas y `dependabot/**`. Fusionar un PR a `main` al cerrar
@@ -338,6 +342,26 @@ requiere hardware y permisos del entorno local.
 
 ### Fase 9 — Periféricos + editor
 
+`/category/devices`: ocho pruebas locales. La cámara y el micrófono se activan
+por separado. El disco usa 1 MiB temporal en OPFS. USB, serie e HID muestran
+identificación y BLE consulta servicios. La disponibilidad depende del equipo,
+HTTPS y permisos. Validar con periféricos reales en cada sistema antes de
+afirmar compatibilidad completa.
+
+`/tools/web-studio`: CodeMirror con tres pestañas, Ctrl/⌘+Enter para ejecutar,
+Ctrl/⌘+S para guardar. Borrador local de 1 MiB; al recuperar o importar se
+requiere ejecución manual. La vista usa un documento aislado de origen opaco
+y un canal de mensajes propio. No ofrece límite duro de CPU: ejecutar solo
+código de confianza. Las bibliotecas opcionales usan versiones fijas desde
+jsDelivr y caché por navegador (512 KiB por archivo, aviso al 80 % de cuota
+estimada, bloqueo de nuevas descargas al 95 %). El JSON conserva las fuentes;
+el ZIP incluye bibliotecas activas y servidor local para Node.js. Evaluar
+Node.js dentro del navegador por separado: compatibilidad, aislamiento,
+licencia comercial y consumo antes de activar un runtime o instalación npm.
+
+Tema de Navidad: `/svg/papanoel.svg` aportado por el usuario. Mantener
+transparencia, cinco renos, vuelo de izquierda a derecha y movimiento reducido.
+
 **Requisito de prototipado:** editor de código profesional y cómodo con paneles
 HTML, CSS y JavaScript, números de línea, resaltado de sintaxis, sangría,
 atajos, diagnóstico de errores y consola. Vista previa aislada con ejecución
@@ -349,7 +373,7 @@ Conservar borradores, clases reutilizables y exportación del prototipo.
 - Permisos explícitos, estados denegados y matriz de capacidades por navegador.
 - Editor HTML/CSS/JS en iframe sandbox sin `allow-same-origin`; consola,
   plantillas, import/export y descarga.
-- Composabilidad de clases: aviso “Próximamente” o primera versión básica.
+- Clases CSS reutilizables: tarjeta, centro y mosaico.
 
 ### Fase 10 — Digitalización con VELYXORA Bridge
 
@@ -363,7 +387,23 @@ Conservar borradores, clases reutilizables y exportación del prototipo.
   antes de ofrecer DPI, color, cristal, ADF o dúplex. Evaluar WIA/TWAIN en Windows,
   Image Capture en macOS, SANE en Linux y eSCL en red. Validar con hardware real.
 
-### Fase 11 — QA y release
+### Fases 11 a 14 — Nuevos editores
+
+- **11, SVG**: código y previsualización aislada, errores XML, zoom, cuadrícula
+  de transparencia y exportación SVG/PNG; controlar scripts y recursos externos.
+- **12, SQL a diagrama relacional**: analizar DDL sin ejecutarlo; elegir dialecto,
+  documentar cobertura progresiva (PostgreSQL, MySQL/MariaDB, SQLite, SQL Server,
+  Oracle), señalar sintaxis no admitida. Cabeceras, esquemas, tipos, nulabilidad,
+  PK/FK compuestas, unicidad, relaciones y cardinalidades editables.
+- **13, UML**: edición textual y visual, comenzar por clases, secuencia, casos
+  de uso, actividades y estados. Validar relaciones y exportar fuente y gráficos.
+- **14, CV**: plantillas originales con licencia documentada, código y vista
+  paginada sincronizada, control de saltos, exportación del proyecto y PDF.
+
+Evaluar SaaS después de validar costes y licencias. Sin habilitar pagos ni
+enviar proyectos a servidores en estas fases.
+
+### Fase 15 — QA y release
 
 - Matriz Windows/macOS/Linux/Android/iOS y navegadores principales.
 - Responsive 360/768/1024/1440, accesibilidad, reduced motion.
