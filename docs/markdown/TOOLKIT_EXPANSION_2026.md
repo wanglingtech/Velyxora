@@ -260,6 +260,21 @@ El WebP no reproduce audio. El paquete se mantiene en memoria hasta salir.
 - Exportación individual y pack ZIP con manifiesto/instrucciones.
 - Validadores de tamaño, duración y cabecera WebP/Opus.
 
+#### Pendiente de fase 6.1 — entrada múltiple y audio selectivo
+
+La pestaña **GIF o vídeo** acepta hoy un único archivo, y la pestaña **Sonido**
+acepta una pista o un vídeo. La siguiente iteración debe permitir:
+
+- Varias imágenes como secuencia, con orden visible, reordenación y duración
+  total; o uno o varios vídeos concatenados.
+- Una pista de audio más una o varias imágenes, o más uno o varios vídeos.
+- Silenciar el audio original del vídeo, la pista o ambos, y elegir qué fuente
+  suena en el resultado. El WebP seguirá sin audio: la pista se guarda aparte.
+- Validar cada elemento y el conjunto antes de enviar, mostrar el progreso por
+  archivo y mantener la limpieza temporal del servidor.
+
+No se implementa todavía; queda registrado para no perder el requisito.
+
 Verificación: typecheck, lint, builds de frontend/backend, 206/206 tests
 de frontend y prueba HTTP de conversión real (GIF, MP4, WAV, audio ausente
 y duración inválida). Cuatro pestañas sin desbordamiento a 360, 768 y 1440 px.
