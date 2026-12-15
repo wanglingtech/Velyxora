@@ -13,10 +13,12 @@
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
+    "@iconify/json": "2.2.569",
     "@tailwindcss/vite": "^4.1.14",
     "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-react": "^5.0.4",
     "7z-wasm": "^1.2.0",
+    "emojibase-data": "18.0.0",
     "jsqr": "^1.4.0",
     "jszip": "^3.10.2",
     "lucide-react": "^0.546.0",

@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
-const require = createRequire(import.meta.url);
+// Resolve from the standalone frontend first, then the root installation.
+const require = createRequire(new URL('../frontend/package.json', import.meta.url));
 const collections = require('@iconify/json/collections.json');
 const readSet = prefix => JSON.parse(readFileSync(require.resolve(`@iconify/json/json/${prefix}.json`), 'utf8'));
 const key = value => value.toLowerCase().replace(/-fe0f/g, '').replace(/^00/, '');

@@ -85,19 +85,22 @@ jobs:
   build-frontend-only:
     name: Build Frontend Only (Vercel Simulation)
     runs-on: ubuntu-latest
-    needs: [typecheck, lint]
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run build:frontend
+      - run: npm run build
       - uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: dist/
+          path: frontend/dist/
           retention-days: 1
 
 concurrency:
