@@ -7,11 +7,10 @@
 <body>
 <script>
 // Only run in an opaque sandbox embedded by the application.
-if (parent !== window && window.origin === 'null') {
-  addEventListener('message', function receive(event) {
-    if (event.source !== parent || event.origin !== location.origin || !event.ports[0]) return;
-    removeEventListener('message', receive);
-    const channel = event.ports[0];
+if (parent !== window && window.origin === 'null' && location.hash) {
+  const {port1:channel, port2} = new MessageChannel();
+  channel.onmessage = event => {
+    channel.onmessage = null;
     let count = 0;
     function output(level, args) {
       if (++count > 200) return;
@@ -34,7 +33,9 @@ if (parent !== window && window.origin === 'null') {
       script.textContent = source;
       document.body.append(script);
     }
-  });
+  };
+  // The parent has a normal HTTPS origin; the sandbox itself is opaque.
+  parent.postMessage({studio:location.hash.slice(1)},location.origin,[port2]);
 }
 </script>
 </body>

@@ -39,20 +39,26 @@ function Editor({lang,value,onEdit}:{lang:Language;value:string;onEdit:(lang:Lan
 }
 
 function Preview({run,append}:{run:Run;append:(line:Line)=>void}) {
-  const port=useRef<MessagePort|null>(null);
-  const sent=useRef(false);
-  useEffect(()=>()=>port.current?.close(),[]);
-  return <iframe className="h-full w-full bg-white" title="Resultado del prototipo" sandbox="allow-scripts"
-    referrerPolicy="no-referrer" src="/studio-frame.html" onLoad={event=>{
-      if (sent.current) return;
-      sent.current=true;
-      const channel=new MessageChannel();
-      port.current=channel.port1;
-      channel.port1.onmessage=({data})=>{
+  const frame=useRef<HTMLIFrameElement>(null);
+  useEffect(()=>{
+    const nonce=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+    let port:MessagePort|undefined;
+    function connect(event:MessageEvent) {
+      if (event.source!==frame.current?.contentWindow || event.origin!=='null' ||
+          event.data?.studio!==nonce || !event.ports[0]) return;
+      window.removeEventListener('message',connect);
+      port=event.ports[0];
+      port.onmessage=({data})=>{
         if (typeof data?.text==='string' && typeof data.level==='string') append({text:data.text.slice(0,2000),level:data.level.slice(0,8)});
       };
-      event.currentTarget.contentWindow?.postMessage({...run.source,libraries:run.libraries},'*',[channel.port2]);
-    }}/>;
+      port.postMessage({...run.source,libraries:run.libraries});
+    }
+    window.addEventListener('message',connect);
+    frame.current!.src=`/studio-frame.html#${nonce}`;
+    return ()=>{window.removeEventListener('message',connect);port?.close();};
+  },[run,append]);
+  return <iframe className="h-full w-full bg-white" title="Resultado del prototipo" sandbox="allow-scripts"
+    ref={frame} referrerPolicy="no-referrer"/>;
 }
 
 function readDraft() {
