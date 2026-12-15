@@ -55,7 +55,7 @@ function Preview({run,append,storage}:{run:Run;append:(line:Line)=>void;storage:
       port.postMessage({...run.source,libraries:run.libraries,storage:storage.current});
     }
     window.addEventListener('message',connect);
-    frame.current!.src=`/studio-frame.html#${nonce}`;
+    frame.current!.src=`/studio/frame.html#${nonce}`;
     return ()=>{window.removeEventListener('message',connect);port?.close();};
   },[run,append,storage]);
   return <iframe className="h-full w-full bg-white" title="Resultado del prototipo" sandbox="allow-scripts"

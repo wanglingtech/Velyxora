@@ -6,7 +6,7 @@ En `/tools/storage-test`, **Abrir informes JSON** acepta hasta 32 archivos
 de 2 MiB cada uno. Cambia entre todos los discos y una unidad concreta.
 La fecha corresponde a la captura, no al instante de abrir la página.
 
-1. Windows: descarga [velyxora-disks.ps1](../../frontend/public/velyxora-disks.ps1)
+1. Windows: descarga [velyxora-disks.ps1](../../frontend/public/downloads/windows/velyxora-disks.ps1)
    y revisa su contenido. En PowerShell, desde esa carpeta, ejecuta
    `.\velyxora-disks.ps1`. Genera un JSON nuevo junto al lector. No consulta
    números de serie ni transmite información.

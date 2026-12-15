@@ -1,0 +1,8 @@
+/*
+ * The prototype owns its layout and theme. Keep the host neutral so the
+ * preview is not affected by VELYXORA's own styles.
+ */
+html,
+body {
+  margin: 0;
+}

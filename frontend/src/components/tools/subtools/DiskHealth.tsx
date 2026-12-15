@@ -57,7 +57,7 @@ export default function DiskHealth() {
     <div className="space-y-4 text-sm">
       <details open={!drives.length}><summary className="cursor-pointer font-medium">Obtener datos reales del sistema</summary>
         <p className="my-2">Windows: descarga y revisa el lector PowerShell. Desde la carpeta de descarga ejecuta <code className="break-all">.\velyxora-disks.ps1</code> y abre el JSON generado. Añade <code>-Watch</code> para actualizarlo cada 30 s. Ctrl+C detiene el lector.</p>
-        <a className={button.secondary} href="/velyxora-disks.ps1" download>Descargar lector para Windows</a>
+        <a className={button.secondary} href="/downloads/windows/velyxora-disks.ps1" download>Descargar lector para Windows</a>
         <p className="mt-3">Windows, Linux o macOS con smartmontools: identifica tu unidad con <code>smartctl --scan</code>. Genera un archivo por unidad, por ejemplo <code className="break-all">smartctl -a -j /dev/sda &gt; disco.json</code>. Sustituye la ruta por la de tu disco. No compartas los informes: pueden contener números de serie.</p>
       </details>
       <div className="flex flex-wrap gap-2">
