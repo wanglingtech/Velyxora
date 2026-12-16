@@ -16,7 +16,10 @@ const studio=location.pathname==='/tools/web-studio' && new URLSearchParams(loca
 const WebStudio=lazy(()=>import('./components/tools/subtools/WebStudio'));
 const uml=location.pathname==='/tools/uml-studio' && new URLSearchParams(location.search).get('workspace')==='full';
 const UmlStudio=lazy(()=>import('./components/tools/subtools/UmlStudio'));
-createRoot(document.getElementById('root')!).render(uml ?
+const cv=location.pathname==='/tools/cv-studio' && new URLSearchParams(location.search).get('workspace')==='full';
+const CvStudio=lazy(()=>import('./components/tools/subtools/CvStudio'));
+createRoot(document.getElementById('root')!).render(cv ?
+  <Suspense fallback="Cargando CV…"><CvStudio standalone/></Suspense> : uml ?
   <Suspense fallback="Cargando UML…"><UmlStudio standalone/></Suspense> : studio ?
   <Suspense fallback="Cargando editor…"><WebStudio standaloneTab/></Suspense> :
   <StrictMode>

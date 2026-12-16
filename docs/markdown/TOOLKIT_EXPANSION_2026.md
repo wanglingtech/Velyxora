@@ -65,8 +65,8 @@ cerrar la anterior.
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
 | 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ✅ Implementada |
 | 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ✅ Implementada |
-| 13 | Diagramas UML | `/tools/uml-studio` | Implementado, en validación |
-| 14 | Editor de CV | `feat(cv): add source editor and printable resume preview` | ⏳ Pendiente |
+| 13 | Diagramas UML | `/tools/uml-studio` | Publicado (#28) |
+| 14 | Editor de CV | `/tools/cv-studio` | Implementado |
 | 15 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
 
 **Publicación:** trabajar en `phase/<fase>` con commits normales en GitHub.
@@ -489,8 +489,12 @@ la descarga. Para diagramas grandes conviene SVG (NN significa NOT NULL).
   añade elementos y conexiones; en Código usa `tipo id X Y | nombre | detalle`
   y `origen relación destino | etiqueta`. Un borrador local por tipo. Exporta
   `.uml` para reeditar, o SVG, PNG, JPG, JPEG y WebP para compartir.
-- **14, CV**: plantillas originales con licencia documentada, código y vista
-  paginada sincronizada, control de saltos, exportación del proyecto y PDF.
+- **14, CV**: `/tools/cv-studio`. Órbita, Editorial y Bosque son plantillas
+  originales de VELYXORA. El código es texto propio, no LaTeX: `#` nombre,
+  `##` sección, `###` cargo, `---` página y `@foto1` recurso en línea propia.
+  Pulsa un texto de la vista A4 para editarlo. El borrador queda en el navegador.
+  Guarda el JSON con imágenes para reabrirlo o descarga PDF con texto seleccionable.
+  Límites: 20 páginas, 10 imágenes, 30 000 caracteres y 1000 líneas.
 
 Evaluar SaaS después de validar costes y licencias. Sin habilitar pagos ni
 enviar proyectos a servidores en estas fases.

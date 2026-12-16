@@ -49,6 +49,14 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
     keywords:['uml','diagramas','clases','objetos','componentes','estructura compuesta','despliegue','paquetes','perfiles','casos de uso','actividades','estados','secuencia','comunicación','interacción','tiempos','sincronización'],
     processingMode:'CLIENT_SIDE', engine:'uml-studio', supportsPreview:true, isClientReady:true,
   },
+  {
+    id:'cv-studio', slug:'cv-studio', name:'Editor de CV',
+    description:'Crea tu currículum con plantillas, código, imágenes y vista paginada. Descarga el PDF o el proyecto editable.',
+    category:'documents', subcategory:'Creación', icon:'FileText',
+    inputTypes:['application/json','image/jpeg','image/png','image/webp'], outputTypes:['application/pdf','application/json'],
+    keywords:['cv','currículum','curriculum vitae','hoja de vida','resume','plantillas','pdf'],
+    processingMode:'CLIENT_SIDE', engine:'cv-studio', supportsPreview:true, isClientReady:true,
+  },
   // ==================== IMAGE TOOLS ====================
   {
     id: 'png-to-jpg',
@@ -1460,7 +1468,7 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'studio' | 'svg-studio' | 'sql-diagram' | 'uml-studio' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'studio' | 'svg-studio' | 'sql-diagram' | 'uml-studio' | 'cv-studio' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.category === 'network') return 'network';
   if (tool.category === 'devices') return 'devices';
@@ -1468,6 +1476,7 @@ export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.id === 'svg-editor') return 'svg-studio';
   if (tool.id === 'sql-to-diagram') return 'sql-diagram';
   if (tool.id === 'uml-studio') return 'uml-studio';
+  if (tool.id === 'cv-studio') return 'cv-studio';
   if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';

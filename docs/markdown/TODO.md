@@ -9,7 +9,7 @@
 - [ ] Fase 10: Digitalización y Bridge con permisos revocables.
 - [x] Fase 12: diagrama relacional desde SQL con exportación local y diagnóstico por línea.
 - [x] Fase 13: editor UML con 14 tipos y previsualización.
-- [ ] Fase 14: CV con vista paginada e imágenes de proyecto.
+- [x] Fase 14: CV con vista paginada e imágenes de proyecto.
 - [ ] Revisar fallos locales de `ytdlp.test.ts` por restricciones temporales del proveedor.
 - [ ] Fase 15: matriz final de plataformas y documentación; después Oracle Cloud.
 - [ ] Producción: la API de Railway responde `404 Application not found`; el frontend sigue solo en Vercel. Migrar a Oracle tras las fases 10-15 sin debilitar CORS, CSRF, CSP ni cookies. Ver [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
