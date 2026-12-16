@@ -10,8 +10,8 @@ técnico y los criterios de validación están en
 | 10 | Digitalización | Captura con cámara, importación, recorte y perspectiva, rotación, orden de páginas, A4/A5/carta, OCR, PDF y Word. Bridge local opcional para escáneres físicos, ADF, DPI y dúplex según controlador. |
 | 11 | Dev Tools / SVG | ✅ Editor SVG independiente con validación, vista transparente, zoom y exportación SVG/PNG (`/tools/svg-editor`). |
 | 12 | Dev Tools / bases de datos | ✅ `/tools/sql-to-diagram`: DDL local, diagnóstico, tablas, PK/FK compuestas, cardinalidad editable, pantalla completa y exportación JSON o imagen. |
-| 13 | Diagramas / UML | Clases, secuencia, actividades, estados y casos de uso. Edición visual y por código, exportación de fuente y gráficos. |
-| 14 | Documentos / CV | Plantillas originales, editor de código, vista paginada, secciones, saltos, exportación de proyecto y PDF. |
+| 13 | Diagramas / UML | Implementado en `/tools/uml-studio`: 14 tipos, edición visual y por código, fuente y gráficos. |
+| 14 | Documentos / CV | Editor estilo Overleaf, imágenes como recursos, plantillas originales, código, vista paginada, secciones, saltos, proyecto y PDF. |
 | 15 | Verificación | Pruebas reales en escritorio y móvil, accesibilidad, rendimiento, licencias y documentación. |
 
 ## Mejora completada — stickers de WhatsApp (fase 6.1) ✅

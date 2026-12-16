@@ -65,7 +65,7 @@ cerrar la anterior.
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
 | 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ✅ Implementada |
 | 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ✅ Implementada |
-| 13 | Diagramas UML | `feat(uml): add code and visual diagram editors` | ⏳ Pendiente |
+| 13 | Diagramas UML | `/tools/uml-studio` | Implementado, en validación |
 | 14 | Editor de CV | `feat(cv): add source editor and printable resume preview` | ⏳ Pendiente |
 | 15 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
 
@@ -485,8 +485,10 @@ la descarga. Para diagramas grandes conviene SVG (NN significa NOT NULL).
   documentar cobertura progresiva (PostgreSQL, MySQL/MariaDB, SQLite, SQL Server,
   Oracle), señalar sintaxis no admitida. Cabeceras, esquemas, tipos, nulabilidad,
   PK/FK compuestas, unicidad, relaciones y cardinalidades editables.
-- **13, UML**: edición textual y visual, comenzar por clases, secuencia, casos
-  de uso, actividades y estados. Validar relaciones y exportar fuente y gráficos.
+- **13, UML**: siete tipos estructurales y siete de comportamiento. En Diseño,
+  añade elementos y conexiones; en Código usa `tipo id X Y | nombre | detalle`
+  y `origen relación destino | etiqueta`. Un borrador local por tipo. Exporta
+  `.uml` para reeditar, o SVG, PNG, JPG, JPEG y WebP para compartir.
 - **14, CV**: plantillas originales con licencia documentada, código y vista
   paginada sincronizada, control de saltos, exportación del proyecto y PDF.
 
