@@ -480,7 +480,7 @@ const isIdentifier = (token: Token | undefined) => Boolean(token && (token.kind 
 function readIdentifier(tokens: Token[], index: number): { name: string; next: number } | null {
   const token = tokens[index];
   if (!isIdentifier(token)) return null;
-  return { name: token.kind === 'word' ? token.value : token.value, next: index + 1 };
+  return { name: token.value, next: index + 1 };
 }
 
 function readQualifiedName(tokens: Token[], index: number): { parts: string[]; next: number } | null {
@@ -1152,7 +1152,7 @@ export function parseSqlSchema(source: string, dialect: SqlDialect = 'postgresql
       if (isWord(statement[probe], 'OR') && isWord(statement[probe + 1], 'REPLACE')) probe += 2;
       while (['TEMP', 'TEMPORARY', 'UNLOGGED', 'GLOBAL', 'LOCAL', 'UNIQUE'].some((word) => isWord(statement[probe], word))) probe += 1;
       const objectWord = statement[probe]?.upper ?? '';
-      if (objectWord === 'TABLE') { parseCreateTable(statement, cursor - 1 >= 0 && isWord(statement[0], 'CREATE') ? 0 : 0); matched = true; }
+      if (objectWord === 'TABLE') { parseCreateTable(statement, 0); matched = true; }
       else if (objectWord === 'INDEX') { parseCreateIndex(statement, 0); matched = true; }
       else if (UNSUPPORTED_CREATE.has(objectWord) || (objectWord === 'MATERIALIZED' && isWord(statement[probe + 1], 'VIEW'))) {
         addWarning('info', 'STATEMENT_IGNORED', `CREATE ${objectWord} no se representa en el diagrama relacional; se ignora esta sentencia.`, line);

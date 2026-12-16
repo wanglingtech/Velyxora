@@ -124,7 +124,7 @@ function buildSummary(result: SqlSchemaResult, cardinalities: Record<string, Sql
     `Tablas: ${result.stats.tables} · Columnas: ${result.stats.columns} · Relaciones: ${result.stats.relationships}`,
     '',
   ];
-  for (const schema of [...new Set(result.tables.map((table) => table.schema))].sort()) {
+  for (const schema of [...new Set(result.tables.map((table) => table.schema))].sort((a, b) => a.localeCompare(b))) {
     lines.push(`## Esquema ${schema}`);
     for (const table of result.tables.filter((entry) => entry.schema === schema)) {
       lines.push(`### ${table.schema}.${table.name}${table.comment ? ` — ${table.comment}` : ''}`);
@@ -789,7 +789,7 @@ export default function SqlDiagramStudio() {
                   <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-wide opacity-80">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     <span>{warning.severity === 'error' ? 'Error' : warning.severity === 'warning' ? 'Aviso' : 'Información'}</span>
-                    {warning.line && <button type="button" className="p-2 underline" onClick={() => {
+                    {warning.line !== undefined && <button type="button" className="p-2 underline" onClick={() => {
                       setEditorOpen(true);
                       setJump({line: warning.line!, column: warning.column, nonce: Date.now()});
                     }}>Ir a línea {warning.line}{warning.column ? `, columna ${warning.column}` : ''}</button>}

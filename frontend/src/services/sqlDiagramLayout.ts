@@ -91,14 +91,14 @@ export function buildDiagramLayout(result: SqlSchemaResult): DiagramLayout {
   const queue = result.tables
     .filter((table) => (indegree.get(table.id) ?? 0) === 0)
     .map((table) => table.id)
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   for (const id of queue) levels[id] = 0;
   let cursor = 0;
   while (cursor < queue.length) {
     const id = queue[cursor];
     cursor += 1;
     const currentLevel = levels[id] ?? 0;
-    for (const next of [...(adjacency.get(id) ?? [])].sort()) {
+    for (const next of [...(adjacency.get(id) ?? [])].sort((a, b) => a.localeCompare(b))) {
       levels[next] = Math.max(levels[next] ?? 0, currentLevel + 1);
       const remaining = (indegree.get(next) ?? 0) - 1;
       indegree.set(next, remaining);
