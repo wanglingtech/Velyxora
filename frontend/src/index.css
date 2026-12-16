@@ -188,6 +188,19 @@ html[data-theme="christmas"] body {
     radial-gradient(820px 560px at 92% 108%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 64%);
 }
 
+/* Per-theme ambient artwork. Each skin ships its own SVG so the identity
+   survives without loading a canvas or extra JavaScript. */
+.theme-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Raw hex surfaces used by legacy views are mapped to the token palette.
    Exact tokens are matched so hover variants keep their own behaviour. */
 html[data-theme] [class~="bg-[#08090D]"] { background-color: var(--vx-bg); }
@@ -224,8 +237,10 @@ html[data-theme] [class~="divide-white/[0.03]"] > :not([hidden]) ~ :not([hidden]
 .app-shell {
   position: relative;
   z-index: 1;
-  background-color: transparent;
 }
+/* The shell must stay transparent so the body gradients and the per-theme
+   ambient SVG remain visible behind cards and the Christmas scene. */
+html[data-theme] .app-shell { background-color: transparent; }
 
 /* Loading screen ---------------------------------------------------------- */
 .velyxora-loader {
@@ -412,49 +427,33 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 }
 
 .xm-garland-strip {
-  height: 18px;
+  --xm-lights-scale: .5;
+  position: relative;
+  height: calc(125px * var(--xm-lights-scale));
   overflow: hidden;
   border-top: 1px solid color-mix(in srgb, var(--violet-bright) 12%, transparent);
-  background: linear-gradient(180deg, rgba(0,0,0,.3), transparent);
+  background: linear-gradient(180deg, rgba(0,0,0,.34), transparent 82%);
 }
 .xm-garland {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  height: 18px;
-  padding: 0 10px;
-}
-.xm-garland::before {
-  content: "";
   position: absolute;
-  top: 1px;
-  left: 10px;
-  right: 10px;
-  height: 9px;
-  border-bottom: 2px solid color-mix(in srgb, var(--violet-bright) 38%, transparent);
-  border-radius: 0 0 50% 50%;
-}
-.xm-bulb {
-  position: relative;
-  width: 7px;
-  height: 11px;
-  margin-top: 7px;
-  border-radius: 50% 50% 46% 46%;
-  background: var(--bulb);
-  box-shadow: 0 0 7px var(--bulb), 0 0 16px color-mix(in srgb, var(--bulb) 70%, transparent);
-  opacity: .9;
-  animation: xm-bulb 2.2s ease-in-out infinite alternate;
-  animation-delay: var(--delay);
-}
-@keyframes xm-bulb {
-  from { opacity: .3; filter: brightness(.75); transform: scale(.86); }
-  to { opacity: 1; filter: brightness(1.4); transform: scale(1.06); }
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--xm-lights-scale));
+  height: 125px;
+  max-width: none;
+  transform: scale(var(--xm-lights-scale));
+  transform-origin: top left;
+  pointer-events: none;
+  user-select: none;
 }
 @media (max-width: 640px) {
-  .xm-bulb:nth-child(n+9) { display: none; }
-  .xm-garland { padding: 0 4px; }
-  .xm-garland::before { left: 4px; right: 4px; }
+  .xm-garland-strip { --xm-lights-scale: .4; }
+}
+@media (min-width: 641px) and (max-width: 1024px) {
+  .xm-garland-strip { --xm-lights-scale: .52; }
+}
+@media (min-width: 1025px) {
+  .xm-garland-strip { --xm-lights-scale: .62; }
 }
 
 .xm-snow {
@@ -564,16 +563,18 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xm-bulb, .xm-santa { animation: none !important; }
+  .xm-santa { animation: none !important; }
   .xm-tree-layer { display: none; }
   .xm-santa { display: none; }
   .xm-snow { display: none; }
 }
-html[data-reduce-motion="true"] .xm-bulb,
 html[data-reduce-motion="true"] .xm-santa { animation: none !important; }
 html[data-reduce-motion="true"] .xm-tree-layer,
 html[data-reduce-motion="true"] .xm-santa,
 html[data-reduce-motion="true"] .xm-snow { display: none; }
+/* The garland animation lives inside its SVG, so the in-app motion setting
+   hides the strip; the OS preference keeps the static, fully lit artwork. */
+html[data-reduce-motion="true"] .xm-garland-strip { display: none; }
 
 /* Markdown workspace preview: keep long URLs/code inside the panel at 360 px. */
 .md-preview { overflow-wrap: anywhere; word-break: break-word; }
@@ -595,5 +596,6 @@ html[data-reduce-motion="true"] .xm-snow { display: none; }
   .xm-tree-layer,
   .xm-santa-layer,
   .xm-carol,
-  .xm-garland-strip { display: none !important; }
+  .xm-garland-strip,
+  .theme-ambient { display: none !important; }
 }

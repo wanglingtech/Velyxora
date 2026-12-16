@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { THEMES, THEME_IDS } from "../src/services/themeCatalog";
 
 const readSrc = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
+const repoPath = (relative: string) => fileURLToPath(new URL(`../../${relative}`, import.meta.url));
 
 const themeService = readSrc("../src/services/themeService.ts");
+const themeCatalog = readSrc("../src/services/themeCatalog.ts");
 const themeContext = readSrc("../src/theme/ThemeContext.tsx");
 const css = readSrc("../src/index.css");
 const header = readSrc("../src/components/layout/Header.tsx");
@@ -28,7 +32,7 @@ const appLoader = readSrc("../src/components/common/AppLoader.tsx");
 const footer = readSrc("../src/components/layout/Footer.tsx");
 
 
-test("el tema se persiste y aplica los 16 tokens documentados", () => {
+test("el tema se persiste y aplica los 15 tokens documentados", () => {
   for (const required of [
     "velyxora_theme_v1",
     "root.dataset.theme",
@@ -44,7 +48,7 @@ test("el tema se persiste y aplica los 16 tokens documentados", () => {
     "primary", "primaryHover", "primaryGlow", "violetBright", "accentGlow",
     "textPrimary", "textSecondary", "textMuted", "borderSubtle", "borderFocus",
   ]) {
-    assert.ok(themeService.includes(token), `el contrato debe declarar "${token}"`);
+    assert.ok(themeCatalog.includes(token), `el contrato debe declarar "${token}"`);
   }
   assert.ok(main.includes("themeService.applyStoredTheme()"), "el tema debe aplicarse antes del primer render");
   assert.ok(main.includes("ThemeProvider"), "la app debe montarse dentro de ThemeProvider");
@@ -52,26 +56,91 @@ test("el tema se persiste y aplica los 16 tokens documentados", () => {
   assert.ok(themeContext.includes("christmasMusic.stop()"), "salir de Navidad debe detener la música");
 });
 
-test("las paletas coinciden con docs/themes y migran el id cyberpunk", () => {
-  for (const theme of ["velyxora", "christmas", "tokyo-night", "cyberpunk-purple"]) {
-    assert.ok(themeService.includes(`'${theme}'`), `debe existir el tema ${theme}`);
-  }
-  // Christmas Magic
-  for (const color of ["#04120C", "#0B2518", "#B4232B", "#E6C879", "#FFF7E8", "#254734"]) {
-    assert.ok(themeService.includes(color), `Christmas debe usar ${color} de docs/themes`);
-  }
-  // Tokyo Night
-  for (const color of ["#1A1B26", "#24283B", "#7AA2F7", "#F7768E", "#C0CAF5", "#292E42"]) {
-    assert.ok(themeService.includes(color), `Tokyo Night debe usar ${color} de docs/themes`);
-  }
-  // Cyberpunk Purple
-  for (const color of ["#080611", "#19122B", "#7C3AED", "#C084FC", "#F5F3FF", "#35264F"]) {
-    assert.ok(themeService.includes(color), `Cyberpunk Purple debe usar ${color} de docs/themes`);
+test("el catálogo implementa los 18 temas y respeta docs/themes", () => {
+  assert.deepEqual(
+    [...THEME_IDS],
+    [
+      "velyxora", "christmas", "tokyo-night", "cyberpunk-purple", "anime-cyber",
+      "anime-dream", "cosmic-universe", "developer-studio", "dracula-night",
+      "glassmorphism", "gothic-eclipse", "hacker-terminal", "industrial-tech",
+      "luxury-gold", "neural-ai", "retro-computer", "rock-metal", "synthwave-80s",
+    ],
+    "el registro debe exponer los 18 temas en orden estable",
+  );
+  assert.equal(THEMES.length, 18);
+  assert.equal(new Set(THEME_IDS).size, THEME_IDS.length, "los ids no deben repetirse");
+  for (const theme of THEMES) {
+    assert.ok(theme.name && theme.description && theme.tags.length > 0, `${theme.id} debe describirse`);
+    assert.equal(theme.swatches.length, 4, `${theme.id} debe mostrar 4 muestras`);
+    assert.ok(theme.borderRadius, `${theme.id} debe declarar radio base`);
   }
   assert.ok(themeService.includes("value === 'cyberpunk'"), "el id anterior debe migrar a cyberpunk-purple");
   assert.ok(css.includes("--vx-bg: var(--bg-main)"), "los alias deben derivar del token bg-main");
   assert.ok(css.includes("--color-slate-400: var(--text-secondary)"), "la paleta debe derivar de text-secondary");
   assert.ok(css.includes("--radius-xl: var(--theme-radius)"), "el radio debe seguir el tema");
+});
+
+const DOC_TOKENS = [
+  "bgMain", "bgSecondary", "surface", "surfaceElevated", "surfaceHover",
+  "primary", "primaryHover", "primaryGlow", "violetBright", "accentGlow",
+  "textPrimary", "textSecondary", "textMuted", "borderSubtle", "borderFocus",
+] as const;
+
+test("cada documento de docs/themes coincide con la paleta implementada", () => {
+  const docsDir = repoPath("docs/themes");
+  const files = readdirSync(docsDir).filter(
+    (file) => file.endsWith(".md") && !file.startsWith("_") && file !== "README.md",
+  );
+  assert.ok(files.length >= 16, "debe haber un documento por tema artístico");
+  for (const file of files) {
+    const text = readFileSync(join(docsDir, file), "utf8");
+    const id = text.match(/\| ID \| `([^`]+)`/)?.[1];
+    assert.ok(id, `${file} debe declarar su ID`);
+    const theme = THEMES.find((item) => item.id === id);
+    assert.ok(theme, `${file} debe existir en el catálogo (${id})`);
+    for (const token of DOC_TOKENS) {
+      const value = text.match(new RegExp("`" + token + "`[^|]*\\| `([^`]+)`"))?.[1];
+      assert.ok(value, `${file} debe documentar ${token}`);
+      assert.equal(theme.colors[token], value, `${id}.${token} debe coincidir con ${file}`);
+    }
+  }
+});
+
+test("cada tema tiene su carpeta SVG y arte ambiental propio", () => {
+  const themesDir = repoPath("frontend/public/svg/themes");
+  const folders = readdirSync(themesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  assert.deepEqual(folders, [...THEME_IDS].sort(), "cada ThemeId debe tener su carpeta");
+
+  const loose = readdirSync(repoPath("frontend/public/svg"), { withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => entry.name);
+  assert.deepEqual(loose, [], "no debe haber SVG sueltos fuera de las carpetas de tema");
+
+  for (const theme of THEMES) {
+    if (theme.id === "christmas") continue;
+    const asset = readFileSync(join(themesDir, theme.id, "ambient.svg"), "utf8");
+    assert.match(asset, /<svg\b/, `${theme.id}/ambient.svg debe ser un SVG`);
+    assert.doesNotMatch(asset, /<script|<foreignObject|<animate/i, `${theme.id} no debe ejecutar código ni animarse`);
+    assert.ok(
+      asset.toLowerCase().includes(theme.colors.primary.toLowerCase()),
+      `${theme.id}/ambient.svg debe usar el color primario del tema`,
+    );
+  }
+
+  for (const name of ["tree", "fireplace", "santa", "lights"]) {
+    const asset = readFileSync(join(themesDir, "christmas", `${name}.svg`), "utf8");
+    assert.match(asset, /<svg\b/, `christmas/${name}.svg debe ser un SVG`);
+    assert.doesNotMatch(asset, /<script|<foreignObject/i, `christmas/${name}.svg no debe ejecutar código`);
+  }
+
+  const ambient = readSrc("../src/components/theme/ThemeAmbient.tsx");
+  assert.ok(ambient.includes("/svg/themes/${theme}/ambient.svg"), "el arte debe resolverse por carpeta de tema");
+  assert.ok(ambient.includes("theme === 'christmas'"), "Navidad usa su escena propia, no el arte ambiental");
+  assert.ok(app.includes("ThemeAmbient"), "la app debe montar el arte ambiental");
+  assert.ok(css.includes(".theme-ambient"), "el arte ambiental debe tener su capa CSS");
 });
 
 test("los dos logos de logo 3 alternan en topbar, footer, carga y login", () => {
@@ -100,15 +169,8 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
   for (const required of ["requestAnimationFrame", "devicePixelRatio", "visibilitychange", "mobile ? 30 : 45", "mobile ? 50 : 100"]) {
     assert.ok(christmasSnow.includes(required), `la nieve debe incluir "${required}"`);
   }
-  assert.ok(christmasTree.includes('/svg/arbolnavidad.svg'));
-  assert.ok(christmasScene.includes('/svg/chimenea.svg'));
-  for (const name of ['arbolnavidad','chimenea']) {
-    const asset=readSrc(`../public/svg/${name}.svg`);
-    assert.match(asset, /<svg\b/);
-    assert.doesNotMatch(asset, /<script|<foreignObject/i);
-  }
-  assert.ok(christmasGarland.includes("length: 16"), "la guirnalda debe tener 16 bombillas");
-  assert.ok(css.includes(".xm-bulb:nth-child(n+9)"), "en móvil deben quedar 8 bombillas");
+  assert.ok(christmasTree.includes('/svg/themes/christmas/tree.svg'));
+  assert.ok(christmasScene.includes('/svg/themes/christmas/fireplace.svg'));
   assert.ok(css.includes("@keyframes xm-santa-fly"), "Papá Noel debe cruzar la pantalla");
   assert.ok(css.includes("animation: xm-santa-fly 34s linear 3s infinite"), "el trineo cruza cada 34 s tras 3 s");
   assert.ok(css.includes(".xm-tree-layer"), "el árbol debe tener una capa visible sobre el contenido");
@@ -116,10 +178,25 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
   assert.ok(css.includes("@media (max-width: 640px)"), "el árbol debe escalar en móvil");
 });
 
+test("la guirnalda usa el SVG secuencial y escala sin desbordar", () => {
+  assert.ok(christmasGarland.includes('/svg/themes/christmas/lights.svg'));
+  assert.ok(christmasGarland.includes('className="xm-garland"'));
+  assert.ok(christmasGarland.includes('aria-hidden="true"'));
+  const lights = readSrc('../public/svg/themes/christmas/lights.svg');
+  assert.match(lights, /<pattern id="cl-infinite-lights"/, "el patrón debe repetirse horizontalmente");
+  assert.match(lights, /@keyframes cl-sequence/, "debe conservar el encendido secuencial");
+  assert.match(lights, /@media \(prefers-reduced-motion: reduce\)/, "debe respetar movimiento reducido");
+  assert.match(lights, /height="125"/, "el arte debe conservar su altura de diseño");
+  assert.ok(css.includes("--xm-lights-scale"), "la escala debe ser responsive");
+  assert.ok(css.includes("transform: scale(var(--xm-lights-scale))"), "la imagen debe escalarse sin deformar");
+  assert.equal(css.includes(".xm-bulb"), false, "las bombillas CSS anteriores deben retirarse");
+  assert.ok(css.includes('html[data-reduce-motion="true"] .xm-garland-strip'), "el ajuste interno debe ocultar la guirnalda");
+});
+
 test("el trineo lleva los renos delante y Papá Noel dentro del trineo", () => {
   assert.ok(santaSleigh.includes('data-lead="reindeer"'), "los renos deben liderar el vuelo");
-  assert.ok(santaSleigh.includes('/svg/papanoel.svg'));
-  const artwork = readSrc('../public/svg/papanoel.svg');
+  assert.ok(santaSleigh.includes('/svg/themes/christmas/santa.svg'));
+  const artwork = readSrc('../public/svg/themes/christmas/santa.svg');
   assert.equal(artwork.match(/<use xlink:href="#reindeer-\d"/g)?.length, 5);
   assert.match(artwork, /id="santa-body">\s*<animateTransform/);
   assert.ok(artwork.indexOf('#reindeer-4') < artwork.indexOf('id="sleigh-rock"'));

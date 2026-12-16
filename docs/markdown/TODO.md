@@ -8,6 +8,8 @@
 - [ ] Fase 10: Digitalización y Bridge con permisos revocables.
 - [ ] Fases 11–14: SVG, SQL relacional, UML y CV con previsualización.
 - [ ] Fase 15: matriz final de plataformas y documentación; después Oracle Cloud.
+- [ ] Producción: la API de Railway responde `404 Application not found`; el frontend sigue solo en Vercel. Migrar a Oracle tras las fases 10-15 sin debilitar CORS, CSRF, CSP ni cookies. Ver [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+- [ ] Hardware real: SMART/NVMe/SATA/USB, escáneres, impresoras y Bluetooth BLE. Ver [HARDWARE.md](HARDWARE.md#validación-física-pendiente-post-fases).
 
 [Objetivos por fase](ROADMAP.md) · [Estado del catálogo](IMPLEMENTATION_STATUS.md)
 

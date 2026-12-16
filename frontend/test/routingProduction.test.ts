@@ -44,6 +44,9 @@ test('la vista aislada mantiene HTML, CSS y JavaScript en archivos separados', a
 test('los recursos públicos están agrupados y el lector de discos se descarga desde su carpeta', async () => {
   const entries = await readdir('frontend/public', { withFileTypes: true });
   assert.deepEqual(entries.filter(entry => entry.isFile()).map(entry => entry.name), []);
+  const svg = await readdir('frontend/public/svg', { withFileTypes: true });
+  assert.deepEqual(svg.filter(entry => entry.isDirectory()).map(entry => entry.name), ['themes']);
+  assert.deepEqual(svg.filter(entry => entry.isFile()).map(entry => entry.name), []);
   const script = await readFile('frontend/public/downloads/windows/velyxora-disks.ps1', 'utf8');
   assert.match(script, /Get-PhysicalDisk/);
   const disk = await readFile('frontend/src/components/tools/subtools/DiskHealth.tsx', 'utf8');

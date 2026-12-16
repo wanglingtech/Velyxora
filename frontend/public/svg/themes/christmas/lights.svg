@@ -1,0 +1,1166 @@
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="100%"
+     height="125"
+     overflow="hidden"
+     role="img"
+     aria-label="Guirnalda de luces navideñas animadas">
+
+  <title>Christmas Lights V2.0 - Sequential LED Edition</title>
+
+  <desc>
+    Luces navideñas de cristal con encendido secuencial,
+    balanceo, iluminación LED y fondo transparente.
+    Patrón horizontal adaptable a cualquier resolución.
+  </desc>
+
+  <!-- ====================================== -->
+  <!-- SISTEMA DE ANIMACIONES                  -->
+  <!-- ====================================== -->
+
+  <style>
+
+    .cl-emission {
+      opacity: 1;
+      animation: cl-sequence 12s linear infinite;
+    }
+
+    .cl-swing {
+      animation: cl-sway 5s ease-in-out infinite;
+      transform-origin: 0px 0px;
+    }
+
+    .cl-sparkle {
+      animation: cl-twinkle 12s linear infinite;
+      opacity: 0;
+    }
+
+    /* Fases independientes de iluminación */
+
+    .cl-p01 { animation-delay: 0s; }
+    .cl-p02 { animation-delay: -.45s; }
+    .cl-p03 { animation-delay: -.90s; }
+    .cl-p04 { animation-delay: -1.35s; }
+    .cl-p05 { animation-delay: -1.80s; }
+    .cl-p06 { animation-delay: -2.25s; }
+
+    .cl-p07 { animation-delay: -2.70s; }
+    .cl-p08 { animation-delay: -3.15s; }
+    .cl-p09 { animation-delay: -3.60s; }
+    .cl-p10 { animation-delay: -4.05s; }
+    .cl-p11 { animation-delay: -4.50s; }
+    .cl-p12 { animation-delay: -4.95s; }
+
+    /* ================================= */
+    /* SECUENCIA DE ENCENDIDO Y APAGADO   */
+    /* ================================= */
+
+    @keyframes cl-sequence {
+
+      0%, 8% {
+        opacity: 0;
+      }
+
+      11%, 23% {
+        opacity: 1;
+      }
+
+      26%, 38% {
+        opacity: 0;
+      }
+
+      41%, 54% {
+        opacity: 1;
+      }
+
+      57%, 65% {
+        opacity: .18;
+      }
+
+      68%, 72% {
+        opacity: 0;
+      }
+
+      75%, 96% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0;
+      }
+
+    }
+
+    /* Movimiento pendular suave */
+
+    @keyframes cl-sway {
+
+      0%, 100% {
+        transform: rotate(-3deg);
+      }
+
+      50% {
+        transform: rotate(3deg);
+      }
+
+    }
+
+    /* Destellos sincronizados */
+
+    @keyframes cl-twinkle {
+
+      0%, 9%, 26%, 38%, 57%, 72%, 100% {
+        opacity: 0;
+      }
+
+      15%, 45%, 82% {
+        opacity: .85;
+      }
+
+      20%, 50%, 90% {
+        opacity: .2;
+      }
+
+    }
+
+    /* Accesibilidad */
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .cl-emission {
+        animation: none !important;
+        opacity: 1;
+      }
+
+      .cl-swing {
+        animation: none !important;
+      }
+
+      .cl-sparkle {
+        animation: none !important;
+        opacity: 0;
+      }
+
+    }
+
+  </style>
+
+  <defs>
+
+    <!-- ====================================== -->
+    <!-- MATERIALES DEL CABLE                    -->
+    <!-- ====================================== -->
+
+    <linearGradient id="cl-wire"
+                    x1="0%" y1="0%"
+                    x2="0%" y2="100%">
+
+      <stop offset="0%" stop-color="#658a79"/>
+      <stop offset="25%" stop-color="#3c5f50"/>
+      <stop offset="55%" stop-color="#234437"/>
+      <stop offset="80%" stop-color="#112d23"/>
+      <stop offset="100%" stop-color="#081b14"/>
+
+    </linearGradient>
+
+    <linearGradient id="cl-metal"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="0%">
+
+      <stop offset="0%" stop-color="#10251c"/>
+      <stop offset="17%" stop-color="#294d3c"/>
+      <stop offset="35%" stop-color="#668b76"/>
+      <stop offset="48%" stop-color="#83a28d"/>
+      <stop offset="65%" stop-color="#3c624d"/>
+      <stop offset="85%" stop-color="#18382a"/>
+      <stop offset="100%" stop-color="#091c13"/>
+
+    </linearGradient>
+
+    <linearGradient id="cl-metal-edge"
+                    x1="0%" y1="0%"
+                    x2="0%" y2="100%">
+
+      <stop offset="0%" stop-color="#91ae9e"/>
+      <stop offset="35%" stop-color="#527565"/>
+      <stop offset="65%" stop-color="#264637"/>
+      <stop offset="100%" stop-color="#10291f"/>
+
+    </linearGradient>
+
+    <!-- ====================================== -->
+    <!-- CRISTAL APAGADO                        -->
+    <!-- ====================================== -->
+
+    <radialGradient id="cl-off-red"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#bc6675"/>
+      <stop offset="30%" stop-color="#803043"/>
+      <stop offset="70%" stop-color="#4e1828"/>
+      <stop offset="100%" stop-color="#240b14"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-off-green"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#77ad94"/>
+      <stop offset="30%" stop-color="#32674d"/>
+      <stop offset="70%" stop-color="#18422d"/>
+      <stop offset="100%" stop-color="#091f16"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-off-blue"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#829ec9"/>
+      <stop offset="30%" stop-color="#385a93"/>
+      <stop offset="70%" stop-color="#1b315e"/>
+      <stop offset="100%" stop-color="#0c1731"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-off-gold"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#b8a06c"/>
+      <stop offset="30%" stop-color="#8a6b30"/>
+      <stop offset="70%" stop-color="#58401a"/>
+      <stop offset="100%" stop-color="#2d200c"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-off-purple"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#ab83be"/>
+      <stop offset="30%" stop-color="#71488a"/>
+      <stop offset="70%" stop-color="#432858"/>
+      <stop offset="100%" stop-color="#21132e"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-off-cyan"
+                    cx="30%" cy="25%" r="85%">
+
+      <stop offset="0%" stop-color="#75b8bc"/>
+      <stop offset="30%" stop-color="#347d85"/>
+      <stop offset="70%" stop-color="#1b4b55"/>
+      <stop offset="100%" stop-color="#0b252d"/>
+
+    </radialGradient>
+
+    <!-- ====================================== -->
+    <!-- CRISTAL ENCENDIDO                      -->
+    <!-- ====================================== -->
+
+    <radialGradient id="cl-on-red"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#fff7f5"/>
+      <stop offset="14%" stop-color="#ffc3cb"/>
+      <stop offset="34%" stop-color="#ff657c"/>
+      <stop offset="65%" stop-color="#ff244a"/>
+      <stop offset="100%" stop-color="#9d0928"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-on-green"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#f2fff8"/>
+      <stop offset="14%" stop-color="#b9ffdd"/>
+      <stop offset="34%" stop-color="#62ffb6"/>
+      <stop offset="65%" stop-color="#16df83"/>
+      <stop offset="100%" stop-color="#06723f"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-on-blue"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#f5fcff"/>
+      <stop offset="14%" stop-color="#badfff"/>
+      <stop offset="34%" stop-color="#69bcff"/>
+      <stop offset="65%" stop-color="#3083ff"/>
+      <stop offset="100%" stop-color="#1739ad"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-on-gold"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#fffff4"/>
+      <stop offset="14%" stop-color="#fff5be"/>
+      <stop offset="34%" stop-color="#ffe37c"/>
+      <stop offset="65%" stop-color="#ffc331"/>
+      <stop offset="100%" stop-color="#c17b08"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-on-purple"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#fff7ff"/>
+      <stop offset="14%" stop-color="#edceff"/>
+      <stop offset="34%" stop-color="#d39aff"/>
+      <stop offset="65%" stop-color="#aa56f8"/>
+      <stop offset="100%" stop-color="#6019ad"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-on-cyan"
+                    cx="32%" cy="24%" r="85%">
+
+      <stop offset="0%" stop-color="#efffff"/>
+      <stop offset="14%" stop-color="#bcffff"/>
+      <stop offset="34%" stop-color="#70faff"/>
+      <stop offset="65%" stop-color="#25dae8"/>
+      <stop offset="100%" stop-color="#087f9c"/>
+
+    </radialGradient>
+
+    <!-- ====================================== -->
+    <!-- RESPLANDOR LUMINOSO                    -->
+    <!-- ====================================== -->
+
+    <radialGradient id="cl-halo-red">
+
+      <stop offset="0%" stop-color="#ff365a" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#ff365a" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#ff365a" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#ff365a" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#ff365a" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-halo-green">
+
+      <stop offset="0%" stop-color="#32ffa0" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#32ffa0" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#32ffa0" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#32ffa0" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#32ffa0" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-halo-blue">
+
+      <stop offset="0%" stop-color="#419fff" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#419fff" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#419fff" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#419fff" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#419fff" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-halo-gold">
+
+      <stop offset="0%" stop-color="#ffd34e" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#ffd34e" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#ffd34e" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#ffd34e" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#ffd34e" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-halo-purple">
+
+      <stop offset="0%" stop-color="#bd75ff" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#bd75ff" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#bd75ff" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#bd75ff" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#bd75ff" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <radialGradient id="cl-halo-cyan">
+
+      <stop offset="0%" stop-color="#42f8ff" stop-opacity=".95"/>
+      <stop offset="25%" stop-color="#42f8ff" stop-opacity=".6"/>
+      <stop offset="55%" stop-color="#42f8ff" stop-opacity=".22"/>
+      <stop offset="80%" stop-color="#42f8ff" stop-opacity=".05"/>
+      <stop offset="100%" stop-color="#42f8ff" stop-opacity="0"/>
+
+    </radialGradient>
+
+    <!-- ====================================== -->
+    <!-- REFLEJOS Y FILTROS                     -->
+    <!-- ====================================== -->
+
+    <linearGradient id="cl-reflection"
+                    x1="0%" y1="0%"
+                    x2="100%" y2="100%">
+
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+
+    </linearGradient>
+
+    <filter id="cl-glow-filter"
+            x="-100%" y="-100%"
+            width="300%" height="300%">
+
+      <feGaussianBlur stdDeviation="2.4"
+                      result="blur"/>
+
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+
+    </filter>
+
+    <filter id="cl-shadow"
+            x="-70%" y="-40%"
+            width="240%" height="190%">
+
+      <feDropShadow dx="0"
+                    dy="3"
+                    stdDeviation="2"
+                    flood-color="#000000"
+                    flood-opacity=".3"/>
+
+    </filter>
+
+    <!-- ====================================== -->
+    <!-- FORMA BASE DEL CRISTAL                 -->
+    <!-- ====================================== -->
+
+    <path id="cl-bulb-shape"
+          d="
+          M-9 21
+          C-9 26 -15 30 -16 40
+          C-18 51 -13 65 -7 71
+          Q0 79 7 71
+          C13 65 18 51 16 40
+          C15 30 9 26 9 21
+          Z"/>
+
+    <!-- ====================================== -->
+    <!-- CASQUILLO METÁLICO                     -->
+    <!-- ====================================== -->
+
+    <g id="cl-socket">
+
+      <rect x="-3.5" y="-7"
+            width="7" height="13"
+            rx="2.5"
+            fill="#1c3c2e"/>
+
+      <rect x="-9" y="0"
+            width="18" height="25"
+            rx="4"
+            fill="url(#cl-metal)"
+            stroke="#0c2117"
+            stroke-width="1"/>
+
+      <rect x="-10" y="1"
+            width="20" height="5"
+            rx="2"
+            fill="url(#cl-metal-edge)"/>
+
+      <g stroke="#0b2017"
+         stroke-width="1.5"
+         opacity=".8">
+
+        <path d="M-7 9 H7"/>
+        <path d="M-7 13 H7"/>
+        <path d="M-7 17 H7"/>
+
+      </g>
+
+      <g stroke="#a4bfb1"
+         stroke-width=".85"
+         opacity=".55">
+
+        <path d="M-6 7 V20"/>
+        <path d="M-4 8 H5"/>
+        <path d="M-4 12 H5"/>
+        <path d="M-4 16 H5"/>
+
+      </g>
+
+      <rect x="-10" y="21"
+            width="20" height="5"
+            rx="2"
+            fill="url(#cl-metal-edge)"
+            stroke="#163b2b"
+            stroke-width=".8"/>
+
+      <path d="M-7 22 H7"
+            stroke="#bed0c4"
+            stroke-width=".7"
+            opacity=".45"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- REFLEJOS DEL CRISTAL                   -->
+    <!-- ====================================== -->
+
+    <g id="cl-glass-details">
+
+      <path d="
+        M-8 29
+        C-15 38 -14 51 -9 59
+        Q-6 62 -7 56
+        Q-11 41 -5 32
+        Z"
+        fill="url(#cl-reflection)"
+        opacity=".78"/>
+
+      <ellipse cx="-5" cy="31"
+               rx="4" ry="6"
+               transform="rotate(25 -5 31)"
+               fill="#ffffff"
+               opacity=".35"/>
+
+      <path d="M10 34 Q17 48 8 62"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="1.1"
+            stroke-linecap="round"
+            opacity=".25"/>
+
+      <ellipse cx="0" cy="69"
+               rx="5" ry="2"
+               fill="#ffffff"
+               opacity=".28"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="none"
+           stroke="#ffffff"
+           stroke-opacity=".24"
+           stroke-width="1"/>
+
+      <path d="M-7 26 Q0 30 7 26"
+            fill="none"
+            stroke="#ffffff"
+            stroke-opacity=".4"
+            stroke-width="1.5"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- FILAMENTO INTERIOR                     -->
+    <!-- ====================================== -->
+
+    <g id="cl-filament">
+
+      <path d="
+        M-3 25 V42 Q-3 46 -5 48
+        M3 25 V42 Q3 46 5 48"
+        fill="none"
+        stroke="#fff7d7"
+        stroke-width="1"
+        opacity=".7"/>
+
+      <path d="
+        M-5 48
+        L-3 44
+        L-1 50
+        L1 44
+        L3 50
+        L5 48"
+        fill="none"
+        stroke="#ffffed"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        filter="url(#cl-glow-filter)"/>
+
+      <ellipse cx="0" cy="48"
+               rx="5" ry="8"
+               fill="#fffce4"
+               opacity=".15"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- DESTELLOS                              -->
+    <!-- ====================================== -->
+
+    <g id="cl-star">
+
+      <path d="
+        M0 -7
+        Q1 -1 7 0
+        Q1 1 0 7
+        Q-1 1 -7 0
+        Q-1 -1 0 -7
+        Z"
+        fill="#fff7d7"/>
+
+      <circle r="1.3"
+              fill="#ffffff"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- BOMBILLAS APAGADAS                     -->
+    <!-- ====================================== -->
+
+    <g id="cl-base-red">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-red)"/>
+
+    </g>
+
+    <g id="cl-base-green">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-green)"/>
+
+    </g>
+
+    <g id="cl-base-blue">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-blue)"/>
+
+    </g>
+
+    <g id="cl-base-gold">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-gold)"/>
+
+    </g>
+
+    <g id="cl-base-purple">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-purple)"/>
+
+    </g>
+
+    <g id="cl-base-cyan">
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-off-cyan)"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- CAPAS DE ILUMINACIÓN LED               -->
+    <!-- ====================================== -->
+
+    <g id="cl-led-red">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-red)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-red)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <g id="cl-led-green">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-green)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-green)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <g id="cl-led-blue">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-blue)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-blue)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <g id="cl-led-gold">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-gold)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-gold)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <g id="cl-led-purple">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-purple)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-purple)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <g id="cl-led-cyan">
+
+      <circle cx="0" cy="47" r="42"
+              fill="url(#cl-halo-cyan)"/>
+
+      <use xlink:href="#cl-bulb-shape"
+           fill="url(#cl-on-cyan)"/>
+
+      <use xlink:href="#cl-filament"/>
+
+    </g>
+
+    <!-- ====================================== -->
+    <!-- PATRÓN HORIZONTAL REPETIBLE            -->
+    <!-- ====================================== -->
+
+    <pattern id="cl-infinite-lights"
+             x="0"
+             y="0"
+             width="600"
+             height="125"
+             patternUnits="userSpaceOnUse">
+
+      <!-- Sombra del cable -->
+
+      <path d="
+        M0 10
+        Q50 46 100 10
+        Q150 46 200 10
+        Q250 46 300 10
+        Q350 46 400 10
+        Q450 46 500 10
+        Q550 46 600 10"
+        transform="translate(0 2)"
+        fill="none"
+        stroke="#000000"
+        stroke-opacity=".2"
+        stroke-width="7"
+        stroke-linecap="round"/>
+
+      <!-- Cable principal -->
+
+      <path d="
+        M0 10
+        Q50 46 100 10
+        Q150 46 200 10
+        Q250 46 300 10
+        Q350 46 400 10
+        Q450 46 500 10
+        Q550 46 600 10"
+        fill="none"
+        stroke="url(#cl-wire)"
+        stroke-width="5.5"
+        stroke-linecap="round"/>
+
+      <!-- Cable secundario -->
+
+      <path d="
+        M0 12
+        Q50 42 100 12
+        Q150 42 200 12
+        Q250 42 300 12
+        Q350 42 400 12
+        Q450 42 500 12
+        Q550 42 600 12"
+        fill="none"
+        stroke="#163b2c"
+        stroke-width="2.5"
+        stroke-linecap="round"/>
+
+      <!-- Reflejo del cable -->
+
+      <path d="
+        M0 9
+        Q50 45 100 9
+        Q150 45 200 9
+        Q250 45 300 9
+        Q350 45 400 9
+        Q450 45 500 9
+        Q550 45 600 9"
+        fill="none"
+        stroke="#a0b7a7"
+        stroke-width=".9"
+        stroke-opacity=".48"/>
+
+      <!-- ================================== -->
+      <!-- LUZ 01 - ROJA                      -->
+      <!-- ================================== -->
+
+      <g transform="translate(25 23.5)">
+
+        <g transform="rotate(12)">
+
+          <g class="cl-swing cl-p01">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-red"/>
+
+              <use xlink:href="#cl-led-red"
+                   class="cl-emission cl-p12"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 02 - VERDE -->
+
+      <g transform="translate(75 23.5)">
+
+        <g transform="rotate(-12)">
+
+          <g class="cl-swing cl-p02">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-green"/>
+
+              <use xlink:href="#cl-led-green"
+                   class="cl-emission cl-p11"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 03 - AZUL -->
+
+      <g transform="translate(125 23.5)">
+
+        <g transform="rotate(10)">
+
+          <g class="cl-swing cl-p03">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-blue"/>
+
+              <use xlink:href="#cl-led-blue"
+                   class="cl-emission cl-p10"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 04 - DORADA -->
+
+      <g transform="translate(175 23.5)">
+
+        <g transform="rotate(-10)">
+
+          <g class="cl-swing cl-p04">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-gold"/>
+
+              <use xlink:href="#cl-led-gold"
+                   class="cl-emission cl-p09"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 05 - MORADA -->
+
+      <g transform="translate(225 23.5)">
+
+        <g transform="rotate(12)">
+
+          <g class="cl-swing cl-p05">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-purple"/>
+
+              <use xlink:href="#cl-led-purple"
+                   class="cl-emission cl-p08"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 06 - TURQUESA -->
+
+      <g transform="translate(275 23.5)">
+
+        <g transform="rotate(-12)">
+
+          <g class="cl-swing cl-p06">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-cyan"/>
+
+              <use xlink:href="#cl-led-cyan"
+                   class="cl-emission cl-p07"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 07 - ROJA -->
+
+      <g transform="translate(325 23.5)">
+
+        <g transform="rotate(12)">
+
+          <g class="cl-swing cl-p07">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-red"/>
+
+              <use xlink:href="#cl-led-red"
+                   class="cl-emission cl-p06"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 08 - DORADA -->
+
+      <g transform="translate(375 23.5)">
+
+        <g transform="rotate(-12)">
+
+          <g class="cl-swing cl-p08">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-gold"/>
+
+              <use xlink:href="#cl-led-gold"
+                   class="cl-emission cl-p05"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 09 - VERDE -->
+
+      <g transform="translate(425 23.5)">
+
+        <g transform="rotate(10)">
+
+          <g class="cl-swing cl-p09">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-green"/>
+
+              <use xlink:href="#cl-led-green"
+                   class="cl-emission cl-p04"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 10 - AZUL -->
+
+      <g transform="translate(475 23.5)">
+
+        <g transform="rotate(-10)">
+
+          <g class="cl-swing cl-p10">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-blue"/>
+
+              <use xlink:href="#cl-led-blue"
+                   class="cl-emission cl-p03"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 11 - MORADA -->
+
+      <g transform="translate(525 23.5)">
+
+        <g transform="rotate(12)">
+
+          <g class="cl-swing cl-p11">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-purple"/>
+
+              <use xlink:href="#cl-led-purple"
+                   class="cl-emission cl-p02"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- LUZ 12 - TURQUESA -->
+
+      <g transform="translate(575 23.5)">
+
+        <g transform="rotate(-12)">
+
+          <g class="cl-swing cl-p12">
+
+            <g transform="scale(.88)">
+
+              <use xlink:href="#cl-base-cyan"/>
+
+              <use xlink:href="#cl-led-cyan"
+                   class="cl-emission cl-p01"/>
+
+              <use xlink:href="#cl-glass-details"/>
+              <use xlink:href="#cl-socket"/>
+
+            </g>
+
+          </g>
+
+        </g>
+
+      </g>
+
+      <!-- ================================== -->
+      <!-- DESTELLOS ANIMADOS                 -->
+      <!-- ================================== -->
+
+      <g filter="url(#cl-glow-filter)">
+
+        <g transform="translate(48 92) scale(.55)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p01"/>
+        </g>
+
+        <g transform="translate(145 103) scale(.45)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p03"/>
+        </g>
+
+        <g transform="translate(247 95) scale(.65)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p05"/>
+        </g>
+
+        <g transform="translate(346 105) scale(.5)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p07"/>
+        </g>
+
+        <g transform="translate(447 94) scale(.6)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p09"/>
+        </g>
+
+        <g transform="translate(545 101) scale(.45)">
+          <use xlink:href="#cl-star"
+               class="cl-sparkle cl-p11"/>
+        </g>
+
+      </g>
+
+    </pattern>
+
+  </defs>
+
+  <!-- ====================================== -->
+  <!-- RENDERIZADO HORIZONTAL RESPONSIVE      -->
+  <!-- ====================================== -->
+
+  <rect x="0"
+        y="0"
+        width="100%"
+        height="125"
+        fill="url(#cl-infinite-lights)"
+        pointer-events="none"/>
+
+</svg>

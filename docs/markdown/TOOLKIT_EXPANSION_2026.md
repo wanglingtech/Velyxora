@@ -375,8 +375,10 @@ el ZIP incluye bibliotecas activas y servidor local para Node.js. Evaluar
 Node.js dentro del navegador por separado: compatibilidad, aislamiento,
 licencia comercial y consumo antes de activar un runtime o instalación npm.
 
-Tema de Navidad: `/svg/papanoel.svg` aportado por el usuario. Mantener
+Tema de Navidad: `/svg/themes/christmas/santa.svg` aportado por el usuario. Mantener
 transparencia, cinco renos, vuelo de izquierda a derecha y movimiento reducido.
+La guirnalda usa `/svg/themes/christmas/lights.svg` con secuencia LED y patrón
+horizontal repetible.
 
 **Requisito de prototipado:** editor de código profesional y cómodo con paneles
 HTML, CSS y JavaScript, números de línea, resaltado de sintaxis, sangría,

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="ambient-primary" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF2A85" stop-opacity=".27"/>
+      <stop offset=".6" stop-color="#FF2A85" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#FF2A85" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-accent" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00F0FF" stop-opacity=".19"/>
+      <stop offset=".64" stop-color="#00F0FF" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#00F0FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ambient-vignette" cx="50%" cy="46%" r="72%">
+      <stop offset=".42" stop-color="#0D0C1D" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0D0C1D" stop-opacity=".92"/>
+    </radialGradient>
+    <pattern id="ambient-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#00F0FF" fill-opacity=".1"/>
+    </pattern>
+  </defs>
+  <circle cx="1050" cy="140" r="640" fill="url(#ambient-primary)"/>
+  <circle cx="240" cy="820" r="580" fill="url(#ambient-accent)"/>
+  <circle cx="760" cy="450" r="430" fill="url(#ambient-primary)" opacity=".34"/>
+  <rect width="1440" height="900" fill="url(#ambient-dots)"/>
+  <g stroke="#FF2A85" stroke-opacity=".34" stroke-linecap="round">
+    <path d="M210 210 v54 M183 237 h54 M210 210 l38 38 M172 172 l38 38"/>
+    <path d="M1160 620 v70 M1125 655 h70 M1160 690 l46 46 M1114 736 l46 46" stroke="#00F0FF" stroke-opacity=".3"/>
+    <path d="M920 250 v40 M900 270 h40" stroke="#00F0FF" stroke-opacity=".38"/>
+  </g>
+  <g fill="#FF2A85" fill-opacity=".6"><circle cx="210" cy="237" r="4"/><circle cx="1160" cy="655" r="5"/><circle cx="920" cy="270" r="3"/></g>
+  <rect width="1440" height="900" fill="url(#ambient-vignette)"/>
+</svg>

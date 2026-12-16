@@ -58,3 +58,69 @@ Share no necesita variables de entorno, permisos backend ni cambios de despliegu
 - Share: probar `navigator.canShare` positivo y negativo; el negativo debe descargar. No es necesario enviar ni instalar el archivo en WhatsApp.
 
 No requiere variables, backend ni despliegue especial. Los límites cliente son 15 MiB, 8192 px por lado y 40 MP. La compatibilidad WebP/Share depende del navegador objetivo; background removal, borde de silueta, animación y packs quedan fuera del MVP.
+
+## Current production status (December 2026)
+
+- The frontend is deployed alone on Vercel at `https://velyxora.vercel.app`.
+- The legacy API host `https://velyxora-production.up.railway.app` answers
+  `404 Application not found`. Consequently the SPA reports CORS/network
+  failures, the bootstrap loader waits for its timeout and server-backed
+  features (auth, history, admin, server-side conversions) stay unavailable.
+- This is an infrastructure gap, not a frontend regression. Do not hide it with
+  mock data, do not point `VITE_API_URL` at an unverified host and do not relax
+  CSP/CORS to silence console errors.
+
+## Oracle Cloud migration (after development phases 10-15)
+
+The backend moves to Oracle Cloud only after the remaining product phases are
+closed and validated. Until then, Railway stays documented as the previous
+target and no production backend is configured.
+
+### Target layout
+
+| Piece | Choice |
+|---|---|
+| Compute | Oracle Cloud Always Free Ampere A1 (ARM) or a paid equivalent, Ubuntu 24.04 LTS |
+| Runtime | Docker Compose: `api`, `postgres:16`, `caddy` |
+| TLS | Caddy automatic certificates, or Cloudflare Full (strict) in front |
+| DNS | `api.velyxora.com` -> Oracle public IP; apex/www stay on Vercel |
+| Data | PostgreSQL volume only; `TEMP_DIR`/`STORAGE_DIR` remain ephemeral |
+| Access | SSH restricted by IP; only 80/443 public; PostgreSQL never exposed |
+
+### Migration steps
+
+1. Provision the VM, create a non-root deploy user, enable the firewall and
+   unattended security updates.
+2. Create `postgres:16` with a strong password, a dedicated database and a
+   volume; do not publish port 5432.
+3. Build the API image from `docker/Dockerfile` and run migrations with
+   `npx prisma migrate deploy` as a one-shot job.
+4. Set production variables: `NODE_ENV=production`, `PORT`,
+   `DATABASE_URL`, `CORS_ORIGIN`, `SESSION_COOKIE_SAME_SITE`,
+   `TRUST_PROXY=true`, a stable random `AUTH_PASSWORD_PEPPER` and
+   `MAX_UPLOAD_SIZE_MB`. `VITE_*` values are public by definition: never put
+   secrets there.
+5. Run `npm run db:seed` once if an initial admin is required, then remove
+   `INITIAL_ADMIN_PASSWORD`.
+6. Verify `/api/health`, auth, CSRF, rate limits, one server conversion and one
+   media job directly against the Oracle IP with a hosts-file override.
+7. Take a fresh `pg_dump`, restore it into a staging database and confirm the
+   restore before touching DNS.
+8. Switch `VITE_API_URL` to `https://api.velyxora.com/api`, rebuild the
+   frontend, then move the `api` record. Keep Railway running for one rollback
+   window.
+9. Roll back by restoring the previous DNS target and the previous frontend
+   deployment; never roll back by disabling TLS verification or CORS checks.
+
+### Security invariants (must not be weakened)
+
+- Exact CORS origins, never `*` together with credentials.
+- HttpOnly, Secure cookies; `SameSite=None` only while the API and SPA are on
+  different sites, then `SameSite=Lax` under `velyxora.com`.
+- CSRF protection and differentiated rate limits stay enabled.
+- CSP stays as defined in `frontend/vercel.json` and `backend/src/app.ts`;
+  `frame.html` keeps `sandbox allow-scripts` without `allow-same-origin`.
+- No secrets in the frontend bundle, logs or repository.
+- No debug endpoints, no disabled certificate validation, no public database.
+- Temporary uploads stay disposable and are cleaned by TTL.
+- Daily `pg_dump` with a tested restore and a defined retention window.
