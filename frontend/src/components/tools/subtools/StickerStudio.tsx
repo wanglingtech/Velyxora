@@ -11,6 +11,7 @@ import {
   Loader2,
   Music,
   Plus,
+  Share2,
   Trash2,
   Upload,
   Volume2,
@@ -20,6 +21,7 @@ import { useAuth } from '../../../auth/authContextValue';
 import { apiClient } from '../../../services/apiClient';
 import { downloadService } from '../../../services/downloadService';
 import { formatFileSize } from '../../../services/detectionService';
+import { shareService, toShareFile } from '../../../services/shareService';
 import { packIcon, stickerZip, type PackAudioInfo, type PackItem, type PackSequenceEntry } from '../../../services/stickerPack';
 import {
   buildStickerCompositionForm,
@@ -393,9 +395,37 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
     }
   }
 
+  async function shareResultToWhatsApp() {
+    if (!result) return;
+    const audioOnly = result.blob.type.startsWith('audio/');
+    const primaryName = audioOnly ? 'sonido.ogg' : 'sticker.webp';
+    const files = [toShareFile(result.blob, primaryName)];
+    if (result.audio) files.push(toShareFile(result.audio.blob, 'audio.ogg'));
+    try {
+      const outcome = await shareService.shareToWhatsApp({
+        files,
+        text: 'Sticker de VELYXORA',
+        download: () => {
+          save(result.blob, primaryName);
+          if (result.audio) save(result.audio.blob, 'audio.ogg');
+        },
+      });
+      if (outcome.status === 'fallback') {
+        toast.info(
+          'Compartir directo no disponible',
+          outcome.opened
+            ? 'Descargamos los archivos y abrimos WhatsApp; adjúntalos manualmente en el chat.'
+            : 'Descargamos los archivos. Abre WhatsApp y adjúntalos manualmente.',
+        );
+      }
+    } catch {
+      toast.error('No se pudo compartir en WhatsApp', 'Descarga los archivos y adjúntalos manualmente.');
+    }
+  }
+
   function addResult() {
     if (!result) return;
-    if (sound) {
+    if (result.blob.type.startsWith('audio/')) {
       add({ kind: 'sound', sound: result.blob });
       return;
     }
@@ -413,7 +443,7 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
       kind: 'image',
       image: result.blob,
       sound: result.audio?.blob,
-      animated: true,
+      animated: Boolean(result.fps),
       sequence,
       audio: audioInfo,
       silenced: !result.audio && (bothMuted || result.audioStatus === 'muted'),
@@ -422,11 +452,13 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
 
   const disabled = busy;
   const hasTrackOrVideo = Boolean(track || hasVideo);
+  const resultIsAudioOnly = Boolean(result && result.blob.type.startsWith('audio/'));
+  const showAnimationOptions = !sound || items.some((item) => item.kind === 'image' || item.kind === 'gif');
   return (
     <ToolPanel
-      title={sound ? 'Pista de sonido · Ogg/Opus' : 'Sticker animado · WebP'}
+      title={sound ? 'Sonido y sticker · Ogg/Opus' : 'Sticker animado · WebP'}
       description={sound
-        ? 'Una pista de audio y, si quieres, imágenes o vídeos para mezclar con su audio. Hasta 10 s (5 s si hay vídeo).'
+        ? 'Sin imágenes genera una pista Ogg/Opus para aplicar a otros stickers. Si añades imágenes, también crea el sticker WebP con esa secuencia y el audio. Hasta 10 s (5 s de audio si hay vídeo).'
         : 'Una o varias imágenes o vídeos en orden. 512 × 512, hasta 10 s y 500 KB; el audio se entrega aparte en Ogg.'}
     >
       <form className="min-w-0" onSubmit={convert} noValidate>
@@ -473,7 +505,7 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
               <div className="min-w-0 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-300">
-                    {sound ? 'Imágenes o vídeos para acompañar (opcional)' : 'Secuencia de imágenes o vídeos'}
+                    {sound ? 'Imágenes para acompañar (opcional)' : 'Secuencia de imágenes o vídeos'}
                   </p>
                   {items.length > 0 && (
                     <span className="inline-flex items-center gap-1 text-xs text-slate-400"><Clock className="h-3.5 w-3.5" /> {items.length}/{STICKER_SEQUENCE_LIMITS.maxItems} · {totalSeconds.toFixed(1)} s</span>
@@ -481,8 +513,8 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
                 </div>
                 {!items.length ? (
                   <FileDrop
-                    label={sound ? 'Añadir imágenes o vídeos' : 'Seleccionar imágenes o vídeos'}
-                    hint={`${sound ? 'Opcional: se usan para el audio original del vídeo y la vista previa. ' : 'Puedes añadir varias imágenes, GIF o vídeos y reordenarlos. '}PNG, JPG, WebP, GIF, MP4, MOV o WebM · máx. 8 elementos, 25 MB cada uno, 75 MB en total`}
+                    label={sound ? 'Añadir imágenes para el sticker' : 'Seleccionar imágenes o vídeos'}
+                    hint={`${sound ? 'Opcional: si añades imágenes se genera el sticker WebP con esa secuencia y el audio. Los vídeos aportan su audio. ' : 'Puedes añadir varias imágenes, GIF o vídeos y reordenarlos. '}PNG, JPG, WebP, GIF, MP4, MOV o WebM · máx. 8 elementos, 25 MB cada uno, 75 MB en total`}
                     accept={STICKER_MEDIA_ACCEPT}
                     multiple
                     icon={sound ? <Film className="h-5 w-5" /> : <ImagePlus className="h-5 w-5" />}
@@ -558,7 +590,7 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
             </div>
 
             <aside className="min-w-0 space-y-4 rounded-2xl border border-white/[0.08] bg-[#0d0f18] p-4">
-              {!sound && (
+              {showAnimationOptions && (
                 <div className="grid min-w-0 grid-cols-2 gap-3">
                   <label className="text-xs text-slate-300">FPS
                     <select className={field} value={fps} onChange={(event) => { setFps(Number(event.target.value)); setResult(undefined); }}>
@@ -603,28 +635,30 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
                     {formatFileSize(result.blob.size)} · {result.seconds.toFixed(2)} s
                     {result.fps ? ` · ${result.fps} FPS` : ''}{result.quality ? ` · calidad ${result.quality}%` : ''}
                   </p>
-                  {!sound && <progress aria-label="Peso de la animación" max={500 * 1024} value={result.blob.size} className="w-full accent-indigo-500" />}
-                  {!sound && result.audio && (
+                  {!resultIsAudioOnly && <progress aria-label="Peso de la animación" max={500 * 1024} value={result.blob.size} className="w-full accent-indigo-500" />}
+                  {result.audio && (
                     <div className="space-y-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-left">
                       <p className="text-xs font-medium text-emerald-200"><Volume2 className="mr-1 inline h-3.5 w-3.5" /> Audio Ogg adjunto ({result.audioSource === 'mix' ? 'mezcla' : result.audioSource === 'track' ? 'pista' : 'vídeo'} · {formatFileSize(result.audio.blob.size)} · {result.audio.seconds.toFixed(2)} s)</p>
                       <Preview blob={result.audio.blob} />
                     </div>
                   )}
-                  {!sound && !result.audio && (
+                  {!resultIsAudioOnly && !result.audio && (
                     <p className={`text-xs ${result.audioStatus === 'muted' ? 'text-amber-200' : 'text-slate-400'}`}>
                       {result.audioStatus === 'muted' ? <><VolumeX className="mr-1 inline h-3.5 w-3.5" /> Audio silenciado: el sticker se guardará con la imagen y sin sonido.</> : 'Sin pista de audio para este resultado.'}
                     </p>
                   )}
                   <div className="grid gap-2">
-                    {sound ? (
+                    {resultIsAudioOnly ? (
                       <>
                         <button type="button" className={btn.secondary} onClick={() => save(result.blob, 'sonido.ogg')}><Download className="h-4 w-4" /> Descargar Ogg</button>
+                        <button type="button" className={btn.secondary} onClick={() => void shareResultToWhatsApp()}><Share2 className="h-4 w-4" /> Compartir en WhatsApp</button>
                         <button type="button" className={btn.primary} onClick={addResult}><CheckCircle2 className="h-4 w-4" /> Usar en mi paquete</button>
                       </>
                     ) : (
                       <>
                         <button type="button" className={btn.secondary} onClick={() => save(result.blob, 'animacion.webp')}><Download className="h-4 w-4" /> Descargar WebP</button>
                         {result.audio && <button type="button" className={btn.secondary} onClick={() => save(result.audio!.blob, 'audio.ogg')}><Download className="h-4 w-4" /> Descargar Ogg</button>}
+                        <button type="button" className={btn.secondary} onClick={() => void shareResultToWhatsApp()}><Share2 className="h-4 w-4" /> Compartir en WhatsApp</button>
                         <button type="button" className={btn.primary} onClick={addResult}><Plus className="h-4 w-4" /> Añadir al paquete</button>
                       </>
                     )}
@@ -713,6 +747,31 @@ export function StickerStudio({ initialFile, renderPhoto }: { initialFile?: File
     }
   }
 
+  async function sharePackOnWhatsApp() {
+    setBusy(true);
+    try {
+      const icon = await packIcon(cover ?? items[0].image);
+      const blob = await stickerZip(items, icon, name.trim() || 'Mis stickers');
+      const outcome = await shareService.shareToWhatsApp({
+        files: [toShareFile(blob, 'stickers.zip')],
+        text: 'Paquete de stickers de VELYXORA',
+        download: () => save(blob, 'stickers.zip'),
+      });
+      if (outcome.status === 'fallback') {
+        toast.info(
+          'Compartir directo no disponible',
+          outcome.opened
+            ? 'Descargamos el ZIP y abrimos WhatsApp; adjúntalo manualmente en el chat.'
+            : 'Descargamos el ZIP. Abre WhatsApp y adjúntalo manualmente.',
+        );
+      }
+    } catch {
+      toast.error('No se pudo preparar el ZIP para compartir.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="min-w-0 space-y-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Editor de stickers">
@@ -746,7 +805,7 @@ export function StickerStudio({ initialFile, renderPhoto }: { initialFile?: File
           {!items.length && (
             <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 bg-[#0b0d15]/70 p-6 text-center text-sm text-slate-400">
               <AlertTriangle className="h-5 w-5 text-amber-300" />
-              Genera un sticker desde Foto o GIF o vídeo y pulsa «Añadir al paquete».
+              Genera un sticker desde Foto, GIF o vídeo, o desde Sonido con imágenes, y pulsa «Añadir al paquete».
             </div>
           )}
           {items.map((item, index) => {
@@ -794,10 +853,11 @@ export function StickerStudio({ initialFile, renderPhoto }: { initialFile?: File
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={busy} className={btn.secondary} onClick={() => void exportPack(false)}>Icono PNG 96 × 96</button>
               <button type="button" disabled={busy} className={btn.primary} onClick={() => void exportPack(true)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Descargar ZIP</button>
+              <button type="button" disabled={busy} className={btn.secondary} onClick={() => void sharePackOnWhatsApp()}><Share2 className="h-4 w-4" /> Compartir en WhatsApp</button>
             </div>
           )}
           <p className="rounded-xl border border-white/[0.06] bg-black/20 p-3 text-xs leading-relaxed text-slate-400">
-            El ZIP conserva el orden de los stickers y de cada secuencia. El manifiesto indica qué sticker tiene audio Ogg, qué fuente sonó y cuál fue silenciado. WhatsApp guarda el audio aparte: el WebP no reproduce sonido.
+            El ZIP conserva el orden de los stickers y de cada secuencia. El manifiesto indica qué sticker tiene audio Ogg, qué fuente sonó y cuál fue silenciado. WhatsApp guarda el audio aparte: el WebP no reproduce sonido. «Compartir en WhatsApp» usa el menú del sistema si el navegador permite adjuntar archivos; si no, descarga los archivos y abre un chat para adjuntarlos manualmente.
           </p>
         </ToolPanel>
       )}

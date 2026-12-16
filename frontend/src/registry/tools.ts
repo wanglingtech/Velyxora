@@ -28,10 +28,18 @@ export const TOOL_REGISTRY: ToolDefinition[] = [
   {
     id:'svg-editor', slug:'svg-editor', name:'Editor SVG',
     description:'Edita SVG con validación XML, vista transparente, zoom, controles de seguridad y exportación SVG o PNG.',
-    category:'image', subcategory:'Diseño', icon:'Code',
+    category:'developer', subcategory:'Diseño y código', icon:'Code',
     inputTypes:['image/svg+xml'], outputTypes:['image/svg+xml','image/png'],
     keywords:['svg','vector','editor','xml','diseño','zoom','transparencia','png','código'],
     processingMode:'CLIENT_SIDE', engine:'svg-studio', supportsPreview:true, isClientReady:true,
+  },
+  {
+    id:'sql-to-diagram', slug:'sql-to-diagram', name:'SQL a diagrama relacional',
+    description:'Analiza DDL sin ejecutarlo y genera tablas, columnas, claves y relaciones con cardinalidades editables para PostgreSQL, MySQL/MariaDB, SQLite, SQL Server y Oracle.',
+    category:'developer', subcategory:'Bases de datos', icon:'Database',
+    inputTypes:['application/sql','text/plain'], outputTypes:['application/json','text/plain','image/png','image/jpeg','image/webp','image/svg+xml'],
+    keywords:['sql','ddl','diagrama','relacional','erd','esquema','schema','postgresql','mysql','mariadb','sqlite','sql server','oracle','tablas','claves','foreign key','base de datos','database','chartdb'],
+    processingMode:'CLIENT_SIDE', engine:'sql-diagram', supportsPreview:true, isClientReady:true,
   },
   // ==================== IMAGE TOOLS ====================
   {
@@ -1444,12 +1452,13 @@ export function getPlannedToolsForGroup(groupId: string): PlannedTool[] {
   return PLANNED_TOOL_REGISTRY.filter((tool) => tool.group === groupId);
 }
 
-export type ToolRunnerKind = 'standard-file' | 'studio' | 'svg-studio' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
+export type ToolRunnerKind = 'standard-file' | 'studio' | 'svg-studio' | 'sql-diagram' | 'devices' | 'network' | 'archive' | 'sticker-maker' | 'pdf' | 'image-advanced' | 'data-code' | 'utilities' | 'barcode' | 'qr' | 'text' | 'creative' | 'whatsapp' | 'speech';
 export function getToolRunnerKind(tool: ToolDefinition): ToolRunnerKind | null {
   if (tool.category === 'network') return 'network';
   if (tool.category === 'devices') return 'devices';
   if (tool.id === 'web-studio') return 'studio';
   if (tool.id === 'svg-editor') return 'svg-studio';
+  if (tool.id === 'sql-to-diagram') return 'sql-diagram';
   if (tool.id === 'archive-maker') return 'archive';
   if (tool.id === 'sticker-maker') return 'sticker-maker';
   if (tool.category === 'whatsapp') return 'whatsapp';

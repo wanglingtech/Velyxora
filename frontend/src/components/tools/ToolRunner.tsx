@@ -53,6 +53,7 @@ const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
 const DeviceTools = React.lazy(() => import("./subtools/DeviceTools"));
 const WebStudio = React.lazy(() => import("./subtools/WebStudio"));
 const SvgStudio = React.lazy(() => import("./subtools/SvgStudio"));
+const SqlDiagramStudio = React.lazy(() => import("./subtools/SqlDiagramStudio"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -82,6 +83,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "devices" ||
     runnerKind === "studio" ||
     runnerKind === "svg-studio" ||
+    runnerKind === "sql-diagram" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -783,7 +785,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           </div>
         </div>
 
-        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && runnerKind !== "studio" && runnerKind !== "svg-studio" && (
+        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && runnerKind !== "studio" && runnerKind !== "svg-studio" && runnerKind !== "sql-diagram" && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Privado en tu navegador</span>
@@ -838,6 +840,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {/* ==================== DATA & CODE TOOLS ==================== */}
           {runnerKind === "studio" && <React.Suspense fallback={<p>Cargando editor…</p>}><WebStudio/></React.Suspense>}
           {runnerKind === "svg-studio" && <React.Suspense fallback={<p>Cargando editor SVG…</p>}><SvgStudio/></React.Suspense>}
+          {runnerKind === "sql-diagram" && <React.Suspense fallback={<p>Cargando editor SQL.</p>}><SqlDiagramStudio/></React.Suspense>}
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}

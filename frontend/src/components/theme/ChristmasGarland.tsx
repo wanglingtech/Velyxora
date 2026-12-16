@@ -5,7 +5,7 @@ import React from 'react';
 export const ChristmasGarland: React.FC = () => (
   <img
     className="xm-garland"
-    src="/svg/themes/christmas/lights.svg?v=3"
+    src="/svg/themes/christmas/lights.svg?v=4"
     width={1200}
     height={125}
     alt=""

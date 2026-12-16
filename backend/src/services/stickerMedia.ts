@@ -303,6 +303,24 @@ export async function stickerMediaBatch(
       throw new StickerError('Usa la pista de audio para archivos de sonido.');
     }
 
+    // Sound mode historically returned only Ogg/Opus. When the user attaches
+    // still/GIF media, keep those images by building the WebP sticker too and
+    // delivering the generated track alongside it; video-only/official track
+    // extraction remains audio-only for backwards compatibility.
+    const soundWithVisuals = options.mode === 'sound' && media.some((item) => item.kind === 'image' || item.kind === 'gif');
+    if (soundWithVisuals) {
+      const videoHasAudio = media.some((item) => item.kind === 'video' && item.hasAudio);
+      const trackHasAudio = Boolean(track?.hasAudio);
+      const useOriginal = !options.muteVideo && videoHasAudio;
+      const useTrack = !options.muteTrack && trackHasAudio;
+      if (!videoHasAudio && !trackHasAudio) {
+        throw new StickerError('Añade una pista de audio o un vídeo con sonido para generar el sticker.');
+      }
+      if (!useOriginal && !useTrack) {
+        throw new StickerError('El audio está silenciado. Activa el vídeo o la pista para generar el sonido.');
+      }
+    }
+
     let audioSummary: StickerAudioSummary = {
       status: 'none',
       source: 'none',
@@ -380,7 +398,7 @@ export async function stickerMediaBatch(
       return { bytes, seconds };
     };
 
-    if (options.mode === 'sound') {
+    if (options.mode === 'sound' && !soundWithVisuals) {
       const encoded = await buildAudio();
       if (!encoded) {
         if (audioSummary.status === 'muted') {
@@ -446,20 +464,22 @@ export async function stickerMediaBatch(
       return readFile(target);
     };
 
+    const still = soundWithVisuals && media.length === 1 && media[0].kind === 'image';
     let answer: StickerMediaResult | null = null;
     for (const [rate, quality] of [[options.fps, 80], [options.fps, 52], [Math.min(options.fps, 10), 34], [6, 20], [4, 10]] as const) {
       const bytes = await encodeAnimation(rate, quality);
-      if (bytes.length > 500 * 1024) continue;
+      if (bytes.length > (still ? 100 : 500) * 1024) continue;
       answer = {
         type: 'image/webp',
         content: bytes.toString('base64'),
-        seconds: animationDuration(bytes),
-        fps: rate,
+        seconds: still ? Math.min(limit, mediaTotal) : animationDuration(bytes),
+        fps: still ? undefined : rate,
         quality,
       };
       break;
     }
     if (!answer) {
+      if (still) throw new StickerError('La foto supera 100 KB. Prueba con una imagen más sencilla.');
       throw new StickerError('No cabe en 500 KB. Acorta el tramo o elige uno con menos movimiento.');
     }
     const audio = await buildAudio();
@@ -469,6 +489,8 @@ export async function stickerMediaBatch(
         content: audio.bytes.toString('base64'),
         seconds: audio.seconds,
       };
+    } else if (soundWithVisuals) {
+      throw new StickerError('No hay pista de sonido para acompañar el sticker.');
     }
     answer.audioStatus = audioSummary.status;
     answer.audioSource = audioSummary.source;

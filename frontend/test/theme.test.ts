@@ -134,7 +134,9 @@ test("cada tema tiene su carpeta SVG y arte ambiental propio", () => {
     const asset = readFileSync(join(themesDir, "christmas", `${name}.svg`), "utf8");
     assert.match(asset, /<svg\b/, `christmas/${name}.svg debe ser un SVG`);
     assert.doesNotMatch(asset, /<script|<foreignObject/i, `christmas/${name}.svg no debe ejecutar código`);
-    assert.doesNotMatch(asset, /<filter\b|filter="url\(/, `christmas/${name}.svg no debe usar filtros SVG animados (coste alto en móvil)`);
+    assert.doesNotMatch(asset, /<filter\b|filter="url\(/, `christmas/${name}.svg no debe usar filtros SVG (coste alto en móvil)`);
+    assert.doesNotMatch(asset, /<animate|<animateTransform/i, `christmas/${name}.svg debe ser arte estático sin SMIL`);
+    assert.doesNotMatch(asset, /<style\b/i, `christmas/${name}.svg no debe incluir CSS animado interno`);
   }
 
   const ambient = readSrc("../src/components/theme/ThemeAmbient.tsx");
@@ -171,20 +173,40 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
     "requestAnimationFrame",
     "devicePixelRatio",
     "visibilitychange",
+    "IntersectionObserver",
     "hardwareConcurrency",
     "deviceMemory",
     "lowPower",
-    "mobile ? (lowPower ? 24 : 30) : (lowPower ? 36 : 45)",
-    "mobile ? (lowPower ? 28 : 40) : (lowPower ? 55 : 80)",
-    "lowPower ? 1 : 1.25",
+    "makeFlakeSprites",
+    "frameBudget",
+    "prefers-reduced-motion: reduce",
+    "mobile ? (lowPower ? 24 : 30) : tablet ? (lowPower ? 28 : 36) : (lowPower ? 36 : 45)",
+    "mobile ? (lowPower ? 28 : 40) : tablet ? (lowPower ? 36 : 52) : (lowPower ? 55 : 80)",
+    "lowPower || mobile || tablet ? 1 : 1.25",
   ]) {
     assert.ok(christmasSnow.includes(required), `la nieve debe incluir "${required}"`);
   }
-  assert.ok(christmasTree.includes('/svg/themes/christmas/tree.svg'));
-  assert.ok(christmasScene.includes('/svg/themes/christmas/fireplace.svg'));
+  assert.ok(christmasTree.includes('/svg/themes/christmas/tree.svg?v=4'));
+  assert.ok(christmasTree.includes('decoding="async"'));
+  assert.ok(christmasScene.includes('/svg/themes/christmas/fireplace.svg?v=4'));
+  assert.ok(christmasScene.includes('xm-fire-glow'));
+  assert.ok(christmasScene.includes('useScenePaused'));
+  assert.ok(christmasScene.includes('xm-paused'));
+  const christmasMotion = readSrc("../src/components/theme/christmasMotion.ts");
+  assert.ok(christmasMotion.includes("IntersectionObserver"));
+  assert.ok(christmasMotion.includes("visibilitychange"));
+  assert.ok(christmasMotion.includes("xmHidden"));
   assert.ok(readSrc('../src/main.tsx').includes('settingsService.getSettings()'), 'el ajuste de movimiento reducido debe aplicarse al arrancar');
   assert.ok(css.includes("@keyframes xm-santa-fly"), "Papá Noel debe cruzar la pantalla");
   assert.ok(css.includes("animation: xm-santa-fly 34s linear 3s infinite"), "el trineo cruza cada 34 s tras 3 s");
+  assert.ok(css.includes("@keyframes xm-tree-sway"), "el árbol mece con transform");
+  assert.ok(css.includes("@keyframes xm-fire-pulse"), "el brillo de la chimenea usa opacidad");
+  assert.ok(css.includes("@keyframes xm-garland-glow"), "la guirnalda pulsa con opacidad");
+  assert.match(css, /@keyframes xm-tree-sway \{[^}]*transform: translate3d/s, "el balanceo debe ser GPU-friendly");
+  assert.match(css, /@keyframes xm-fire-pulse \{[^}]*opacity/s, "el fuego debe animar solo opacidad");
+  assert.doesNotMatch(css.slice(css.indexOf("/* Christmas Magic")), /filter:|drop-shadow|blur\(/, "la escena navideña no debe usar filtros CSS");
+  assert.ok(css.includes("animation-play-state: paused !important"), "las animaciones deben pausarse fuera de pantalla u ocultas");
+  assert.ok(css.includes('html[data-xm-hidden="true"] .xm-santa'), "la visibilidad de pestaña debe pausar la escena");
   assert.ok(css.includes(".xm-tree-layer"), "el árbol debe tener una capa visible sobre el contenido");
   assert.ok(app.includes("ChristmasTreeLayer"), "la app debe montar la capa del árbol");
   assert.ok(css.includes("@media (max-width: 640px)"), "el árbol debe escalar en móvil");
@@ -196,11 +218,11 @@ test("la guirnalda usa el SVG secuencial y escala sin desbordar", () => {
   assert.ok(christmasGarland.includes('fetchPriority="high"'));
   assert.ok(christmasGarland.includes('className="xm-garland"'));
   assert.ok(christmasGarland.includes('aria-hidden="true"'));
+  assert.ok(christmasGarland.includes('?v=4'));
   const lights = readSrc('../public/svg/themes/christmas/lights.svg');
   assert.match(lights, /<pattern id="cl-infinite-lights"/, "el patrón debe repetirse horizontalmente");
-  assert.match(lights, /@keyframes cl-sequence/, "debe conservar el encendido secuencial");
-  assert.match(lights, /@media \(prefers-reduced-motion: reduce\)/, "debe respetar movimiento reducido");
   assert.match(lights, /height="125"/, "el arte debe conservar su altura de diseño");
+  assert.doesNotMatch(lights, /<style\b|@keyframes|@media/i, "la guirnalda debe ser arte estático; el pulso vive en CSS");
   assert.ok(css.includes("--xm-lights-scale"), "la escala debe ser responsive");
   assert.ok(css.includes("transform: scale(var(--xm-lights-scale))"), "la imagen debe escalarse sin deformar");
   assert.equal(css.includes(".xm-bulb"), false, "las bombillas CSS anteriores deben retirarse");
@@ -212,7 +234,8 @@ test("el trineo lleva los renos delante y Papá Noel dentro del trineo", () => {
   assert.ok(santaSleigh.includes('/svg/themes/christmas/santa.svg'));
   const artwork = readSrc('../public/svg/themes/christmas/santa.svg');
   assert.equal(artwork.match(/<use xlink:href="#reindeer-\d"/g)?.length, 5);
-  assert.match(artwork, /id="santa-body">\s*<animateTransform/);
+  assert.doesNotMatch(artwork, /<animate|<animateTransform/i, "el trineo debe ser estático; el vuelo vive en CSS");
+  assert.ok(artwork.includes('id="santa-body"'));
   assert.ok(artwork.indexOf('#reindeer-4') < artwork.indexOf('id="sleigh-rock"'));
   assert.match(artwork, /translate\(940 190\) scale\(.88\)">\s*<use xlink:href="#reindeer-4"/);
 });
@@ -257,5 +280,6 @@ test("la pantalla de carga, modales y escena usan tokens y accesibilidad", () =>
   }
   assert.ok(css.includes("pointer-events: none"), "la escena no debe bloquear la interacción");
   assert.ok(css.includes("@media (prefers-reduced-motion: reduce)"), "debe respetar movimiento reducido");
+  assert.ok(css.includes("animation: none !important; transition: none !important"), "movimiento reducido debe desactivar animaciones y transiciones");
   assert.ok(css.includes('html[data-reduce-motion="true"] .xm-santa'), "el ajuste de movimiento debe ocultar el trineo");
 });

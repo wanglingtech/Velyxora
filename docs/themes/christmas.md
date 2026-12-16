@@ -70,13 +70,13 @@ componentes, audio y reglas de rendimiento propias.
 
 | Medida | Valor |
 |---|---|
-| Nieve · fps | 24/30/36/45 según móvil y potencia del equipo |
-| Nieve · copos | 28/40/55/80 según móvil y potencia del equipo |
+| Nieve · fps | Móvil 24/30, tablet 28/36, escritorio 36/45 según potencia |
+| Nieve · copos | Móvil 28/40, tablet 36/52, escritorio 55/80 |
 | Nieve · píxeles | `devicePixelRatio` máx. 1 en equipos limitados; 1,25 en el resto |
-| Pausa | Al ocultar la pestaña se cancela el `requestAnimationFrame` |
+| Pausa | Pestaña oculta o capa fuera de vista: se detiene el canvas y se pausa CSS según visibilidad |
 | Guirnalda | Un `<img>` SVG escalado con `transform`; 0 nodos de bombilla en el DOM |
 | Árbol, chimenea y trineo | SVG transparentes; ocultos con movimiento reducido o impresión |
-| Glow | Círculos SVG de baja opacidad en lugar de `drop-shadow` |
+| Brillo | SVG estáticos, sin SMIL; se anima solo la opacidad de la luz y la transformación de las capas |
 | Filtros SVG | Sin `feGaussianBlur`/`feDropShadow` en árbol, chimenea ni trineo |
 | Aislamiento | `contain: layout paint style` en guirnalda y nieve |
 | Trineo | `transform` + `will-change`; sin filtros por frame |

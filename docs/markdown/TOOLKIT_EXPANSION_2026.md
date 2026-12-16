@@ -4,8 +4,8 @@
 > Actualizar este archivo al cerrar cada fase y antes de cada commit.
 >
 > Última actualización: 2026-12-16
-> Rama de trabajo: `phase/9-3-polish` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 9.1, 6.1 y 11 implementadas; fase 10 pendiente**
+> Rama de trabajo: `phase/12-sql-diagram` (los commits de fase se integran por PR)
+> Estado global: **Fases 1 a 9.1, 6.1, 11 y 12 implementadas; fase 10 pendiente**
 
 ## 1. Objetivo
 
@@ -64,7 +64,7 @@ cerrar la anterior.
 | 6.1 | Stickers: secuencias, pista combinada y silencio selectivo | [Stickers](#fase-6--stickers-de-whatsapp) | ✅ Implementada |
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
 | 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ✅ Implementada |
-| 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ⏳ Pendiente |
+| 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ✅ Implementada |
 | 13 | Diagramas UML | `feat(uml): add code and visual diagram editors` | ⏳ Pendiente |
 | 14 | Editor de CV | `feat(cv): add source editor and printable resume preview` | ⏳ Pendiente |
 | 15 | QA cross-platform, docs y release | `chore(release): verify cross-platform behavior and document tools` | ⏳ Pendiente |
@@ -431,7 +431,7 @@ se conserva. El almacenamiento no se incluye en la exportación.
 
 ### Fase 11 — Editor SVG ✅
 
-Ruta: Imágenes → Editor SVG (`/tools/svg-editor`), herramienta local sin subida.
+Ruta: Dev Tools → Editor SVG (`/tools/svg-editor`), herramienta local sin subida.
 CodeMirror con resaltado, números de línea, ajuste de línea, sangría con Tab y
 atajo Ctrl/⌘+Enter. Valida XML, raíz `<svg>`, `xmlns` y límite de 1 MiB; muestra
 errores por línea. Incluye ejemplos, importación de `.svg`, borrador local y
@@ -463,6 +463,19 @@ aislamiento y CSP) y comprobación visual en navegador.
   vinculación revocable y detección de escáneres multifunción. Consultar capacidades
   antes de ofrecer DPI, color, cristal, ADF o dúplex. Evaluar WIA/TWAIN en Windows,
   Image Capture en macOS, SANE en Linux y eSCL en red. Validar con hardware real.
+
+### Fase 12 — Uso del diagrama relacional
+
+En Dev Tools → `/tools/sql-to-diagram`, elige el dialecto e importa o pega
+hasta 300 000 caracteres. El análisis no ejecuta SQL. El borrador de texto
+y dialecto se guarda en el navegador. Selecciona un aviso para ir al código.
+SQL, SVG y Web Studio muestran números de línea y diagnósticos de sintaxis;
+la cobertura es parcial y no sustituye la validación del motor de destino.
+
+En pantalla completa puedes ocultar el editor y cambiar las cardinalidades
+desde el lienzo o Relaciones. Los ajustes se exportan con el esquema en JSON
+o con el diagrama completo en PNG, JPG, JPEG, WebP o SVG. El zoom no recorta
+la descarga. Para diagramas grandes conviene SVG (NN significa NOT NULL).
 
 ### Fases 11 a 14 — Nuevos editores
 

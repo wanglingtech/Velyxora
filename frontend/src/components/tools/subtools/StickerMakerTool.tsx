@@ -3,7 +3,7 @@ import { Download, ImagePlus, Loader2, Move, RefreshCw, Share2, Upload, ZoomIn }
 import { ToolDefinition } from "../../../types";
 import { downloadService } from "../../../services/downloadService";
 import { historyService } from "../../../services/historyService";
-import { shareService } from "../../../services/shareService";
+import { shareService, toShareFile } from "../../../services/shareService";
 import { formatFileSize } from "../../../services/detectionService";
 import { toast } from "../../common/toast";
 import { StickerStudio } from "./StickerStudio";
@@ -86,6 +86,24 @@ function PhotoEditor({tool, initialFile, add}: {tool:ToolDefinition; initialFile
       if (outcome.status === "fallback") toast.info("Compartir no está disponible", "Se descargó el sticker como alternativa.");
     } catch { toast.error("No se pudo compartir", "El navegador no pudo abrir el menú para compartir."); }
   };
+  const shareWhatsApp = async () => {
+    if (!result) return;
+    try {
+      const outcome = await shareService.shareToWhatsApp({
+        files: [toShareFile(result.blob, result.file.name || STICKER_FILENAME)],
+        text: "Sticker de VELYXORA",
+        download,
+      });
+      if (outcome.status === "fallback") {
+        toast.info(
+          "Compartir directo no disponible",
+          outcome.opened
+            ? "Descargamos el sticker y abrimos WhatsApp; adjúntalo manualmente en el chat."
+            : "Descargamos el sticker. Ábrelo en WhatsApp para enviarlo.",
+        );
+      }
+    } catch { toast.error("No se pudo compartir en WhatsApp", "Descarga el sticker y adjúntalo manualmente."); }
+  };
 
   const pointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!pointerRef.current || pointerRef.current.id !== event.pointerId) return;
@@ -135,6 +153,7 @@ function PhotoEditor({tool, initialFile, add}: {tool:ToolDefinition; initialFile
         {result && <progress aria-label="Peso del sticker" className="w-full accent-indigo-500" max={STICKER_LIMITS.targetBytes} value={result.blob.size}/>}
         {result?.compatible && <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
           <button onClick={download} className={workspaceButton.secondary}><Download className="h-4 w-4" /> Descargar sticker</button>
+          <button onClick={() => void shareWhatsApp()} className={workspaceButton.secondary}><Share2 className="h-4 w-4" /> Compartir en WhatsApp</button>
           <button onClick={() => void share()} className={workspaceButton.secondary}><Share2 className="h-4 w-4" /> Compartir</button>
           <button onClick={() => add(result.blob)} className={workspaceButton.primary}>Añadir al paquete</button>
         </div>}

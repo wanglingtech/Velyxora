@@ -140,4 +140,78 @@ export async function shareResult(
   }
 }
 
-export const shareService = { share: shareResult, isPublicShareUrl };
+export interface WhatsAppShareOptions {
+  files: File[];
+  title?: string;
+  text?: string;
+  download: () => void | Promise<void>;
+  openChat?: (url: string) => boolean | void;
+}
+
+export type WhatsAppShareOutcome =
+  | { status: "shared" }
+  | { status: "cancelled" }
+  | { status: "fallback"; downloaded: true; opened: boolean };
+
+export interface WhatsAppShareEnvironment {
+  shareNavigator?: Partial<ShareNavigator>;
+  openChat?: (url: string) => boolean | void;
+}
+
+export function whatsappChatUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+export function toShareFile(blob: Blob, name: string): File {
+  return new File([blob], name, { type: blob.type || "application/octet-stream" });
+}
+
+/**
+ * Shares sticker files to WhatsApp through the system share sheet when the
+ * browser supports file sharing. Browsers cannot attach local files to wa.me,
+ * so the honest fallback downloads the files and opens a WhatsApp chat draft;
+ * it never pretends the file was attached directly.
+ */
+export async function shareToWhatsApp(
+  options: WhatsAppShareOptions,
+  environment: WhatsAppShareEnvironment = {},
+): Promise<WhatsAppShareOutcome> {
+  const shareNavigator = environment.shareNavigator
+    ?? (typeof navigator !== "undefined" ? navigator : {});
+  const files = options.files.filter((file) => file instanceof Blob && file.size >= 0);
+
+  if (files.length > 0 && typeof shareNavigator.share === "function" && typeof shareNavigator.canShare === "function") {
+    let supported = false;
+    try {
+      supported = shareNavigator.canShare({ files });
+    } catch {
+      supported = false;
+    }
+    if (supported) {
+      try {
+        await shareNavigator.share({ title: options.title ?? "Sticker de VELYXORA", text: options.text, files });
+        return { status: "shared" };
+      } catch (error) {
+        if (isShareCancellation(error)) return { status: "cancelled" };
+        // Permission/policy failures fall through to the download + chat path.
+      }
+    }
+  }
+
+  await options.download();
+  const text = options.text
+    ?? "Archivo de sticker descargado desde VELYXORA. Adjúntalo en WhatsApp para enviarlo.";
+  const open = environment.openChat ?? options.openChat ?? ((url: string) => {
+    if (typeof window === "undefined") return false;
+    return Boolean(window.open(url, "_blank", "noopener,noreferrer"));
+  });
+  let opened = false;
+  try {
+    opened = open(whatsappChatUrl(text)) !== false;
+  } catch {
+    opened = false;
+  }
+  return { status: "fallback", downloaded: true, opened };
+}
+
+export const shareService = { share: shareResult, shareToWhatsApp, whatsappChatUrl, toShareFile, isPublicShareUrl };

@@ -61,6 +61,12 @@ No requiere variables, backend ni despliegue especial. Los límites cliente son 
 
 ## SVG editor manual checks
 
+- En `/tools/sql-to-diagram`, probar pantalla completa y salida, avisos
+  navegables, tablas en móvil y descarga del esquema completo con zoom.
+- En Sonido, comprobar foto + pista y secuencia + pista: WebP y Ogg/Opus
+  separados. Solo vídeo o pista devuelve audio. Probar «Compartir en WhatsApp»
+  con el selector del sistema y cancelar. Sin soporte se solicita la descarga
+  y se intenta abrir `wa.me`; los adjuntos se añaden manualmente.
 - Abrir `/tools/svg-editor` en escritorio y móvil; pegar un SVG válido y
   comprobar resaltado, validación XML con línea de error, borrador local y
   vista previa aislada sobre cuadrícula transparente.

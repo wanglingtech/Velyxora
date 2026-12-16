@@ -391,10 +391,10 @@ html[data-theme] .app-shell { background-color: transparent; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--text-primary) 24%, transparent); }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 html[data-reduce-motion="true"] *, html[data-reduce-motion="true"] *::before, html[data-reduce-motion="true"] *::after {
-  animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important;
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
 
 /* Support ----------------------------------------------------------------- */
@@ -442,10 +442,11 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   width: calc(100% / var(--xm-lights-scale));
   height: 125px;
   max-width: none;
-  transform: scale(var(--xm-lights-scale));
+  transform: scale(var(--xm-lights-scale)) translateZ(0);
   transform-origin: top left;
   pointer-events: none;
   user-select: none;
+  animation: xm-garland-glow 5.6s ease-in-out infinite;
 }
 @media (max-width: 640px) {
   .xm-garland-strip { --xm-lights-scale: .4; }
@@ -475,27 +476,75 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   overflow: hidden;
   pointer-events: none;
 }
-.xm-tree, .xm-fireplace {
+.xm-tree, .xm-fireplace-wrap {
   position: absolute;
   bottom: 0;
-  height: auto;
   z-index: 1;
   width: min(300px, 21vw, 36vh);
+  pointer-events: none;
+}
+.xm-tree {
+  left: 0;
+  height: auto;
+  opacity: .52;
+  transform-origin: 50% 100%;
+  animation: xm-tree-sway 11s ease-in-out infinite;
+  will-change: transform;
+}
+.xm-fireplace-wrap {
+  right: 0;
+  aspect-ratio: 900 / 760;
+  transform: translateZ(0);
+}
+.xm-fireplace {
+  display: block;
+  width: 100%;
+  height: 100%;
   opacity: .52;
   pointer-events: none;
 }
-.xm-tree { left: 0; }
-.xm-fireplace { right: 0; }
+.xm-fire-glow {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: 13%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 68%, rgba(255, 160, 62, .58), rgba(255, 84, 18, .2) 48%, transparent 72%);
+  mix-blend-mode: screen;
+  opacity: .3;
+  pointer-events: none;
+  animation: xm-fire-pulse 3.4s ease-in-out infinite;
+  will-change: opacity;
+}
 @media (max-width: 640px) {
-  .xm-tree, .xm-fireplace { bottom: calc(4rem + env(safe-area-inset-bottom)); width: 27vw; opacity: .32; }
+  .xm-tree, .xm-fireplace-wrap { bottom: calc(4rem + env(safe-area-inset-bottom)); width: 27vw; }
+  .xm-tree { opacity: .32; }
+  .xm-fireplace { opacity: .32; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
-  .xm-tree { width: 140px; }
-  .xm-fireplace { width: 140px; }
-  .xm-tree, .xm-fireplace { bottom: .75rem; opacity: .34; }
+  .xm-tree { width: 140px; opacity: .34; bottom: .75rem; }
+  .xm-fireplace-wrap { width: 140px; bottom: .75rem; }
+  .xm-fireplace { opacity: .34; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .xm-tree, .xm-fireplace { width: 25vh; opacity: .28; }
+  .xm-tree, .xm-fireplace-wrap { width: 25vh; }
+  .xm-tree { opacity: .28; }
+  .xm-fireplace { opacity: .28; }
+}
+@keyframes xm-tree-sway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-.55deg); }
+  50% { transform: translate3d(0, -2px, 0) rotate(.55deg); }
+}
+@keyframes xm-fire-pulse {
+  0%, 100% { opacity: .24; }
+  38% { opacity: .48; }
+  62% { opacity: .34; }
+  82% { opacity: .44; }
+}
+@keyframes xm-garland-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .88; }
 }
 
 .xm-santa-layer {
@@ -544,10 +593,9 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   padding: 0 12px;
   border: 1px solid color-mix(in srgb, var(--violet-bright) 40%, transparent);
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
   color: var(--violet-bright);
   box-shadow: 0 12px 30px rgba(0,0,0,.4);
-  backdrop-filter: blur(12px);
   transition: transform .2s, box-shadow .2s, color .2s;
 }
 .xm-carol:hover { transform: translateY(-2px); }
@@ -564,18 +612,30 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   .xm-carol { bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 }
 
+/* Pause every Christmas animation while the tab is hidden. Off-screen layers
+   also receive .xm-paused from their IntersectionObserver hook. */
+html[data-xm-hidden="true"] .xm-santa,
+html[data-xm-hidden="true"] .xm-tree,
+html[data-xm-hidden="true"] .xm-fire-glow,
+html[data-xm-hidden="true"] .xm-garland,
+.xm-paused .xm-tree,
+.xm-paused .xm-fire-glow { animation-play-state: paused !important; }
+
 @media (prefers-reduced-motion: reduce) {
-  .xm-santa { animation: none !important; }
+  .xm-santa, .xm-tree, .xm-fire-glow, .xm-garland { animation: none !important; }
   .xm-tree-layer { display: none; }
   .xm-santa { display: none; }
   .xm-snow { display: none; }
 }
-html[data-reduce-motion="true"] .xm-santa { animation: none !important; }
+html[data-reduce-motion="true"] .xm-santa,
+html[data-reduce-motion="true"] .xm-tree,
+html[data-reduce-motion="true"] .xm-fire-glow,
+html[data-reduce-motion="true"] .xm-garland { animation: none !important; }
 html[data-reduce-motion="true"] .xm-tree-layer,
 html[data-reduce-motion="true"] .xm-santa,
 html[data-reduce-motion="true"] .xm-snow { display: none; }
-/* The garland animation lives inside its SVG, so the in-app motion setting
-   hides the strip; the OS preference keeps the static, fully lit artwork. */
+/* The decorative glow now lives on the HTML layer (GPU-friendly opacity), so
+   the in-app motion setting can keep the static garland artwork hidden. */
 html[data-reduce-motion="true"] .xm-garland-strip { display: none; }
 
 /* Markdown workspace preview: keep long URLs/code inside the panel at 360 px. */
