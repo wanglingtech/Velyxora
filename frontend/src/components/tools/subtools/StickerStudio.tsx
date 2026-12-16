@@ -495,7 +495,7 @@ function MediaEditor({ sound, initial, add }: { sound: boolean; initial?: File; 
                     <FileDrop
                       compact
                       label="Añadir más elementos"
-                      hint={hasVideo ? 'Imágenes, GIF o vídeos · se añaden al final de la secuencia.' : 'Imágenes, GIF o vídeos · se añaden al final de la secuencia.'}
+                      hint="Imágenes, GIF o vídeos · se añaden al final de la secuencia."
                       accept={STICKER_MEDIA_ACCEPT}
                       multiple
                       icon={<Plus className="h-5 w-5" />}

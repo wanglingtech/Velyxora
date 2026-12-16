@@ -47,7 +47,10 @@
   function stripUrls(value) {
     return value
       .replace(/@import\s+(?:url\(\s*)?(['"]?)[^;)]*\1\s*;?/gi, '')
-      .replace(/url\(\s*(['"]?)\s*(?:https?:|\/\/|ftp:)[^)]*\)/gi, 'none');
+      .replace(/url\([^)]*\)/gi, (match) => {
+        const inner = match.slice(4, -1).trim().replace(/^['"]\s*/, '');
+        return EXTERNAL.test(inner) ? 'none' : match;
+      });
   }
 
   function sanitize(doc, options) {
@@ -110,7 +113,7 @@
 
   function measure(root) {
     const positive = (value) => {
-      const parsed = parseFloat(value);
+      const parsed = Number.parseFloat(value);
       return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     };
     const parts = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);

@@ -7,7 +7,8 @@ import { StickerError, stickerMediaBatch } from '../services/stickerMedia';
 const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 25 * 1024 * 1024, files: 9, fields: 20, fieldSize: 2048 },
+  // 25 MiB per file on an authenticated, rate-limited route; 75 MiB aggregate is enforced in stickerMediaBatch.
+  limits: { fileSize: 25 * 1024 * 1024, files: 9, fields: 20, fieldSize: 2048 }, // NOSONAR typescript:S5693
 }).fields([
   { name: 'file', maxCount: 1 },
   { name: 'files', maxCount: 8 },

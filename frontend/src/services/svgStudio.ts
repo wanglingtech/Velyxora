@@ -290,7 +290,10 @@ export function isExternalUrl(value: string): boolean {
 export function stripExternalUrls(value: string): string {
   return value
     .replace(/@import\s+(?:url\(\s*)?(['"]?)[^;)]*\1\s*;?/gi, '')
-    .replace(/url\(\s*(['"]?)\s*(?:https?:|\/\/|ftp:)[^)]*\)/gi, 'none');
+    .replace(/url\([^)]*\)/gi, (match) => {
+      const inner = match.slice(4, -1).trim().replace(/^['"]\s*/, '');
+      return isExternalUrl(inner) ? 'none' : match;
+    });
 }
 
 export function detectSvgRisks(source: string): SvgRisks {
@@ -332,8 +335,9 @@ export function detectSvgRisks(source: string): SvgRisks {
       countExternal(value, match[0]);
     }
   }
-  for (const match of clean.matchAll(/url\(\s*(['"]?)\s*([^)'"]+)\1\s*\)/gi)) {
-    countExternal(match[2] ?? '', match[0]);
+  for (const match of clean.matchAll(/url\(([^)]*)\)/gi)) {
+    const inner = (match[1] ?? '').trim().replace(/^['"]\s*/, '').replace(/\s*['"]$/, '');
+    countExternal(inner, match[0]);
   }
   for (const match of clean.matchAll(/@import\s+(?:url\(\s*)?(['"]?)([^;'")\s]+)\1/gi)) {
     countExternal(match[2] ?? '', match[0]);
