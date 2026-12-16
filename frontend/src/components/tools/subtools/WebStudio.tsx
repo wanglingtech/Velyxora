@@ -1,44 +1,16 @@
+import { CodeEditor, type CodeEditorJump } from '../../common/CodeEditor';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { basicSetup } from 'codemirror';
-import { EditorView, keymap } from '@codemirror/view';
-import { indentWithTab } from '@codemirror/commands';
-import { html } from '@codemirror/lang-html';
-import { css } from '@codemirror/lang-css';
-import { javascript } from '@codemirror/lang-javascript';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { copyText } from '../../../services/clipboard';
 import { downloadService } from '../../../services/downloadService';
 import { bytes, cacheName, draftKey, draftLimit, examples, getPackage, packages, parseSource, projectZip, standalone, type Language, type Source } from '../../../services/webStudio';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
 
-const modes={html:html(),css:css(),js:javascript()};
-const tabs=Object.keys(modes) as Language[];
+import { webIssues } from '../../../services/webIssues';
+const tabs: Language[] = ['html','css','js'];
 const errorText=(e:unknown)=>e instanceof Error?e.message:'Operación no disponible.';
 type Run = {source:Source; libraries:string[]; id:number};
 type Line = {level:string; text:string};
-
-function Editor({lang,value,onEdit}:{lang:Language;value:string;onEdit:(lang:Language,v:string)=>void}) {
-  const host=useRef<HTMLDivElement>(null);
-  const initial=useRef(value);
-  const current=useRef<EditorView|null>(null);
-  useEffect(()=>{
-    const view=new EditorView({
-      parent:host.current!,doc:initial.current,
-      extensions:[basicSetup,oneDark,modes[lang],keymap.of([indentWithTab]),EditorView.lineWrapping,
-        EditorView.contentAttributes.of({'aria-label':`Código ${lang.toUpperCase()}`}),
-        EditorView.theme({'&':{height:'100%',fontSize:'14px'},'.cm-scroller':{overflow:'auto'},'.cm-content':{paddingBlock:'12px'}}),
-        EditorView.updateListener.of(change=>{if (change.docChanged) onEdit(lang,change.state.doc.toString());})],
-    });
-    current.current=view;
-    return ()=>{current.current=null;view.destroy();};
-  },[lang,onEdit]);
-  useEffect(()=>{
-    const view=current.current;
-    if (view && view.state.doc.toString()!==value) view.dispatch({changes:{from:0,to:view.state.doc.length,insert:value}});
-  },[value]);
-  return <div ref={host} className="h-full min-w-0 overflow-hidden"/>;
-}
 
 function Preview({run,append,storage}:{run:Run;append:(line:Line)=>void;storage:React.RefObject<string>}) {
   const frame=useRef<HTMLIFrameElement>(null);
@@ -77,6 +49,9 @@ const snippets={
 export default function WebStudio({standaloneTab=false}:{standaloneTab?:boolean}) {
   const [source,setSource]=useState<Source>(readDraft);
   const [tab,setTab]=useState<Language>('html');
+  const [jump,setJump]=useState<(CodeEditorJump & {lang:Language})|null>(null);
+  const code = source[tab];
+  const issues = React.useMemo(() => webIssues(tab, code), [tab,code]);
   const [result,setResult]=useState(false);
   const [width,setWidth]=useState(standaloneTab?34:45);
   const [layout,setLayout]=useState<'split'|'code'|'view'>('split');
@@ -224,7 +199,11 @@ export default function WebStudio({standaloneTab=false}:{standaloneTab?:boolean}
     <div style={{'--split':`${width}%` } as React.CSSProperties} className={`grid min-w-0 grid-cols-1 gap-2 ${layout==='split'?'lg:grid-cols-[var(--split)_minmax(0,1fr)]':''}`}>
       <div className={`min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${onlyView?'hidden':layout==='split'&&result?'hidden lg:block':''}`}>
         <div className="flex flex-wrap items-center gap-1 p-1">{tabs.map(t=><button key={t} className={`${button.ghost} ${tab===t?'bg-indigo-500/25 text-white':''}`} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t.toUpperCase()}</button>)}<button type="button" className={`${button.ghost} ml-auto`} onClick={()=>void copyCurrent()} aria-label={`Copiar código ${tab.toUpperCase()}`}>{copiedTab===tab?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>} {copiedTab===tab?'Copiado':`Copiar ${tab.toUpperCase()}`}</button></div>
-        {tabs.map(t=><div key={t} hidden={tab!==t} style={{height}}><Editor lang={t} value={source[t]} onEdit={edit}/></div>)}
+        <div className="max-h-28 overflow-auto">
+          {issues.map((issue,i)=><button key={i} className="block break-all p-2 text-left text-xs text-rose-200 underline"
+            onClick={()=>setJump({...issue,lang:tab,nonce:Date.now()})}>Línea {issue.line}, columna {issue.column}: {issue.message}</button>)}
+        </div>
+        {tabs.map(t=><div key={t} hidden={tab!==t} style={{height}}><CodeEditor language={t} ariaLabel={`Código ${t.toUpperCase()}`} value={source[t]} onChange={v=>edit(t,v)} issues={tab===t?issues:[]} jump={jump?.lang===t?jump:null}/></div>)}
       </div>
       <div className={`min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${layout==='code'?'hidden':onlyView||result?'flex':'hidden lg:flex'}`}>
         <div className="flex h-12 items-center justify-between px-3 text-xs"><strong>Vista previa</strong>

@@ -7,7 +7,9 @@
 - [x] Fase 11: Editor SVG aislado con validación, transparencia, zoom y exportación SVG/PNG.
 - [ ] Validar BLE con dispositivos físicos, WebRTC entre equipos de redes domésticas y contadores de discos SATA/NVMe/USB.
 - [ ] Fase 10: Digitalización y Bridge con permisos revocables.
-- [ ] Fases 12–14: SQL relacional, UML y CV con previsualización.
+- [x] Fase 12: diagrama relacional desde SQL con exportación local y diagnóstico por línea.
+- [ ] Fases 13-14: UML y CV con previsualización.
+- [ ] Revisar fallos locales de `ytdlp.test.ts` por restricciones temporales del proveedor.
 - [ ] Fase 15: matriz final de plataformas y documentación; después Oracle Cloud.
 - [ ] Producción: la API de Railway responde `404 Application not found`; el frontend sigue solo en Vercel. Migrar a Oracle tras las fases 10-15 sin debilitar CORS, CSRF, CSP ni cookies. Ver [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 - [ ] Hardware real: SMART/NVMe/SATA/USB, escáneres, impresoras y Bluetooth BLE. Ver [HARDWARE.md](HARDWARE.md#validación-física-pendiente-post-fases).

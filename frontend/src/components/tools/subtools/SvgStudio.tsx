@@ -1,9 +1,5 @@
+import { CodeEditor, type CodeEditorJump } from '../../common/CodeEditor';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { basicSetup } from 'codemirror';
-import { EditorView, keymap } from '@codemirror/view';
-import { indentWithTab } from '@codemirror/commands';
-import { html } from '@codemirror/lang-html';
-import { oneDark } from '@codemirror/theme-one-dark';
 import { Check, Copy, Download, FileCode2, Upload } from 'lucide-react';
 import { copyText } from '../../../services/clipboard';
 import { downloadService } from '../../../services/downloadService';
@@ -50,45 +46,6 @@ function readDraft(): string {
     if (stored && stored.length > 0) return stored;
   } catch { /* storage unavailable */ }
   return SVG_EXAMPLES[0].code;
-}
-
-function Editor({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const host = useRef<HTMLDivElement>(null);
-  const initial = useRef(value);
-  const current = useRef<EditorView | null>(null);
-  const changeRef = useRef(onChange);
-  changeRef.current = onChange;
-  useEffect(() => {
-    const view = new EditorView({
-      parent: host.current!,
-      doc: initial.current,
-      extensions: [
-        basicSetup,
-        oneDark,
-        html(),
-        keymap.of([indentWithTab]),
-        EditorView.lineWrapping,
-        EditorView.contentAttributes.of({ 'aria-label': 'Código SVG' }),
-        EditorView.theme({
-          '&': { height: '100%', fontSize: '14px' },
-          '.cm-scroller': { overflow: 'auto' },
-          '.cm-content': { paddingBlock: '12px' },
-        }),
-        EditorView.updateListener.of((change) => {
-          if (change.docChanged) changeRef.current(change.state.doc.toString());
-        }),
-      ],
-    });
-    current.current = view;
-    return () => { current.current = null; view.destroy(); };
-  }, []);
-  useEffect(() => {
-    const view = current.current;
-    if (view && view.state.doc.toString() !== value) {
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
-    }
-  }, [value]);
-  return <div ref={host} className="h-full min-w-0 overflow-hidden" />;
 }
 
 function Preview({ run, zoom, append }: { run: PreviewRun; zoom: number; append: (line: LogLine) => void }) {
@@ -174,6 +131,8 @@ export default function SvgStudio() {
   const sequence = useRef(0);
 
   const validation = useMemo(() => validateSvg(source), [source]);
+  const [jump, setJump] = useState<CodeEditorJump | null>(null);
+  const issues = useMemo(() => validation.errors.map(e => ({...e, severity: 'error' as const})), [validation]);
   const risks = useMemo(() => detectSvgRisks(source), [source]);
   const dimensions = useMemo(() => measureSvg(source), [source]);
   const size = validation.bytes;
@@ -372,7 +331,11 @@ export default function SvgStudio() {
           <p className="font-semibold text-rose-100">Errores de validación XML</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             {validation.errors.map((error, index) => (
-              <li key={index}>{error.line ? `Línea ${error.line}: ` : ''}{error.message}</li>
+              <li key={index}><button className="break-all text-left underline" onClick={() => {
+                setLayout('split');
+                setMobilePreview(false);
+                setJump({line: error.line ?? 1, column: error.column, nonce: Date.now()});
+              }}>{error.line ? `Línea ${error.line}, columna ${error.column ?? 1}: ` : ''}{error.message}</button></li>
             ))}
           </ul>
         </div>
@@ -422,7 +385,7 @@ export default function SvgStudio() {
             <strong className="text-slate-200">Código SVG</strong>
             <span className="text-slate-500">Ctrl/⌘ + Enter para actualizar la vista</span>
           </div>
-          <div style={{ height }}><Editor value={source} onChange={setSource} /></div>
+          <div style={{ height }}><CodeEditor language="html" ariaLabel="Código SVG" value={source} onChange={setSource} issues={issues} jump={jump}/></div>
         </div>
         <div className={`min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${onlyCode ? 'hidden' : layout === 'split' && !mobilePreview ? 'hidden lg:flex' : 'flex'}`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-1.5 text-xs">

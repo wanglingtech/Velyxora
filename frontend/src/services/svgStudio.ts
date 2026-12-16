@@ -131,7 +131,7 @@ function scanXml(source: string): { errors: SvgIssue[]; root: string | null; ele
   let elements = 0;
   let index = 0;
   const fail = (at: number, message: string) => {
-    if (errors.length < 12) errors.push({ line: lineOf(source, at), message });
+    if (errors.length < 12) errors.push({ line: lineOf(source, at), column: at - source.lastIndexOf('\n', at - 1), message });
     return { errors, root, elements };
   };
   while (index < source.length) {
