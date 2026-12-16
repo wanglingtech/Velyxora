@@ -55,6 +55,7 @@ const WebStudio = React.lazy(() => import("./subtools/WebStudio"));
 const SvgStudio = React.lazy(() => import("./subtools/SvgStudio"));
 const SqlDiagramStudio = React.lazy(() => import("./subtools/SqlDiagramStudio"));
 const UmlStudio = React.lazy(() => import("./subtools/UmlStudio"));
+const CvStudio = React.lazy(() => import("./subtools/CvStudio"));
 
 interface ToolRunnerProps {
   tool: ToolDefinition;
@@ -86,6 +87,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     runnerKind === "svg-studio" ||
     runnerKind === "sql-diagram" ||
     runnerKind === "uml-studio" ||
+    runnerKind === "cv-studio" ||
     runnerKind === "sticker-maker" ||
     runnerKind === "whatsapp" ||
     runnerKind === "utilities" ||
@@ -844,6 +846,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "svg-studio" && <React.Suspense fallback={<p>Cargando editor SVG…</p>}><SvgStudio/></React.Suspense>}
           {runnerKind === "sql-diagram" && <React.Suspense fallback={<p>Cargando editor SQL.</p>}><SqlDiagramStudio/></React.Suspense>}
           {runnerKind === "uml-studio" && <React.Suspense fallback={<p>Cargando editor UML…</p>}><UmlStudio/></React.Suspense>}
+          {runnerKind === "cv-studio" && <React.Suspense fallback={<p>Cargando editor de CV…</p>}><CvStudio/></React.Suspense>}
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}
