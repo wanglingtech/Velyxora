@@ -1,8 +1,8 @@
 # VELYXORA — Tool Implementation Status Matrix
 
-## Catálogo público — fase 9.1
+## Catálogo público — fase 11
 
-93 herramientas agrupadas por `getToolsForGroup` en 10 categorías. La
+94 herramientas agrupadas por `getToolsForGroup` en 10 categorías. La
 presencia en el catálogo no garantiza soporte de hardware o backend.
 
 | Ruta bajo `/category/` | Cantidad | Cobertura |
@@ -12,7 +12,7 @@ presencia en el catálogo no garantiza soporte de hardware o backend.
 | `multimedia` | 12 | Audio, vídeo y descarga |
 | `documents` | 11 | Documentos y PDF |
 | `audio-speech` | 6 | Voz y audio |
-| `images` | 26 | Imagen e iconos |
+| `images` | 27 | Imagen, editor SVG e iconos |
 | `whatsapp` | 4 | Enlaces y stickers |
 | `converters` | 7 | Conversión de datos y unidades |
 | `utilities` | 8 | Utilidades, emojis, QR y archivos |

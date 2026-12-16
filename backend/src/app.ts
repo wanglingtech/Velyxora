@@ -21,6 +21,11 @@ export function createBackendApp(): Express {
       res.setHeader('Content-Security-Policy', "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
       return next();
     }
+    if (req.path === '/svg-studio/frame.html') {
+      res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), usb=(), serial=(), hid=(), bluetooth=()');
+      res.setHeader('Content-Security-Policy', "sandbox allow-scripts; default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'");
+      return next();
+    }
     res.setHeader('Permissions-Policy', 'camera=(self), bluetooth=(self), microphone=(self), geolocation=()');
     const isApi = /^\/(api|s)(\/|$)/.test(req.path);
     if (isApi) {

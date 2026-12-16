@@ -431,6 +431,7 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   position: relative;
   height: calc(125px * var(--xm-lights-scale));
   overflow: hidden;
+  contain: layout paint style;
   border-top: 1px solid color-mix(in srgb, var(--violet-bright) 12%, transparent);
   background: linear-gradient(180deg, rgba(0,0,0,.34), transparent 82%);
 }
@@ -464,6 +465,7 @@ html[data-reduce-motion="true"] .support-border::before { animation: none; }
   height: 100%;
   pointer-events: none;
   opacity: .9;
+  contain: layout paint style;
 }
 
 .xm-tree-layer {

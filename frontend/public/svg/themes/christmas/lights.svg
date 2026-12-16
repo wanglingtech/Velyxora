@@ -20,15 +20,12 @@
   <!-- ====================================== -->
 
   <style>
-
+    /* Only opacity is animated: no filters, no transforms per bulb. The LED
+       wave is a 16-phase sequence over 12 s and the browser can composite it
+       inside the image without repainting the glass, sockets or wire. */
     .cl-emission {
       opacity: 1;
       animation: cl-sequence 12s linear infinite;
-    }
-
-    .cl-swing {
-      animation: cl-sway 5s ease-in-out infinite;
-      transform-origin: 0px 0px;
     }
 
     .cl-sparkle {
@@ -36,114 +33,43 @@
       opacity: 0;
     }
 
-    /* Fases independientes de iluminación */
-
     .cl-p01 { animation-delay: 0s; }
-    .cl-p02 { animation-delay: -.45s; }
-    .cl-p03 { animation-delay: -.90s; }
-    .cl-p04 { animation-delay: -1.35s; }
-    .cl-p05 { animation-delay: -1.80s; }
-    .cl-p06 { animation-delay: -2.25s; }
-
-    .cl-p07 { animation-delay: -2.70s; }
-    .cl-p08 { animation-delay: -3.15s; }
-    .cl-p09 { animation-delay: -3.60s; }
-    .cl-p10 { animation-delay: -4.05s; }
-    .cl-p11 { animation-delay: -4.50s; }
-    .cl-p12 { animation-delay: -4.95s; }
-
-    /* ================================= */
-    /* SECUENCIA DE ENCENDIDO Y APAGADO   */
-    /* ================================= */
+    .cl-p02 { animation-delay: -0.75s; }
+    .cl-p03 { animation-delay: -1.5s; }
+    .cl-p04 { animation-delay: -2.25s; }
+    .cl-p05 { animation-delay: -3s; }
+    .cl-p06 { animation-delay: -3.75s; }
+    .cl-p07 { animation-delay: -4.5s; }
+    .cl-p08 { animation-delay: -5.25s; }
+    .cl-p09 { animation-delay: -6s; }
+    .cl-p10 { animation-delay: -6.75s; }
+    .cl-p11 { animation-delay: -7.5s; }
+    .cl-p12 { animation-delay: -8.25s; }
+    .cl-p13 { animation-delay: -9s; }
+    .cl-p14 { animation-delay: -9.75s; }
+    .cl-p15 { animation-delay: -10.5s; }
+    .cl-p16 { animation-delay: -11.25s; }
 
     @keyframes cl-sequence {
-
-      0%, 8% {
-        opacity: 0;
-      }
-
-      11%, 23% {
-        opacity: 1;
-      }
-
-      26%, 38% {
-        opacity: 0;
-      }
-
-      41%, 54% {
-        opacity: 1;
-      }
-
-      57%, 65% {
-        opacity: .18;
-      }
-
-      68%, 72% {
-        opacity: 0;
-      }
-
-      75%, 96% {
-        opacity: 1;
-      }
-
-      100% {
-        opacity: 0;
-      }
-
+      0%, 6% { opacity: 0; }
+      10%, 24% { opacity: 1; }
+      30%, 40% { opacity: .12; }
+      46%, 58% { opacity: 1; }
+      64%, 70% { opacity: .25; }
+      76%, 96% { opacity: 1; }
+      100% { opacity: 0; }
     }
-
-    /* Movimiento pendular suave */
-
-    @keyframes cl-sway {
-
-      0%, 100% {
-        transform: rotate(-3deg);
-      }
-
-      50% {
-        transform: rotate(3deg);
-      }
-
-    }
-
-    /* Destellos sincronizados */
 
     @keyframes cl-twinkle {
-
-      0%, 9%, 26%, 38%, 57%, 72%, 100% {
-        opacity: 0;
-      }
-
-      15%, 45%, 82% {
-        opacity: .85;
-      }
-
-      20%, 50%, 90% {
-        opacity: .2;
-      }
-
+      0%, 9%, 26%, 38%, 57%, 72%, 100% { opacity: 0; }
+      15%, 45%, 82% { opacity: .85; }
+      20%, 50%, 90% { opacity: .2; }
     }
-
-    /* Accesibilidad */
 
     @media (prefers-reduced-motion: reduce) {
-
-      .cl-emission {
-        animation: none !important;
-        opacity: 1;
-      }
-
-      .cl-swing {
-        animation: none !important;
-      }
-
-      .cl-sparkle {
-        animation: none !important;
-        opacity: 0;
-      }
-
+      .cl-emission { animation: none !important; opacity: 1; }
+      .cl-sparkle { animation: none !important; opacity: 0; }
     }
-
   </style>
 
   <defs>
@@ -401,32 +327,6 @@
 
     </linearGradient>
 
-    <filter id="cl-glow-filter"
-            x="-100%" y="-100%"
-            width="300%" height="300%">
-
-      <feGaussianBlur stdDeviation="2.4"
-                      result="blur"/>
-
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-
-    </filter>
-
-    <filter id="cl-shadow"
-            x="-70%" y="-40%"
-            width="240%" height="190%">
-
-      <feDropShadow dx="0"
-                    dy="3"
-                    stdDeviation="2"
-                    flood-color="#000000"
-                    flood-opacity=".3"/>
-
-    </filter>
-
     <!-- ====================================== -->
     <!-- FORMA BASE DEL CRISTAL                 -->
     <!-- ====================================== -->
@@ -571,8 +471,7 @@
         stroke="#ffffed"
         stroke-width="1.8"
         stroke-linecap="round"
-        stroke-linejoin="round"
-        filter="url(#cl-glow-filter)"/>
+        stroke-linejoin="round"/>
 
       <ellipse cx="0" cy="48"
                rx="5" ry="8"
@@ -728,424 +627,245 @@
     <!-- ====================================== -->
 
     <pattern id="cl-infinite-lights"
-             x="0"
-             y="0"
-             width="600"
-             height="125"
-             patternUnits="userSpaceOnUse">
+           x="0"
+           y="0"
+           width="600"
+           height="125"
+           patternUnits="userSpaceOnUse">
 
       <!-- Sombra del cable -->
 
-      <path d="
-        M0 10
-        Q50 46 100 10
-        Q150 46 200 10
-        Q250 46 300 10
-        Q350 46 400 10
-        Q450 46 500 10
-        Q550 46 600 10"
-        transform="translate(0 2)"
-        fill="none"
-        stroke="#000000"
-        stroke-opacity=".2"
-        stroke-width="7"
-        stroke-linecap="round"/>
+      <path d="M0 10 Q37.5 46 75 10 Q112.5 46 150 10 Q187.5 46 225 10 Q262.5 46 300 10 Q337.5 46 375 10 Q412.5 46 450 10 Q487.5 46 525 10 Q562.5 46 600 10"
+            transform="translate(0 2)"
+            fill="none"
+            stroke="#000000"
+            stroke-opacity=".2"
+            stroke-width="7"
+            stroke-linecap="round"/>
 
       <!-- Cable principal -->
 
-      <path d="
-        M0 10
-        Q50 46 100 10
-        Q150 46 200 10
-        Q250 46 300 10
-        Q350 46 400 10
-        Q450 46 500 10
-        Q550 46 600 10"
-        fill="none"
-        stroke="url(#cl-wire)"
-        stroke-width="5.5"
-        stroke-linecap="round"/>
+      <path d="M0 10 Q37.5 46 75 10 Q112.5 46 150 10 Q187.5 46 225 10 Q262.5 46 300 10 Q337.5 46 375 10 Q412.5 46 450 10 Q487.5 46 525 10 Q562.5 46 600 10"
+            fill="none"
+            stroke="url(#cl-wire)"
+            stroke-width="5.5"
+            stroke-linecap="round"/>
 
       <!-- Cable secundario -->
 
-      <path d="
-        M0 12
-        Q50 42 100 12
-        Q150 42 200 12
-        Q250 42 300 12
-        Q350 42 400 12
-        Q450 42 500 12
-        Q550 42 600 12"
-        fill="none"
-        stroke="#163b2c"
-        stroke-width="2.5"
-        stroke-linecap="round"/>
+      <path d="M0 12 Q37.5 42 75 12 Q112.5 42 150 12 Q187.5 42 225 12 Q262.5 42 300 12 Q337.5 42 375 12 Q412.5 42 450 12 Q487.5 42 525 12 Q562.5 42 600 12"
+            fill="none"
+            stroke="#163b2c"
+            stroke-width="2.5"
+            stroke-linecap="round"/>
 
       <!-- Reflejo del cable -->
 
-      <path d="
-        M0 9
-        Q50 45 100 9
-        Q150 45 200 9
-        Q250 45 300 9
-        Q350 45 400 9
-        Q450 45 500 9
-        Q550 45 600 9"
-        fill="none"
-        stroke="#a0b7a7"
-        stroke-width=".9"
-        stroke-opacity=".48"/>
+      <path d="M0 9 Q37.5 45 75 9 Q112.5 45 150 9 Q187.5 45 225 9 Q262.5 45 300 9 Q337.5 45 375 9 Q412.5 45 450 9 Q487.5 45 525 9 Q562.5 45 600 9"
+            fill="none"
+            stroke="#a0b7a7"
+            stroke-width=".9"
+            stroke-opacity=".48"/>
 
-      <!-- ================================== -->
-      <!-- LUZ 01 - ROJA                      -->
-      <!-- ================================== -->
+      <!-- 16 luces: dos por arco, colores en ola de seis -->
 
-      <g transform="translate(25 23.5)">
-
+      <g transform="translate(18.75 23.5)">
         <g transform="rotate(12)">
-
-          <g class="cl-swing cl-p01">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-red"/>
-
-              <use xlink:href="#cl-led-red"
-                   class="cl-emission cl-p12"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-red"/>
+            <use xlink:href="#cl-led-red" class="cl-emission cl-p01"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 02 - VERDE -->
-
-      <g transform="translate(75 23.5)">
-
+      <g transform="translate(56.25 23.5)">
         <g transform="rotate(-12)">
-
-          <g class="cl-swing cl-p02">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-green"/>
-
-              <use xlink:href="#cl-led-green"
-                   class="cl-emission cl-p11"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-green"/>
+            <use xlink:href="#cl-led-green" class="cl-emission cl-p16"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 03 - AZUL -->
-
-      <g transform="translate(125 23.5)">
-
-        <g transform="rotate(10)">
-
-          <g class="cl-swing cl-p03">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-blue"/>
-
-              <use xlink:href="#cl-led-blue"
-                   class="cl-emission cl-p10"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
-          </g>
-
-        </g>
-
-      </g>
-
-      <!-- LUZ 04 - DORADA -->
-
-      <g transform="translate(175 23.5)">
-
-        <g transform="rotate(-10)">
-
-          <g class="cl-swing cl-p04">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-gold"/>
-
-              <use xlink:href="#cl-led-gold"
-                   class="cl-emission cl-p09"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
-          </g>
-
-        </g>
-
-      </g>
-
-      <!-- LUZ 05 - MORADA -->
-
-      <g transform="translate(225 23.5)">
-
+      <g transform="translate(93.75 23.5)">
         <g transform="rotate(12)">
-
-          <g class="cl-swing cl-p05">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-purple"/>
-
-              <use xlink:href="#cl-led-purple"
-                   class="cl-emission cl-p08"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-blue"/>
+            <use xlink:href="#cl-led-blue" class="cl-emission cl-p15"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 06 - TURQUESA -->
-
-      <g transform="translate(275 23.5)">
-
+      <g transform="translate(131.25 23.5)">
         <g transform="rotate(-12)">
-
-          <g class="cl-swing cl-p06">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-cyan"/>
-
-              <use xlink:href="#cl-led-cyan"
-                   class="cl-emission cl-p07"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-gold"/>
+            <use xlink:href="#cl-led-gold" class="cl-emission cl-p14"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 07 - ROJA -->
-
-      <g transform="translate(325 23.5)">
-
+      <g transform="translate(168.75 23.5)">
         <g transform="rotate(12)">
-
-          <g class="cl-swing cl-p07">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-red"/>
-
-              <use xlink:href="#cl-led-red"
-                   class="cl-emission cl-p06"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-purple"/>
+            <use xlink:href="#cl-led-purple" class="cl-emission cl-p13"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 08 - DORADA -->
-
-      <g transform="translate(375 23.5)">
-
+      <g transform="translate(206.25 23.5)">
         <g transform="rotate(-12)">
-
-          <g class="cl-swing cl-p08">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-gold"/>
-
-              <use xlink:href="#cl-led-gold"
-                   class="cl-emission cl-p05"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-cyan"/>
+            <use xlink:href="#cl-led-cyan" class="cl-emission cl-p12"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 09 - VERDE -->
-
-      <g transform="translate(425 23.5)">
-
-        <g transform="rotate(10)">
-
-          <g class="cl-swing cl-p09">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-green"/>
-
-              <use xlink:href="#cl-led-green"
-                   class="cl-emission cl-p04"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
-          </g>
-
-        </g>
-
-      </g>
-
-      <!-- LUZ 10 - AZUL -->
-
-      <g transform="translate(475 23.5)">
-
-        <g transform="rotate(-10)">
-
-          <g class="cl-swing cl-p10">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-blue"/>
-
-              <use xlink:href="#cl-led-blue"
-                   class="cl-emission cl-p03"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
-          </g>
-
-        </g>
-
-      </g>
-
-      <!-- LUZ 11 - MORADA -->
-
-      <g transform="translate(525 23.5)">
-
+      <g transform="translate(243.75 23.5)">
         <g transform="rotate(12)">
-
-          <g class="cl-swing cl-p11">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-purple"/>
-
-              <use xlink:href="#cl-led-purple"
-                   class="cl-emission cl-p02"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-red"/>
+            <use xlink:href="#cl-led-red" class="cl-emission cl-p11"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- LUZ 12 - TURQUESA -->
-
-      <g transform="translate(575 23.5)">
-
+      <g transform="translate(281.25 23.5)">
         <g transform="rotate(-12)">
-
-          <g class="cl-swing cl-p12">
-
-            <g transform="scale(.88)">
-
-              <use xlink:href="#cl-base-cyan"/>
-
-              <use xlink:href="#cl-led-cyan"
-                   class="cl-emission cl-p01"/>
-
-              <use xlink:href="#cl-glass-details"/>
-              <use xlink:href="#cl-socket"/>
-
-            </g>
-
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-green"/>
+            <use xlink:href="#cl-led-green" class="cl-emission cl-p10"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
           </g>
-
         </g>
-
       </g>
 
-      <!-- ================================== -->
-      <!-- DESTELLOS ANIMADOS                 -->
-      <!-- ================================== -->
-
-      <g filter="url(#cl-glow-filter)">
-
-        <g transform="translate(48 92) scale(.55)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p01"/>
+      <g transform="translate(318.75 23.5)">
+        <g transform="rotate(12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-blue"/>
+            <use xlink:href="#cl-led-blue" class="cl-emission cl-p09"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
-        <g transform="translate(145 103) scale(.45)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p03"/>
+      <g transform="translate(356.25 23.5)">
+        <g transform="rotate(-12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-gold"/>
+            <use xlink:href="#cl-led-gold" class="cl-emission cl-p08"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
-        <g transform="translate(247 95) scale(.65)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p05"/>
+      <g transform="translate(393.75 23.5)">
+        <g transform="rotate(12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-purple"/>
+            <use xlink:href="#cl-led-purple" class="cl-emission cl-p07"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
-        <g transform="translate(346 105) scale(.5)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p07"/>
+      <g transform="translate(431.25 23.5)">
+        <g transform="rotate(-12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-cyan"/>
+            <use xlink:href="#cl-led-cyan" class="cl-emission cl-p06"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
-        <g transform="translate(447 94) scale(.6)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p09"/>
+      <g transform="translate(468.75 23.5)">
+        <g transform="rotate(12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-red"/>
+            <use xlink:href="#cl-led-red" class="cl-emission cl-p05"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
-        <g transform="translate(545 101) scale(.45)">
-          <use xlink:href="#cl-star"
-               class="cl-sparkle cl-p11"/>
+      <g transform="translate(506.25 23.5)">
+        <g transform="rotate(-12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-green"/>
+            <use xlink:href="#cl-led-green" class="cl-emission cl-p04"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
         </g>
+      </g>
 
+      <g transform="translate(543.75 23.5)">
+        <g transform="rotate(12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-blue"/>
+            <use xlink:href="#cl-led-blue" class="cl-emission cl-p03"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
+        </g>
+      </g>
+
+      <g transform="translate(581.25 23.5)">
+        <g transform="rotate(-12)">
+          <g transform="scale(.88)">
+            <use xlink:href="#cl-base-gold"/>
+            <use xlink:href="#cl-led-gold" class="cl-emission cl-p02"/>
+            <use xlink:href="#cl-glass-details"/>
+            <use xlink:href="#cl-socket"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Destellos -->
+
+      <g>
+        <g transform="translate(48 92) scale(0.55)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p01"/>
+        </g>
+        <g transform="translate(145 103) scale(0.45)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p03"/>
+        </g>
+        <g transform="translate(247 95) scale(0.65)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p05"/>
+        </g>
+        <g transform="translate(346 105) scale(0.5)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p07"/>
+        </g>
+        <g transform="translate(447 94) scale(0.6)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p09"/>
+        </g>
+        <g transform="translate(545 101) scale(0.45)">
+          <use xlink:href="#cl-star" class="cl-sparkle cl-p11"/>
+        </g>
       </g>
 
     </pattern>

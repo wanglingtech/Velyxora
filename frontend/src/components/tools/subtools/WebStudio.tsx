@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { basicSetup } from 'codemirror';
 import { EditorView, keymap } from '@codemirror/view';
 import { indentWithTab } from '@codemirror/commands';
@@ -6,6 +7,7 @@ import { html } from '@codemirror/lang-html';
 import { css } from '@codemirror/lang-css';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { copyText } from '../../../services/clipboard';
 import { downloadService } from '../../../services/downloadService';
 import { bytes, cacheName, draftKey, draftLimit, examples, getPackage, packages, parseSource, projectZip, standalone, type Language, type Source } from '../../../services/webStudio';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
@@ -88,6 +90,7 @@ export default function WebStudio({standaloneTab=false}:{standaloneTab?:boolean}
   const [saved,setSaved]=useState('');
   const [message,setMessage]=useState('');
   const [libs,setLibs]=useState<Record<string,string>>({});
+  const [copiedTab,setCopiedTab]=useState<Language|null>(null);
   const [busy,setBusy]=useState(false);
   const [usage,setUsage]=useState<StorageEstimate>({});
   const [expanded,setExpanded]=useState(standaloneTab);
@@ -182,6 +185,13 @@ export default function WebStudio({standaloneTab=false}:{standaloneTab?:boolean}
       downloadService.downloadBlob(blob,`proyecto.${format}`);
     } catch(e) {setMessage(errorText(e));}
   }
+  async function copyCurrent() {
+    const ok=await copyText(source[tab]);
+    if (!ok) { setMessage('No se pudo copiar automáticamente. Selecciona el código y cópialo manualmente.'); return; }
+    setCopiedTab(tab);
+    setMessage(`Código ${tab.toUpperCase()} copiado (${source[tab].length} caracteres).`);
+    window.setTimeout(()=>setCopiedTab(null),2000);
+  }
   const height=expanded?'max(360px,calc(100dvh - 136px))':'max(380px,66vh)';
   const onlyView=layout==='view';
   const showConsole=consoleOpen && !onlyView;
@@ -213,7 +223,7 @@ export default function WebStudio({standaloneTab=false}:{standaloneTab?:boolean}
     </div>}
     <div style={{'--split':`${width}%` } as React.CSSProperties} className={`grid min-w-0 grid-cols-1 gap-2 ${layout==='split'?'lg:grid-cols-[var(--split)_minmax(0,1fr)]':''}`}>
       <div className={`min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${onlyView?'hidden':layout==='split'&&result?'hidden lg:block':''}`}>
-        <div className="flex gap-1 p-1">{tabs.map(t=><button key={t} className={`${button.ghost} ${tab===t?'bg-indigo-500/25 text-white':''}`} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t.toUpperCase()}</button>)}</div>
+        <div className="flex flex-wrap items-center gap-1 p-1">{tabs.map(t=><button key={t} className={`${button.ghost} ${tab===t?'bg-indigo-500/25 text-white':''}`} aria-pressed={tab===t} onClick={()=>setTab(t)}>{t.toUpperCase()}</button>)}<button type="button" className={`${button.ghost} ml-auto`} onClick={()=>void copyCurrent()} aria-label={`Copiar código ${tab.toUpperCase()}`}>{copiedTab===tab?<Check className="h-3.5 w-3.5"/>:<Copy className="h-3.5 w-3.5"/>} {copiedTab===tab?'Copiado':`Copiar ${tab.toUpperCase()}`}</button></div>
         {tabs.map(t=><div key={t} hidden={tab!==t} style={{height}}><Editor lang={t} value={source[t]} onEdit={edit}/></div>)}
       </div>
       <div className={`min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${layout==='code'?'hidden':onlyView||result?'flex':'hidden lg:flex'}`}>

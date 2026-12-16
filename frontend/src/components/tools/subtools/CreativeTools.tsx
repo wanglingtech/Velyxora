@@ -5,6 +5,7 @@ import { apiClient } from '../../../services/apiClient';
 import { toast } from '../../common/toast';
 import { EmojiBrowser } from './EmojiBrowser';
 import { IconLibrary } from './IconLibrary';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 const PRESETS={Instagram:[1080,1080],Story:[1080,1920],X:[1200,675],LinkedIn:[1200,627]} as const;
 const LIMITS:Record<string,number>={Instagram:2200,Story:2200,X:280,LinkedIn:3000};
@@ -16,7 +17,7 @@ export function CreativeTools({tool}:{tool:ToolDefinition}){
  const [text,setText]=useState(''),[result,setResult]=useState(''),[busy,setBusy]=useState(false),[expires,setExpires]=useState(30);
  const [icon,setIcon]=useState('V'),[iconBg,setIconBg]=useState('#4f46e5'),[iconColor,setIconColor]=useState('#ffffff'),[shape,setShape]=useState('square');
  const [platform,setPlatform]=useState<keyof typeof PRESETS>('Instagram'),[font,setFont]=useState('Arial'),[size,setSize]=useState(72),[weight,setWeight]=useState(700),[align,setAlign]=useState('center'),[fg,setFg]=useState('#ffffff'),[bg,setBg]=useState('#312e81');
- const copy=async(v:string)=>{await navigator.clipboard.writeText(v);toast.success('Copiado al portapapeles')};
+ const copy=async(v:string)=>{if(await writeClipboard(v)) toast.success('Copiado al portapapeles'); else toast.error('No se pudo copiar');};
  const iconSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512"><rect width="512" height="512" rx="${shape==='circle'?256:96}" fill="${iconBg}"/><text x="256" y="285" text-anchor="middle" font-family="Arial,sans-serif" font-size="230" font-weight="700" fill="${iconColor}">${xml(icon)}</text></svg>`;
  const [w,h]=PRESETS[platform],anchor=align==='left'?'start':align==='right'?'end':'middle',px=align==='left'?w*.08:align==='right'?w*.92:w/2,lines=text.split('\n').slice(0,8);
  const socialSvg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="100%" height="100%" fill="${bg}"/><text x="${px}" y="${h/2-(lines.length-1)*size*.6}" text-anchor="${anchor}" font-family="${xml(font)},sans-serif" font-size="${size}" font-weight="${weight}" fill="${fg}">${lines.map((l,n)=>`<tspan x="${px}" dy="${n?size*1.2:0}">${xml(l)}</tspan>`).join('')}</text></svg>`;

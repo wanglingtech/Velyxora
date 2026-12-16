@@ -73,17 +73,7 @@
       <stop offset="40%" stop-color="#9333ea"/>
       <stop offset="100%" stop-color="#3b0764"/>
     </linearGradient>
-    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-    <filter id="shadow" x="-30%" y="-40%" width="160%" height="190%">
-      <feDropShadow dx="3" dy="9" stdDeviation="8" flood-color="#020617" flood-opacity=".55"/>
-    </filter>
-    <g id="star">
+            <g id="star">
       <path d="M0 -8 Q1 -1 8 0 Q1 1 0 8                Q-1 1 -8 0 Q-1 -1 0 -8Z" fill="#fff8db"/>
       <circle r="1.8" fill="#ffffff"/>
     </g>
@@ -765,7 +755,7 @@
       <path d="M367 301 Q445 270 536 269                Q658 248 756 233                Q876 208 970 213" stroke="#e2b16a" stroke-width="1.2"/>
     </g>
     <!-- Renos principales -->
-    <g filter="url(#shadow)">
+    <g>
       <g transform="translate(450 267) scale(.84)">
         <g>
           <animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0;0 3;0 0" dur="1.15s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1" begin="-0.38s"/>
@@ -782,7 +772,7 @@
       <g transform="translate(940 190) scale(.88)">
         <use xlink:href="#reindeer-4"/>
         <!-- Nariz luminosa de Rodolfo -->
-        <circle cx="201" cy="10" r="14" fill="#ff263f" opacity=".35" filter="url(#glow)">
+        <circle cx="201" cy="10" r="14" fill="#ff263f" opacity=".35">
           <animate attributeName="opacity" values=".25;.65;.25" dur="1.8s" repeatCount="indefinite"/>
         </circle>
         <ellipse cx="201" cy="10" rx="8" ry="6.5" fill="#ff354e" stroke="#ffb3ba"/>
@@ -797,7 +787,7 @@
     <!-- ================================= -->
     <!-- TRINEO DE PAPÁ NOEL               -->
     <!-- ================================= -->
-    <g transform="translate(60 155)" filter="url(#shadow)">
+    <g transform="translate(60 155)">
       <g id="sleigh-rock">
         <animateTransform attributeName="transform" type="rotate" values="0 300 140;-2 300 140;0 300 140;2 300 140;0 300 140" dur="3.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.25;.5;.75;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1;0.42 0 0.58 1"/>
         <!-- Patines metálicos -->
@@ -1003,7 +993,7 @@
           <circle cx="305" cy="109" r="2.7"/>
         </g>
         <!-- Luces navideñas -->
-        <g filter="url(#glow)">
+        <g>
           <circle cx="50" cy="222" r="3" fill="#ffe5a3"/>
           <circle cx="79" cy="231" r="3" fill="#ffe5a3"/>
           <circle cx="111" cy="234" r="3" fill="#ffe5a3"/>

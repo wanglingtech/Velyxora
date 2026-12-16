@@ -10,6 +10,7 @@ import { inspectVideoMetadata } from '../../../services/conversionEngine';
 import { formatFileSize, formatDuration } from '../../../services/detectionService';
 import { toast } from '../../common/toast';
 import { apiClient } from '../../../services/apiClient';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 interface UtilitiesToolRunnerProps {
   tool: ToolDefinition;
@@ -54,7 +55,7 @@ export const UtilitiesToolRunner: React.FC<UtilitiesToolRunnerProps> = ({
 
   const copyText = async (text: string, key: string) => {
     try {
-      await navigator.clipboard.writeText(text);
+      if (!await writeClipboard(text)) throw new Error('copy-failed');
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 2000);
       toast.success('¡Copiado!');
