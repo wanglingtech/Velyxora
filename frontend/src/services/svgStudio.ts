@@ -336,7 +336,7 @@ export function detectSvgRisks(source: string): SvgRisks {
     }
   }
   for (const match of clean.matchAll(/url\(([^)]*)\)/gi)) {
-    const inner = (match[1] ?? '').trim().replace(/^['"]\s*/, '').replace(/\s*['"]$/, '');
+    const inner = (match[1] ?? '').trim().replace(/^["'\s]+/, '').replace(/["'\s]+$/, '');
     countExternal(inner, match[0]);
   }
   for (const match of clean.matchAll(/@import\s+(?:url\(\s*)?(['"]?)([^;'")\s]+)\1/gi)) {

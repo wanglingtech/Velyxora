@@ -48,7 +48,7 @@
     return value
       .replace(/@import\s+(?:url\(\s*)?(['"]?)[^;)]*\1\s*;?/gi, '')
       .replace(/url\([^)]*\)/gi, (match) => {
-        const inner = match.slice(4, -1).trim().replace(/^['"]\s*/, '');
+        const inner = match.slice(4, -1).trim().replace(/^["'\s]+/, '');
         return EXTERNAL.test(inner) ? 'none' : match;
       });
   }
