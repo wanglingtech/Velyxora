@@ -28,6 +28,7 @@ import { toast } from "../common/toast";
 import { apiClient, type ConversionJobResponse } from "../../services/apiClient";
 import { pathForView } from "../../services/appRouting";
 import { downloadService } from "../../services/downloadService";
+import { PublicVideo } from "./PublicVideo";
 import { convertImage } from "../../services/conversionEngine";
 import { useAuth } from "../../auth/authContextValue";
 
@@ -227,6 +228,7 @@ export const MediaDownloaderView: React.FC<MediaDownloaderViewProps> = ({
         </button>
       </div>
 
+      <PublicVideo key={url} url={url}/>
       {/* Supported Platforms Strip */}
       <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500 pt-1">
         <span className="text-slate-400 font-medium">

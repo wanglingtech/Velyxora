@@ -30,6 +30,10 @@ const EXTENSION_BY_MIME: Record<string, string> = {
   "video/webm": "webm",
   "video/quicktime": "mov",
   "video/x-matroska": "mkv",
+  "video/x-m4v": "m4v",
+  "video/ogg": "ogv",
+  "video/x-msvideo": "avi",
+  "video/mpeg": "mpeg",
   "audio/mpeg": "mp3",
   "audio/mp4": "m4a",
   "audio/ogg": "ogg",
@@ -40,6 +44,7 @@ const EXTENSION_BY_MIME: Record<string, string> = {
 const EXTENSION_KIND: Record<string, MediaStreamType> = {
   jpg: "image", jpeg: "image", png: "image", webp: "image", gif: "image", avif: "image", bmp: "image",
   mp4: "video", webm: "video", mov: "video", mkv: "video",
+  m4v: "video", ogv: "video", avi: "video", mpeg: "video", mpg: "video",
   mp3: "audio", m4a: "audio", ogg: "audio", wav: "audio", opus: "audio", flac: "audio",
 };
 
@@ -119,18 +124,22 @@ async function describe(url: string): Promise<DirectMediaDescriptor> {
   let size = Number(head.headers.get("content-length") || 0) || undefined;
   await head.body?.cancel();
 
-  if (!contentType || contentType.startsWith("text/")) {
+  if (!head.ok || !contentType || contentType.startsWith("text/")) {
     const probe = await fetchFollowingSafeRedirects(url, { method: "GET", headers: { Range: "bytes=0-0" } });
-    contentType = probe.headers.get("content-type") || contentType;
+    await probe.body?.cancel();
+    if(!probe.ok)throw new YtDlpError("PROVIDER_UNAVAILABLE",`El sitio respondió HTTP ${probe.status}. Comprueba que el enlace sea público y no haya caducado.`);
+    contentType = probe.headers.get("content-type") || "";
     disposition = disposition || probe.headers.get("content-disposition");
     const rangeTotal = probe.headers.get("content-range")?.split("/").pop();
     size = Number(rangeTotal || probe.headers.get("content-length") || 0) || size;
-    await probe.body?.cancel();
   }
 
-  const extension = extensionFor(contentType, url);
+  if(contentType.toLowerCase().startsWith("text/")){
+    throw new YtDlpError("UNSUPPORTED_URL","El enlace devuelve una página. Busca fuentes en el navegador o usa la URL directa del archivo.");
+  }
+  const extension = extensionFor(contentType, url) || path.extname(filenameFromDisposition(disposition) || "").slice(1).toLowerCase();
   const kind = extension ? kindFor(contentType, extension) : kindFor(contentType, "");
-  if (!extension || !kind) {
+  if (!extension || !kind || !Object.hasOwn(EXTENSION_KIND,extension)) {
     throw new YtDlpError(
       "UNSUPPORTED_URL",
       "El enlace no apunta a un archivo de imagen, video o audio descargable directamente. Para redes sociales usa su enlace de publicación.",
@@ -199,7 +208,7 @@ export class DirectMediaProvider extends BaseMediaProvider {
     const extension = SAFE_EXTENSION.test(container) ? container : type === "image" ? "jpg" : "bin";
     const outputPath = `${outputStem}.${extension}`;
     const response = await fetchFollowingSafeRedirects(url, { method: "GET", signal });
-    if (!response.ok || !response.body) {
+    if (!response.ok || !response.body || response.headers.get("content-type")?.toLowerCase().startsWith("text/")) {
       await response.body?.cancel();
       throw new YtDlpError("PROVIDER_UNAVAILABLE", `No se pudo descargar el archivo (HTTP ${response.status}).`);
     }
