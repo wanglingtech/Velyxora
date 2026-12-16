@@ -1,32 +1,21 @@
-import React from 'react';
-import { useBrandRotation } from './useBrandRotation';
-
-// Single source of truth for the topbar brand. The two logo 3 variants
-// crossfade at every breakpoint; phones use a compact size so the mark stays
-// legible next to the menu and account controls.
-export const BrandLogo: React.FC<{ className?: string }> = ({ className = '' }) => {
-  const { index, images } = useBrandRotation();
-
-  return (
-    <span
-      className={`relative inline-block h-9 w-[108px] shrink-0 sm:h-10 sm:w-[120px] md:h-12 md:w-[144px] lg:h-14 lg:w-[168px] ${className}`}
-      role="img"
-      aria-label="VELYXORA Toolkit"
-    >
-      {images.map((src, imageIndex) => (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          width={720}
-          height={240}
-          draggable={false}
-          decoding="async"
-          className={`absolute inset-0 h-full w-full object-contain object-left transition-opacity duration-700 ${
-            imageIndex === index ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-      ))}
-    </span>
-  );
+const sizes = {
+  sm: 'h-6 w-[72px] sm:h-7 sm:w-[84px]',
+  md: 'h-8 w-[96px] sm:h-9 sm:w-[108px]',
+  lg: 'h-10 w-[120px] sm:h-12 sm:w-[144px]',
+  header: 'h-9 w-[108px] sm:h-10 sm:w-[120px] md:h-12 md:w-[144px] lg:h-14 lg:w-[168px] object-left',
 };
+
+export function BrandLogo({ size = 'header', className = '' }: {
+  size?: keyof typeof sizes;
+  className?: string;
+}) {
+  return <img
+    src="/brand/velyxora-logo-3-1.webp"
+    alt="VELYXORA Toolkit"
+    width={720}
+    height={240}
+    draggable={false}
+    decoding="async"
+    className={`inline-block shrink-0 object-contain ${sizes[size]} ${className}`}
+  />;
+}

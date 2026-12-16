@@ -14,9 +14,6 @@ const themeContext = readSrc("../src/theme/ThemeContext.tsx");
 const css = readSrc("../src/index.css");
 const header = readSrc("../src/components/layout/Header.tsx");
 const brandLogo = readSrc("../src/components/logo/BrandLogo.tsx");
-const brandRotation = readSrc("../src/components/logo/useBrandRotation.ts");
-const brandRotator = readSrc("../src/components/logo/BrandLogoRotator.tsx");
-const brandAssets = readSrc("../src/components/logo/brandAssets.ts");
 const christmasScene = readSrc("../src/components/theme/ChristmasScene.tsx");
 const christmasTree = readSrc("../src/components/theme/ChristmasTree.tsx");
 const christmasSnow = readSrc("../src/components/theme/ChristmasSnowfall.tsx");
@@ -146,21 +143,13 @@ test("cada tema tiene su carpeta SVG y arte ambiental propio", () => {
   assert.ok(css.includes(".theme-ambient"), "el arte ambiental debe tener su capa CSS");
 });
 
-test("los dos logos de logo 3 alternan en topbar, footer, carga y login", () => {
-  assert.ok(brandLogo.includes("useBrandRotation"), "el topbar debe usar la rotación compartida");
-  assert.ok(brandRotator.includes("useBrandRotation"), "el rotador debe compartir la rotación");
-  assert.ok(brandRotator.includes("images.map"), "el rotador debe alternar ambos logos");
-  assert.ok(footer.includes("BrandLogoRotator"), "el footer debe alternar ambos logos");
-  assert.ok(appLoader.includes("BrandLogoRotator"), "la pantalla de carga debe alternar ambos logos");
-  assert.ok(accountViews.includes("BrandLogoRotator"), "el login debe alternar ambos logos");
-});
-
-test("el logo del topbar alterna entre los dos archivos de logo 3", () => {
-  assert.ok(brandAssets.includes("brand/velyxora-logo-3.webp"), "debe usar el logo 3");
-  assert.ok(brandAssets.includes("brand/velyxora-logo-3-1.webp"), "debe usar la variante 3.1");
-  assert.ok(brandRotation.includes("preferences.logoRotation"), "la rotación debe ser configurable");
-  assert.ok(brandRotation.includes("preferences.logoIntervalMs"), "el intervalo debe venir de las preferencias");
-  assert.ok(brandLogo.includes("images.map"), "el topbar debe alternar ambos logos también en móvil");
+test("la marca fija se comparte en toda la interfaz", () => {
+  assert.ok(brandLogo.includes("/brand/velyxora-logo-3-1.webp"));
+  for (const view of [footer, appLoader, accountViews, readSrc("../src/components/layout/Sidebar.tsx"),
+    readSrc("../src/components/views/SupportView.tsx"), readSrc("../src/components/views/LegalView.tsx"),
+    readSrc("../src/components/common/SupportPromptModal.tsx")]) {
+    assert.match(view, /<BrandLogo\b/);
+  }
   assert.doesNotMatch(brandLogo, /sm:hidden/, "el topbar no debe volver al isotipo estático en móvil");
   assert.ok(header.split("<BrandLogo").length - 1 === 1, "el topbar no debe duplicar la marca");
 });
@@ -260,8 +249,7 @@ test("el gestor de temas del admin ofrece búsqueda, tarjetas y modal", () => {
     'role="dialog"',
     'aria-modal="true"',
     "Aplicar tema",
-    "logoRotation",
-    "LOGO_INTERVALS",
+    "BrandLogo",
   ]) {
     assert.ok(themeManager.includes(required), `ThemeManager debe incluir "${required}"`);
   }

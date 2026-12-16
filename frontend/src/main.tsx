@@ -14,7 +14,10 @@ settingsService.getSettings();
 
 const studio=location.pathname==='/tools/web-studio' && new URLSearchParams(location.search).has('workspace');
 const WebStudio=lazy(()=>import('./components/tools/subtools/WebStudio'));
-createRoot(document.getElementById('root')!).render(studio ?
+const uml=location.pathname==='/tools/uml-studio' && new URLSearchParams(location.search).get('workspace')==='full';
+const UmlStudio=lazy(()=>import('./components/tools/subtools/UmlStudio'));
+createRoot(document.getElementById('root')!).render(uml ?
+  <Suspense fallback="Cargando UML…"><UmlStudio standalone/></Suspense> : studio ?
   <Suspense fallback="Cargando editor…"><WebStudio standaloneTab/></Suspense> :
   <StrictMode>
     <ThemeProvider><AuthProvider><App /></AuthProvider></ThemeProvider>

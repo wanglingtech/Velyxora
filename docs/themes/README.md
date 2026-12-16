@@ -220,7 +220,6 @@ Plantilla para crear uno nuevo: [\_PLANTILLA.md](./_PLANTILLA.md).
 | Preferencia | Uso |
 |---|---|
 | `theme` | `ThemeId` activo |
-| `logoRotation` / `logoIntervalMs` | Alternancia de los dos logos |
 | `decorations` | Escena navideña completa |
 | `snow` / `lights` | Nieve y guirnalda de Navidad |
 | `music` | Estado de los villancicos |

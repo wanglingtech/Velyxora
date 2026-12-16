@@ -37,7 +37,7 @@ export function diagramSvg(schema: SqlSchemaResult, layout: DiagramLayout, overr
   return parts.join('') + '</svg>';
 }
 
-export async function diagramImage(svg: string, {width,height}: DiagramLayout, format: ImageFormat) {
+export async function diagramImage(svg: string, {width,height}: Pick<DiagramLayout,'width'|'height'>, format: ImageFormat) {
   const vector = new Blob([svg], {type: formats.svg});
   if (format === 'svg') return vector;
   const scale = Math.min(2, 8192 / Math.max(width,height), Math.sqrt(16_000_000 / (width*height)));

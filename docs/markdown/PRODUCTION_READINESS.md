@@ -1,5 +1,8 @@
 # VELYXORA production runbook
 
+Fase 13: comprobar el PNG del búho en la pestaña y la marca fija en la interfaz.
+En `/tools/uml-studio`, verificar los 14 ejemplos, la edición y la descarga de fuente e imagen.
+
 This repository is prepared for a Vercel frontend and a Docker-based Railway API. Nothing in this document performs a deployment or DNS mutation.
 
 ## Data boundary

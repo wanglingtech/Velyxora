@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef } from 'react';
 import { X, Heart } from 'lucide-react';
-import { BrandLogoRotator } from '../logo/BrandLogoRotator';
+import { BrandLogo } from '../logo/BrandLogo';
 import { useScrollLock } from '../../hooks/useModalBehavior';
 
 interface SupportPromptModalProps {
@@ -74,7 +74,7 @@ export const SupportPromptModal: React.FC<SupportPromptModalProps> = ({ isOpen, 
         className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col overflow-y-auto rounded-3xl border border-white/10 bg-[#101218] p-5 text-left shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
       >
         <div className="flex items-start justify-between gap-3">
-          <BrandLogoRotator size="sm" />
+          <BrandLogo size="sm" />
           <button
             type="button"
             onClick={onClose}
