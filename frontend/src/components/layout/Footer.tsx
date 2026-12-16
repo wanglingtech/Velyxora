@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrandLogoRotator } from '../logo/BrandLogoRotator';
+import { BrandLogo } from '../logo/BrandLogo';
 import { Youtube, Instagram, Facebook, Twitter, MessageCircle, MessagesSquare, Music2, Heart } from 'lucide-react';
 
 interface FooterProps {
@@ -22,7 +22,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Brand + credit line: centered on phones, left-aligned from large screens. */}
         <div className="min-w-0 space-y-2 text-center lg:text-left">
           <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-            <BrandLogoRotator size="sm" />
+            <BrandLogo size="sm" />
             <span className="min-w-0 text-xs text-slate-400 [overflow-wrap:anywhere]">
               VELYXORA © 2026 WangLing Tech. Todos los derechos reservados.
             </span>

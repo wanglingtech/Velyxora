@@ -6,15 +6,12 @@ export type { ThemeCategory, ThemeColors, ThemeDefinition, ThemeId };
 
 export interface ThemePreferences {
   theme: ThemeId;
-  logoRotation: boolean;
-  logoIntervalMs: number;
   decorations: boolean;
   snow: boolean;
   lights: boolean;
   music: boolean;
 }
 
-export const LOGO_INTERVALS = [8000, 12000, 20000, 30000] as const;
 
 const STORAGE_KEY = 'velyxora_theme_v1';
 const THEME_CHANGE_EVENT = 'velyxora:theme-change';
@@ -33,8 +30,6 @@ const seasonalDefault = (): ThemeId => (new Date().getMonth() === 11 ? 'christma
 
 const defaults = (): ThemePreferences => ({
   theme: seasonalDefault(),
-  logoRotation: true,
-  logoIntervalMs: 12000,
   decorations: true,
   snow: true,
   lights: true,
@@ -47,10 +42,6 @@ const sanitize = (value: unknown): ThemePreferences => {
   const candidate = value as Partial<ThemePreferences>;
   return {
     theme: normalizeThemeId(candidate.theme) ?? base.theme,
-    logoRotation: typeof candidate.logoRotation === 'boolean' ? candidate.logoRotation : base.logoRotation,
-    logoIntervalMs: LOGO_INTERVALS.includes(candidate.logoIntervalMs as (typeof LOGO_INTERVALS)[number])
-      ? candidate.logoIntervalMs!
-      : base.logoIntervalMs,
     decorations: typeof candidate.decorations === 'boolean' ? candidate.decorations : base.decorations,
     snow: typeof candidate.snow === 'boolean' ? candidate.snow : base.snow,
     lights: typeof candidate.lights === 'boolean' ? candidate.lights : base.lights,

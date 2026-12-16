@@ -11,7 +11,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  LOGO_INTERVALS,
   THEMES,
   getThemeDefinition,
   type ThemeDefinition,
@@ -149,39 +148,14 @@ export const ThemeManager: React.FC = () => {
         <aside className={`${panel} p-4`} aria-label="Ajustes de marca y sonido">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <ImageIcon className="h-4 w-4 text-indigo-400" aria-hidden="true" />
-            Logotipo rotativo
+            Logotipo oficial
           </div>
           <div className="mt-3 rounded-xl bg-[#08090D] p-3">
             <BrandLogo />
             <p className="mt-3 text-[11px] leading-snug text-slate-400">
-              Alterna entre los dos logos de la carpeta logo 3. En móvil se muestra la marca compacta
-              para que el icono y el nombre siempre sean legibles.
+              Marca única de VELYXORA para todos los temas.
             </p>
           </div>
-          <label className="mt-3 flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/[0.05] bg-black/20 p-3">
-            <span className="text-xs font-semibold text-white">Alternar logotipo</span>
-            <input
-              type="checkbox"
-              checked={preferences.logoRotation}
-              onChange={(event) => updatePreferences({ logoRotation: event.target.checked })}
-              className="h-5 w-5 accent-indigo-500"
-            />
-          </label>
-          <label className="mt-2 block text-[11px] font-medium text-slate-400">
-            Cambiar cada
-            <select
-              value={preferences.logoIntervalMs}
-              disabled={!preferences.logoRotation}
-              onChange={(event) => updatePreferences({ logoIntervalMs: Number(event.target.value) })}
-              className="mt-1 w-full rounded-xl border border-white/10 bg-[#08090D] px-3 py-2 text-sm text-white disabled:opacity-50"
-            >
-              {LOGO_INTERVALS.map((interval) => (
-                <option key={interval} value={interval}>
-                  {interval / 1000} segundos
-                </option>
-              ))}
-            </select>
-          </label>
 
           <div className="mt-4 border-t border-white/[0.06] pt-4">
             <div className="flex items-center gap-2 text-sm font-semibold">

@@ -21,7 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { TOOLKIT_GROUPS, getToolsForGroup } from '../../registry/tools';
-import { BrandLogoRotator } from '../logo/BrandLogoRotator';
+import { BrandLogo } from '../logo/BrandLogo';
 import { useScrollLock } from '../../hooks/useModalBehavior';
 
 interface SidebarProps {
@@ -110,7 +110,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={() => handleNav('home')}
             className="cursor-pointer transition-opacity hover:opacity-90"
           >
-            <BrandLogoRotator size="md" />
+            <BrandLogo size="md" />
           </div>
 
           <button

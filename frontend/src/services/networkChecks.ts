@@ -55,7 +55,7 @@ export async function runCheck(check:Check, signal:AbortSignal):Promise<string> 
   }
   // Measure an existing static resource so this works on static hosting too.
   async function sample(index:number) {
-    const response = await get(`/brand/velyxora-logo-3.webp?measure=${Date.now()}-${index}`);
+    const response = await get(`/brand/velyxora-logo-3-1.webp?measure=${Date.now()}-${index}`);
     if (!response.headers.get('content-type')?.startsWith('image/')) throw new Error();
     return (await response.arrayBuffer()).byteLength;
   }

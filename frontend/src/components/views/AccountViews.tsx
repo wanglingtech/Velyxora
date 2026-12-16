@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { CurrentUser, useAuth } from "../../auth/authContextValue";
 import { ThemeManager } from "../admin/ThemeManager";
-import { BrandLogoRotator } from "../logo/BrandLogoRotator";
+import { BrandLogo } from "../logo/BrandLogo";
 import { ACCOUNT_SERVICE_SUMMARY } from "../../config/freeService";
 import {
   SERVICE_OPERATIONAL_STATES,
@@ -83,7 +83,7 @@ export function AuthView({
   return (
     <section className="auth-shell">
       <div className="auth-visual" aria-hidden="true">
-        <BrandLogoRotator size="lg" />
+        <BrandLogo size="lg" />
         <p>VELYXORA PLATFORM</p>
         <h2>
           Todo tu flujo digital,
@@ -110,7 +110,7 @@ export function AuthView({
           ← Regresar
         </button>
         <div className="auth-mobile-brand">
-          <BrandLogoRotator size="sm" />
+          <BrandLogo size="sm" />
         </div>
         <p className="auth-eyebrow">
           {register ? "NUEVA CUENTA" : "ACCESO SEGURO"}
