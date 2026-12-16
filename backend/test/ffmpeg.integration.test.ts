@@ -79,6 +79,85 @@ test("stickers: GIF, vídeo y sonido con límites verificados por HTTP", async c
   assert.equal((await convert(video,"animated","11")).status,422);
 });
 
+test("stickers 6.1: secuencias ordenadas, pista combinada, silencios y límites", async context => {
+  if (!await serverFFmpegEngine.isAvailable() || !await isFfprobeAvailable()) {
+    context.skip("Se requieren FFmpeg y FFprobe");
+    return;
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vx-sticker-seq-test-"));
+  context.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const png1 = path.join(dir, "uno.png"), png2 = path.join(dir, "dos.png");
+  const wav = path.join(dir, "track.wav"), clip = path.join(dir, "clip.mp4");
+  await run(ENV.FFMPEG_PATH, ["-y", "-f", "lavfi", "-i", "color=c=red:s=160x160:d=1", "-frames:v", "1", png1]);
+  await run(ENV.FFMPEG_PATH, ["-y", "-f", "lavfi", "-i", "color=c=blue:s=160x160:d=1", "-frames:v", "1", png2]);
+  await run(ENV.FFMPEG_PATH, ["-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=6", wav]);
+  await run(ENV.FFMPEG_PATH, ["-y", "-f", "lavfi", "-i", "testsrc2=size=160x120:rate=10:duration=3",
+    "-f", "lavfi", "-i", "sine=frequency=660:duration=3",
+    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", clip]);
+  const post = () => request(backendApp).post("/api/stickers");
+
+  const sequence = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
+    .field("fit", "contain").field("loop", "repeat").field("itemSeconds", "[1,2]")
+    .field("muteVideo", "false").field("muteTrack", "false")
+    .attach("files", png1).attach("files", png2).attach("track", wav);
+  assert.equal(sequence.status, 200, sequence.body.error?.message);
+  const webp = Buffer.from(sequence.body.data.content, "base64");
+  assert.equal(webp.toString("ascii", 8, 12), "WEBP");
+  assert.ok(webp.length <= 500 * 1024 && webp.includes("ANMF"));
+  assert.ok(sequence.body.data.seconds >= 2.7 && sequence.body.data.seconds <= 3.2, `seconds=${sequence.body.data.seconds}`);
+  assert.equal(sequence.body.data.audioStatus, "included");
+  assert.equal(sequence.body.data.audioSource, "track");
+  assert.equal(sequence.body.data.muted.track, false);
+  const ogg = Buffer.from(sequence.body.data.audio.content, "base64");
+  assert.equal(ogg.toString("ascii", 0, 4), "OggS");
+  assert.ok(ogg.includes("OpusHead"));
+  assert.ok(sequence.body.data.audio.seconds >= 2.6 && sequence.body.data.audio.seconds <= 3.2);
+
+  const muted = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
+    .field("itemSeconds", "[1,2]").field("muteTrack", "true")
+    .attach("files", png1).attach("files", png2).attach("track", wav);
+  assert.equal(muted.status, 200, muted.body.error?.message);
+  assert.equal(muted.body.data.audioStatus, "muted");
+  assert.equal(muted.body.data.audioSource, "none");
+  assert.equal(muted.body.data.audio, undefined);
+  assert.equal(muted.body.data.muted.track, true);
+  assert.ok(Buffer.from(muted.body.data.content, "base64").includes("ANMF"));
+
+  const mixed = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
+    .field("muteVideo", "false").field("muteTrack", "false")
+    .attach("files", clip).attach("track", wav);
+  assert.equal(mixed.status, 200, mixed.body.error?.message);
+  assert.equal(mixed.body.data.audioStatus, "included");
+  assert.equal(mixed.body.data.audioSource, "mix");
+
+  const trackOnly = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
+    .field("muteVideo", "true").field("muteTrack", "false")
+    .attach("files", clip).attach("track", wav);
+  assert.equal(trackOnly.status, 200, trackOnly.body.error?.message);
+  assert.equal(trackOnly.body.data.audioSource, "track");
+
+  const videoOnly = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
+    .field("muteVideo", "false").field("muteTrack", "true")
+    .attach("files", clip).attach("track", wav);
+  assert.equal(videoOnly.status, 200, videoOnly.body.error?.message);
+  assert.equal(videoOnly.body.data.audioSource, "video");
+
+  const soundFromTrack = await post().field("mode", "sound").field("seconds", "3")
+    .field("muteVideo", "true").attach("files", clip).attach("track", wav);
+  assert.equal(soundFromTrack.status, 200, soundFromTrack.body.error?.message);
+  assert.equal(soundFromTrack.body.data.audioStatus, "included");
+  assert.equal(soundFromTrack.body.data.audioSource, "track");
+  assert.ok(Buffer.from(soundFromTrack.body.data.content, "base64").includes("OpusHead"));
+
+  const tooLong = await post().field("mode", "animated").field("seconds", "10")
+    .field("itemSeconds", "[6,6]").attach("files", png1).attach("files", png2);
+  assert.equal(tooLong.status, 422);
+
+  let tooMany = post().field("mode", "animated").field("seconds", "4");
+  for (let index = 0; index < 9; index += 1) tooMany = tooMany.attach("files", png1);
+  assert.equal((await tooMany).status, 413);
+});
+
 test("real FFmpeg/FFprobe conversions, cancellation, timeout and HTTP download", async (context) => {
   if (!await serverFFmpegEngine.isAvailable() || !await isFfprobeAvailable()) {
     context.skip("FFmpeg and FFprobe are required for real integration fixtures.");

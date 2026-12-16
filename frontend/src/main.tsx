@@ -5,10 +5,12 @@ import './index.css';
 import { AuthProvider } from './auth/AuthContext';
 import { ThemeProvider } from './theme/ThemeContext';
 import { themeService } from './services/themeService';
+import { settingsService } from './services/settingsService';
 
-// Apply the persisted (or seasonal) skin before the first paint so the loader
-// and every modal already use the active theme.
+// Apply persisted preferences before the first paint so the loader, modals and
+// decorative scenes already honour the active theme and reduced motion.
 themeService.applyStoredTheme();
+settingsService.getSettings();
 
 const studio=location.pathname==='/tools/web-studio' && new URLSearchParams(location.search).has('workspace');
 const WebStudio=lazy(()=>import('./components/tools/subtools/WebStudio'));

@@ -5,6 +5,7 @@ import { asset, defaults, exportIcon, renderIcon, searchIcons, snippets,
 import { ToolPanel } from '../workspace/ToolWorkspace';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
 import { toast } from '../../common/toast';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 const field = 'min-h-11 w-full min-w-0 rounded-xl border border-white/10 bg-[#08090d] px-3 text-sm text-white';
 const source = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -36,7 +37,7 @@ function Detail({ icon, close }: { icon: Selection; close: () => void }) {
   }
   async function copy(text: string) {
     try {
-      await navigator.clipboard.writeText(text);
+      if (!await writeClipboard(text)) throw new Error('copy-failed');
       toast.success('Copiado');
     } catch { toast.error('No se pudo acceder al portapapeles'); }
   }

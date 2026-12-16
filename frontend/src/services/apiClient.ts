@@ -140,10 +140,29 @@ export class ApiClient {
   }
 
   async stickerMedia(body: FormData) {
-    const data = await this.request<{type:string; content:string; seconds:number; fps?:number; quality?:number}>(
-      '/stickers', { method:'POST', body }, 120000);
-    const bytes = Uint8Array.from(atob(data.content), character => character.charCodeAt(0));
-    return {blob:new Blob([bytes], {type:data.type}), seconds:data.seconds, fps:data.fps, quality:data.quality};
+    const decode = (payload: { type: string; content: string }) =>
+      new Blob([Uint8Array.from(atob(payload.content), character => character.charCodeAt(0))], { type: payload.type });
+    const data = await this.request<{
+      type: string;
+      content: string;
+      seconds: number;
+      fps?: number;
+      quality?: number;
+      audio?: { type: string; content: string; seconds: number };
+      audioStatus?: 'included' | 'muted' | 'none';
+      audioSource?: 'video' | 'track' | 'mix' | 'none';
+      muted?: { video: boolean; track: boolean };
+    }>('/stickers', { method: 'POST', body }, 120000);
+    return {
+      blob: decode(data),
+      seconds: data.seconds,
+      fps: data.fps,
+      quality: data.quality,
+      audio: data.audio ? { blob: decode(data.audio), seconds: data.audio.seconds } : undefined,
+      audioStatus: data.audioStatus,
+      audioSource: data.audioSource,
+      muted: data.muted,
+    };
   }
 
   private async request<T>(

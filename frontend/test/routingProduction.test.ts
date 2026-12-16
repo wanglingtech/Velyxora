@@ -15,11 +15,16 @@ test('rutas SPA directas resuelven vistas y short links', () => {
 
 test('Vercel sirve archivos existentes antes del fallback SPA', async () => {
   const config = JSON.parse(await readFile('frontend/vercel.json', 'utf8'));
-  const [preview,app,files,fallback] = config.routes;
+  const [preview,svgPreview,app,files,fallback] = config.routes;
   assert.equal(preview.dest, '/studio/frame.html');
   assert.match(preview.headers['Content-Security-Policy'], /sandbox allow-scripts;/);
   assert.match(preview.headers['Content-Security-Policy'], /script-src 'self' 'unsafe-inline'/);
   assert.doesNotMatch(preview.headers['Content-Security-Policy'], /allow-same-origin/);
+  assert.equal(svgPreview.dest, '/svg-studio/frame.html');
+  assert.match(svgPreview.headers['Content-Security-Policy'], /sandbox allow-scripts;/);
+  assert.match(svgPreview.headers['Content-Security-Policy'], /script-src 'self' 'unsafe-inline'/);
+  assert.match(svgPreview.headers['Content-Security-Policy'], /img-src data: blob: https:/);
+  assert.doesNotMatch(svgPreview.headers['Content-Security-Policy'], /allow-same-origin|connect-src|frame-src/);
   assert.equal(app.continue, true);
   assert.doesNotMatch(app.headers['Content-Security-Policy'], /script-src [^;]*'unsafe-inline'/);
   assert.deepEqual(files, { handle: 'filesystem' });

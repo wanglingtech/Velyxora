@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Download, ImagePlus, Loader2, Move, RefreshCw, Share2, ZoomIn } from "lucide-react";
+import { Download, ImagePlus, Loader2, Move, RefreshCw, Share2, Upload, ZoomIn } from "lucide-react";
 import { ToolDefinition } from "../../../types";
 import { downloadService } from "../../../services/downloadService";
 import { historyService } from "../../../services/historyService";
@@ -104,11 +104,20 @@ function PhotoEditor({tool, initialFile, add}: {tool:ToolDefinition; initialFile
   return <fieldset disabled={phase === "generating" || phase === "loading"} className="min-w-0 space-y-5">
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="rounded-2xl border border-white/10 bg-[#101218] p-4 sm:p-5">
-        {!image ? <label className="flex min-h-72 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-white/10 px-6 text-center hover:border-indigo-500/40">
-          {phase === "loading" ? <Loader2 className="h-9 w-9 animate-spin text-indigo-300" /> : <ImagePlus className="h-9 w-9 text-indigo-300" />}
-          <strong className="mt-3">{phase === "loading" ? "Validando imagen…" : "Seleccionar imagen"}</strong>
-          <span className="mt-2 text-xs text-slate-400">PNG, JPG/JPEG o WebP · máximo {formatFileSize(STICKER_LIMITS.maxInputBytes)}</span>
-          <input className="hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => event.target.files?.[0] && void selectFile(event.target.files[0])} />
+        {!image ? <label
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file) void selectFile(file); }}
+          className="group relative flex min-h-80 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-indigo-400/30 bg-gradient-to-br from-indigo-500/[0.10] via-[#141726] to-[#0a0c14] px-6 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-indigo-300/70 hover:from-indigo-500/[0.16] focus-within:ring-2 focus-within:ring-indigo-400/60">
+          <span className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-indigo-300/60 to-transparent" />
+          <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/[0.06] text-indigo-300 shadow-inner shadow-black/30">
+            {phase === "loading" ? <Loader2 className="h-9 w-9 animate-spin" /> : <ImagePlus className="h-6 w-6" />}
+          </span>
+          <strong className="mt-3 text-sm font-semibold text-white">{phase === "loading" ? "Validando imagen…" : "Seleccionar imagen"}</strong>
+          <span className="mt-2 max-w-md text-xs leading-relaxed text-slate-400">Arrastra o elige un PNG, JPG/JPEG o WebP · máximo {formatFileSize(STICKER_LIMITS.maxInputBytes)}</span>
+          <span className="mt-3 inline-flex min-h-9 items-center gap-2 rounded-lg border border-white/10 bg-[#161922] px-3 text-xs font-medium text-slate-200 transition-colors group-hover:bg-[#1d2130]">
+            <Upload className="h-3.5 w-3.5" /> Elegir archivo
+          </span>
+          <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void selectFile(file); }} />
         </label> : <div>
           <div className="mx-auto aspect-square w-full max-w-[32rem] overflow-hidden rounded-2xl border border-white/10 bg-[linear-gradient(45deg,#20232d_25%,transparent_25%),linear-gradient(-45deg,#20232d_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#20232d_75%),linear-gradient(-45deg,transparent_75%,#20232d_75%)] bg-[length:24px_24px] bg-[position:0_0,0_12px,12px_-12px,-12px_0]">
             <canvas ref={canvasRef} aria-label="Vista previa cuadrada del sticker" className="h-full w-full touch-none cursor-grab active:cursor-grabbing" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); pointerRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; }} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} />
@@ -129,7 +138,7 @@ function PhotoEditor({tool, initialFile, add}: {tool:ToolDefinition; initialFile
           <button onClick={() => void share()} className={workspaceButton.secondary}><Share2 className="h-4 w-4" /> Compartir</button>
           <button onClick={() => add(result.blob)} className={workspaceButton.primary}>Añadir al paquete</button>
         </div>}
-        <label className="block cursor-pointer text-center text-xs text-slate-400 underline">Elegir otra imagen<input className="hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => event.target.files?.[0] && void selectFile(event.target.files[0])} /></label>
+        {image && <label className="block cursor-pointer text-center text-xs text-slate-400 underline">Elegir otra imagen<input className="hidden" type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => event.target.files?.[0] && void selectFile(event.target.files[0])} /></label>}
       </aside>
     </div>
     <p className="rounded-xl border border-white/8 bg-black/20 p-3 text-xs leading-relaxed text-slate-400">La imagen se recorta y convierte en este dispositivo; no se envía al servidor para crear el sticker. No elimina fondos ni instala el archivo automáticamente en WhatsApp.</p>

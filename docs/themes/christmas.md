@@ -70,13 +70,15 @@ componentes, audio y reglas de rendimiento propias.
 
 | Medida | Valor |
 |---|---|
-| Nieve · fps | 30 móvil / 45 escritorio |
-| Nieve · copos | 50 móvil / 100 escritorio |
-| Nieve · píxeles | `devicePixelRatio` máx. 1.5 |
+| Nieve · fps | 24/30/36/45 según móvil y potencia del equipo |
+| Nieve · copos | 28/40/55/80 según móvil y potencia del equipo |
+| Nieve · píxeles | `devicePixelRatio` máx. 1 en equipos limitados; 1,25 en el resto |
 | Pausa | Al ocultar la pestaña se cancela el `requestAnimationFrame` |
 | Guirnalda | Un `<img>` SVG escalado con `transform`; 0 nodos de bombilla en el DOM |
 | Árbol, chimenea y trineo | SVG transparentes; ocultos con movimiento reducido o impresión |
-| Glow | Círculos SVG estáticos en lugar de `drop-shadow` |
+| Glow | Círculos SVG de baja opacidad en lugar de `drop-shadow` |
+| Filtros SVG | Sin `feGaussianBlur`/`feDropShadow` en árbol, chimenea ni trineo |
+| Aislamiento | `contain: layout paint style` en guirnalda y nieve |
 | Trineo | `transform` + `will-change`; sin filtros por frame |
 | Nieve duplicada | Una sola capa; no se monta arte ambiental adicional en Navidad |
 

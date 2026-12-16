@@ -3,10 +3,11 @@
 ## Prioridades actuales
 
 - [x] Fases 8–9.1: Redes, Periféricos, Web Studio, comprobaciones de publicación e informes de salud.
-- [ ] Fase 6.1: stickers con varias imágenes o vídeos, pista de audio combinada y silencio selectivo. Ver [alcance](ROADMAP.md#mejora-pendiente--stickers-de-whatsapp-fase-61).
+- [x] Fase 6.1: stickers con varias imágenes o vídeos, pista de audio combinada y silencio selectivo. Ver [alcance](ROADMAP.md#mejora-completada--stickers-de-whatsapp-fase-61--).
+- [x] Fase 11: Editor SVG aislado con validación, transparencia, zoom y exportación SVG/PNG.
 - [ ] Validar BLE con dispositivos físicos, WebRTC entre equipos de redes domésticas y contadores de discos SATA/NVMe/USB.
 - [ ] Fase 10: Digitalización y Bridge con permisos revocables.
-- [ ] Fases 11–14: SVG, SQL relacional, UML y CV con previsualización.
+- [ ] Fases 12–14: SQL relacional, UML y CV con previsualización.
 - [ ] Fase 15: matriz final de plataformas y documentación; después Oracle Cloud.
 - [ ] Producción: la API de Railway responde `404 Application not found`; el frontend sigue solo en Vercel. Migrar a Oracle tras las fases 10-15 sin debilitar CORS, CSRF, CSP ni cookies. Ver [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
 - [ ] Hardware real: SMART/NVMe/SATA/USB, escáneres, impresoras y Bluetooth BLE. Ver [HARDWARE.md](HARDWARE.md#validación-física-pendiente-post-fases).

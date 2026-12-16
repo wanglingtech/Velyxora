@@ -3,9 +3,9 @@
 > Documento de seguimiento para no perder ninguna decisión, alcance ni fase.
 > Actualizar este archivo al cerrar cada fase y antes de cada commit.
 >
-> Última actualización: 2026-12-14
-> Rama de trabajo: `feat/toolkit-expansion` (los commits de fase se integran por PR)
-> Estado global: **Fases 1 a 9.1 implementadas; fase 10 pendiente**
+> Última actualización: 2026-12-16
+> Rama de trabajo: `phase/9-3-polish` (los commits de fase se integran por PR)
+> Estado global: **Fases 1 a 9.1, 6.1 y 11 implementadas; fase 10 pendiente**
 
 ## 1. Objetivo
 
@@ -61,8 +61,9 @@ cerrar la anterior.
 | 8.1 | CI con FFmpeg, verificación de recursos y publicación por fase | `fix(ci): validate media and standalone assets` | ✅ Implementada |
 | 9 | Periféricos + editor HTML/CSS/JS | `feat(studio): add isolated web prototyping and local projects` | ✅ Implementada |
 | 9.1 | Pantalla completa, salud de discos, Wi-Fi, BLE y escena navideña | [Guía de uso](HARDWARE.md) | ✅ Implementada |
+| 6.1 | Stickers: secuencias, pista combinada y silencio selectivo | [Stickers](#fase-6--stickers-de-whatsapp) | ✅ Implementada |
 | 10 | Digitalización con VELYXORA Bridge | `feat(scanner): add native scanning and multipage documents` | ⏳ Pendiente |
-| 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ⏳ Pendiente |
+| 11 | Editor SVG | `feat(svg): add isolated vector editor and exports` | ✅ Implementada |
 | 12 | Diagramas relacionales desde SQL | `feat(erd): map SQL schemas to relational diagrams` | ⏳ Pendiente |
 | 13 | Diagramas UML | `feat(uml): add code and visual diagram editors` | ⏳ Pendiente |
 | 14 | Editor de CV | `feat(cv): add source editor and printable resume preview` | ⏳ Pendiente |
@@ -260,20 +261,37 @@ El WebP no reproduce audio. El paquete se mantiene en memoria hasta salir.
 - Exportación individual y pack ZIP con manifiesto/instrucciones.
 - Validadores de tamaño, duración y cabecera WebP/Opus.
 
-#### Pendiente de fase 6.1 — entrada múltiple y audio selectivo
+#### Fase 6.1 — entrada múltiple y audio selectivo ✅
 
-La pestaña **GIF o vídeo** acepta hoy un único archivo, y la pestaña **Sonido**
-acepta una pista o un vídeo. La siguiente iteración debe permitir:
+`POST /api/stickers` mantiene compatibilidad con `file` y admite `files[]`
+(imágenes, GIF o vídeos en orden), `track` opcional, `itemSeconds` JSON y los
+silencios `muteVideo` / `muteTrack`.
 
-- Varias imágenes como secuencia, con orden visible, reordenación y duración
-  total; o uno o varios vídeos concatenados.
-- Una pista de audio más una o varias imágenes, o más uno o varios vídeos.
-- Silenciar el audio original del vídeo, la pista o ambos, y elegir qué fuente
-  suena en el resultado. El WebP seguirá sin audio: la pista se guarda aparte.
-- Validar cada elemento y el conjunto antes de enviar, mostrar el progreso por
-  archivo y mantener la limpieza temporal del servidor.
+- Hasta 8 elementos, 25 MiB por archivo, 75 MiB en conjunto y 10 s totales
+  (5 s si el audio procede de vídeo). La UI valida antes de enviar y muestra
+  el orden, miniaturas, duración por elemento y total; permite reordenar,
+  quitar y ajustar duraciones.
+- Modos **Animado** y **Con sonido** con vista previa de la pista, elección de
+  fuente de audio (vídeo, pista o mezcla) y silencio selectivo. El servidor
+  devuelve el WebP animado y, si corresponde, un Ogg/Opus separado con
+  `audioStatus`, `audioSource` y `muted`. **El WebP nunca contiene audio.**
+- FFmpeg concatena la secuencia en el orden recibido, combina el audio elegido
+  y mantiene el demuxer forzado por firma, `-protocol_whitelist file`,
+  `max_pixels`, timeouts por proceso, límite de 2 conversiones concurrentes,
+  mkdtemp/rm en `finally` y las protecciones de sesión/CSRF existentes.
+- El ZIP conserva el orden, la pista elegida y un manifiesto por sticker con
+  `sequence`, `audio.source`, `audio.selectedTrack`, `audio.mutedSources`,
+  `audio.silenced` y una nota que explica que el audio va en Ogg separado.
+- La zona vacía de selección de archivos (editor local y estudio de stickers)
+  usa fondos, borde discontinuo y botón propios, con soporte de arrastre.
+- La copia de código y texto usa `services/clipboard.ts`: API asíncrona con
+  respaldo `textarea` + `execCommand` dentro del mismo gesto y aviso de
+  éxito/fallo; corrige la copia incompleta en móvil.
 
-No se implementa todavía; queda registrado para no perder el requisito.
+Verificación: typecheck/lint/build correctos, 241 pruebas de frontend y prueba
+HTTP real con FFmpeg/FFprobe 9 de secuencias de imágenes + pista, mezcla,
+silencios y límites (422/413). La conversión en producción depende del backend
+Railway, actualmente `404 Application not found`.
 
 Verificación: typecheck, lint, builds de frontend/backend, 206/206 tests
 de frontend y prueba HTTP de conversión real (GIF, MP4, WAV, audio ausente
@@ -378,7 +396,12 @@ licencia comercial y consumo antes de activar un runtime o instalación npm.
 Tema de Navidad: `/svg/themes/christmas/santa.svg` aportado por el usuario. Mantener
 transparencia, cinco renos, vuelo de izquierda a derecha y movimiento reducido.
 La guirnalda usa `/svg/themes/christmas/lights.svg` con secuencia LED y patrón
-horizontal repetible.
+horizontal repetible (16 bombillas por patrón y fases CSS, sin filtros).
+Rendimiento navideño: se eliminaron los filtros SVG (`feGaussianBlur`/
+`feDropShadow`) de `tree.svg`, `fireplace.svg` y `santa.svg`; los halos son
+círculos estáticos de baja opacidad. La nieve adapta fps, copos y DPR según
+`hardwareConcurrency`/`deviceMemory`; `contain: layout paint style` aísla la
+guirnalda y la nieve; el movimiento reducido oculta la escena animada.
 
 **Requisito de prototipado:** editor de código profesional y cómodo con paneles
 HTML, CSS y JavaScript, números de línea, resaltado de sintaxis, sangría,
@@ -405,6 +428,29 @@ se conserva. El almacenamiento no se incluye en la exportación.
 
 [Discos y Redes](HARDWARE.md) · [Escena navideña](../themes/christmas.md) ·
 [Catálogo](IMPLEMENTATION_STATUS.md) · [Hoja de ruta](ROADMAP.md)
+
+### Fase 11 — Editor SVG ✅
+
+Ruta: Imágenes → Editor SVG (`/tools/svg-editor`), herramienta local sin subida.
+CodeMirror con resaltado, números de línea, ajuste de línea, sangría con Tab y
+atajo Ctrl/⌘+Enter. Valida XML, raíz `<svg>`, `xmlns` y límite de 1 MiB; muestra
+errores por línea. Incluye ejemplos, importación de `.svg`, borrador local y
+descarga SVG o PNG con transparencia (escala 1×/2×/4×, límite de 4096 px por
+lado y 16 MP; el PNG nunca ejecuta scripts).
+
+La vista previa se renderiza en `/svg-studio/frame.html`, un iframe sandbox de
+origen opaco (`allow-scripts` sin `allow-same-origin`) con HTML/CSS/JS en
+archivos separados, comunicado por `MessageChannel` con nonce. Fondo de
+cuadrícula para transparencia, fondos oscuro/claro, zoom 25–400 %, diseño
+dividido o pestañas en móvil y consola de mensajes. Los scripts, atributos
+`on*`, URLs `javascript:` y recursos externos se detectan y eliminan por
+defecto; solo se permiten con casillas explícitas y la CSP de la vista bloquea
+conexiones y medios (`connect-src`/`media-src` no permitidos). La exportación
+PNG sanea siempre sin scripts. `vercel.json` y `backend/src/app.ts` aplican la
+CSP de la vista; las pruebas verifican rutas, registro y saneado.
+
+Verificación: 8 pruebas nuevas de SVG (validación, riesgos, zoom/PNG, registro,
+aislamiento y CSP) y comprobación visual en navegador.
 
 ### Fase 10 — Digitalización con VELYXORA Bridge
 

@@ -6,6 +6,7 @@ import { downloadService } from '../../../services/downloadService';
 import { formatFileSize } from '../../../services/detectionService';
 import { ToolPanel } from '../workspace/ToolWorkspace';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 const field = 'w-full min-w-0 rounded-xl border border-white/10 bg-black/25 p-3 font-mono text-xs text-white';
 
@@ -65,7 +66,7 @@ function CodeOutput({code}:{code:string}) {
     {qr && <img className="mx-auto w-full max-w-sm rounded-lg" src={qr} alt="QR de vinculación"/>}
     <textarea className={field} rows={3} readOnly value={code} aria-label="Código para compartir" onFocus={e=>e.target.select()}/>
     <button className={button.secondary} onClick={async()=>{
-      try {await navigator.clipboard.writeText(code); setFeedback('Copiado');}
+      try {if (!await writeClipboard(code)) throw new Error('copy-failed'); setFeedback('Copiado');}
       catch {setFeedback('Selecciona y copia el texto manualmente.');}
     }}>Copiar código</button> <span role="status">{feedback}</span>
   </div>;

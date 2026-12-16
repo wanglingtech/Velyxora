@@ -72,26 +72,7 @@
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Filtros -->
-    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#00150d" flood-opacity=".28"/>
-    </filter>
 
-    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-
-    <filter id="lightGlow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="2.6" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
 
     <!-- Estrella -->
     <g id="starShape">
@@ -189,7 +170,7 @@
   <ellipse cx="450" cy="1000" rx="220" ry="42" fill="#0a1d15" opacity=".16"/>
 
   <!-- Grupo general del árbol -->
-  <g transform="translate(450 555)" filter="url(#softShadow)">
+  <g transform="translate(450 555)">
     <animateTransform attributeName="transform"
                       type="translate"
                       values="450 555;450 548;450 555;450 562;450 555"
@@ -209,7 +190,7 @@
         <animate attributeName="opacity" values=".55;.95;.55" dur="2.3s" repeatCount="indefinite"/>
       </circle>
 
-      <g filter="url(#glow)">
+      <g>
         <use xlink:href="#starShape"/>
         <animateTransform attributeName="transform"
                           type="scale"
@@ -312,7 +293,7 @@
     </g>
 
     <!-- Luces navideñas -->
-    <g filter="url(#lightGlow)">
+    <g>
       <g transform="translate(-135 -132)">
         <use xlink:href="#lightBulb" fill="#ffd76a"/>
         <animate attributeName="opacity" values=".5;1;.5" dur="1.5s" repeatCount="indefinite"/>
@@ -536,7 +517,7 @@
     </g>
 
     <!-- Destellos -->
-    <g filter="url(#glow)" opacity=".85">
+    <g opacity=".85">
       <g transform="translate(-85 -275) scale(.55)">
         <use xlink:href="#sparkle"/>
         <animate attributeName="opacity" values=".2;1;.2" dur="2s" repeatCount="indefinite"/>

@@ -33,6 +33,7 @@ import {
   type MarkdownEditAction,
 } from '../../../services/markdownService';
 import { toast } from '../../common/toast';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 const SAMPLE_MARKDOWN = [
   '# Bienvenido a VELYXORA',
@@ -151,7 +152,7 @@ export const MarkdownWorkspace: React.FC = () => {
 
   const copyHtml = async () => {
     try {
-      await navigator.clipboard.writeText(html);
+      await writeClipboard(html);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
       toast.success('HTML copiado al portapapeles');

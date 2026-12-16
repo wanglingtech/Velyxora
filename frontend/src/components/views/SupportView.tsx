@@ -3,6 +3,7 @@ import { ArrowLeft, Heart, Globe, Server, HardDrive, Code2, ShieldCheck, Externa
 import { BrandLogoRotator } from '../logo/BrandLogoRotator';
 import { IconRenderer } from '../common/IconRenderer';
 import { toast } from '../common/toast';
+import { copyText as writeClipboard } from '../../services/clipboard';
 import { useFocusTrap, useScrollLock } from '../../hooks/useModalBehavior';
 import {
   SUPPORT_REGIONS,
@@ -42,7 +43,7 @@ export const SupportView: React.FC<SupportViewProps> = ({ onBack }) => {
   const copyPublicId = async (method: SupportMethodConfig) => {
     if (!method.publicId) return;
     try {
-      await navigator.clipboard.writeText(method.publicId);
+      if (!await writeClipboard(method.publicId)) throw new Error('copy-failed');
       toast.success('Número copiado al portapapeles');
     } catch {
       toast.error('No se pudo copiar', 'El portapapeles no está disponible en este navegador.');

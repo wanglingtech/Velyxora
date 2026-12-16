@@ -13,6 +13,7 @@ import { formatFileSize } from "../../services/detectionService";
 import { downloadService } from "../../services/downloadService";
 import { toast } from "./toast";
 import { shareService } from "../../services/shareService";
+import { copyText as writeClipboard } from "../../services/clipboard";
 
 interface JobProgressViewProps {
   job: ProcessingJob;
@@ -52,8 +53,7 @@ export const JobProgressView: React.FC<JobProgressViewProps> = ({
   };
 
   const copyText = async (text: string) => {
-    if (!navigator.clipboard?.writeText) throw new Error("CLIPBOARD_UNAVAILABLE");
-    await navigator.clipboard.writeText(text);
+    if (!await writeClipboard(text)) throw new Error("CLIPBOARD_UNAVAILABLE");
   };
 
   const handleCopyText = async () => {

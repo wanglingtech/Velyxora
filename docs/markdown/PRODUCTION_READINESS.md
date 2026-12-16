@@ -59,6 +59,20 @@ Share no necesita variables de entorno, permisos backend ni cambios de despliegu
 
 No requiere variables, backend ni despliegue especial. Los límites cliente son 15 MiB, 8192 px por lado y 40 MP. La compatibilidad WebP/Share depende del navegador objetivo; background removal, borde de silueta, animación y packs quedan fuera del MVP.
 
+## SVG editor manual checks
+
+- Abrir `/tools/svg-editor` en escritorio y móvil; pegar un SVG válido y
+  comprobar resaltado, validación XML con línea de error, borrador local y
+  vista previa aislada sobre cuadrícula transparente.
+- Probar zoom 25–400 %, fondos oscuro/claro, modos dividido/código/vista y
+  pestañas móviles; exportar SVG y PNG x1/x2/x4 con transparencia.
+- Cargar un SVG con `<script>`, `onload` y una URL externa: por defecto deben
+  eliminarse y la vista debe avisar del riesgo. Activar solo con las casillas
+  explícitas; comprobar que la vista sigue aislada y que la CSP bloquea
+  conexiones. La exportación PNG nunca ejecuta scripts.
+- Importar `.svg` (≤ 1 MiB), comprobar rechazo de archivos mayores o XML roto
+  y que no se realiza ninguna petición de subida.
+
 ## Current production status (December 2026)
 
 - The frontend is deployed alone on Vercel at `https://velyxora.vercel.app`.

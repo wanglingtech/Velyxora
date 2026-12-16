@@ -134,6 +134,7 @@ test("cada tema tiene su carpeta SVG y arte ambiental propio", () => {
     const asset = readFileSync(join(themesDir, "christmas", `${name}.svg`), "utf8");
     assert.match(asset, /<svg\b/, `christmas/${name}.svg debe ser un SVG`);
     assert.doesNotMatch(asset, /<script|<foreignObject/i, `christmas/${name}.svg no debe ejecutar código`);
+    assert.doesNotMatch(asset, /<filter\b|filter="url\(/, `christmas/${name}.svg no debe usar filtros SVG animados (coste alto en móvil)`);
   }
 
   const ambient = readSrc("../src/components/theme/ThemeAmbient.tsx");
@@ -166,11 +167,22 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
   for (const required of ["ChristmasTree", "xm-aura"]) {
     assert.ok(christmasScene.includes(required), `la escena debe incluir "${required}"`);
   }
-  for (const required of ["requestAnimationFrame", "devicePixelRatio", "visibilitychange", "mobile ? 30 : 45", "mobile ? 50 : 100"]) {
+  for (const required of [
+    "requestAnimationFrame",
+    "devicePixelRatio",
+    "visibilitychange",
+    "hardwareConcurrency",
+    "deviceMemory",
+    "lowPower",
+    "mobile ? (lowPower ? 24 : 30) : (lowPower ? 36 : 45)",
+    "mobile ? (lowPower ? 28 : 40) : (lowPower ? 55 : 80)",
+    "lowPower ? 1 : 1.25",
+  ]) {
     assert.ok(christmasSnow.includes(required), `la nieve debe incluir "${required}"`);
   }
   assert.ok(christmasTree.includes('/svg/themes/christmas/tree.svg'));
   assert.ok(christmasScene.includes('/svg/themes/christmas/fireplace.svg'));
+  assert.ok(readSrc('../src/main.tsx').includes('settingsService.getSettings()'), 'el ajuste de movimiento reducido debe aplicarse al arrancar');
   assert.ok(css.includes("@keyframes xm-santa-fly"), "Papá Noel debe cruzar la pantalla");
   assert.ok(css.includes("animation: xm-santa-fly 34s linear 3s infinite"), "el trineo cruza cada 34 s tras 3 s");
   assert.ok(css.includes(".xm-tree-layer"), "el árbol debe tener una capa visible sobre el contenido");
@@ -179,7 +191,9 @@ test("la escena sigue la especificación: aura, nieve canvas, árbol, guirnalda 
 });
 
 test("la guirnalda usa el SVG secuencial y escala sin desbordar", () => {
-  assert.ok(christmasGarland.includes('/svg/themes/christmas/lights.svg'));
+  assert.ok(christmasGarland.includes('/svg/themes/christmas/lights.svg?'));
+  assert.ok(christmasGarland.includes('decoding="sync"'));
+  assert.ok(christmasGarland.includes('fetchPriority="high"'));
   assert.ok(christmasGarland.includes('className="xm-garland"'));
   assert.ok(christmasGarland.includes('aria-hidden="true"'));
   const lights = readSrc('../public/svg/themes/christmas/lights.svg');

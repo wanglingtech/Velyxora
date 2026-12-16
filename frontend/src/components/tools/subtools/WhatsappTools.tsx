@@ -11,6 +11,7 @@ import {
   WHATSAPP_MESSAGE_MAX_LENGTH,
 } from '../../../services/whatsappService';
 import { toast } from '../../common/toast';
+import { copyText as writeClipboard } from '../../../services/clipboard';
 
 interface WhatsappToolsProps {
   tool: ToolDefinition;
@@ -55,7 +56,7 @@ export const WhatsappTools: React.FC<WhatsappToolsProps> = ({ tool }) => {
   const copy = async (value: string, label = 'Copiado al portapapeles') => {
     if (!value) return;
     try {
-      await navigator.clipboard.writeText(value);
+      if (!await writeClipboard(value)) throw new Error('copy-failed');
       toast.success(label);
     } catch {
       toast.error('No se pudo copiar al portapapeles.');

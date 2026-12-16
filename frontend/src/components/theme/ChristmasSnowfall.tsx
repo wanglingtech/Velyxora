@@ -10,8 +10,9 @@ interface Flake {
   alpha: number;
 }
 
-// Canvas snowfall with the reference budget: 30/45 fps, 50–100 flakes and a
-// devicePixelRatio capped at 1.5. It pauses when the tab is hidden.
+// Canvas snowfall with an adaptive budget: 24-30/36-45 fps, 28-40/55-80 flakes
+// and a devicePixelRatio capped at 1 / 1.25. Low-end devices and reduced-motion
+// users get the smaller budget. It pauses when the tab is hidden.
 export const ChristmasSnowfall: React.FC = () => {
   const { theme, preferences } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -29,9 +30,12 @@ export const ChristmasSnowfall: React.FC = () => {
     if (reduceMotion) return;
 
     const mobile = window.innerWidth < 768;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const fps = mobile ? 30 : 45;
-    const count = mobile ? 50 : 100;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    const lowPower = cores <= 4 || memory <= 4;
+    const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.25);
+    const fps = mobile ? (lowPower ? 24 : 30) : (lowPower ? 36 : 45);
+    const count = mobile ? (lowPower ? 28 : 40) : (lowPower ? 55 : 80);
     let flakes: Flake[] = [];
     let frame = 0;
     let last = 0;
