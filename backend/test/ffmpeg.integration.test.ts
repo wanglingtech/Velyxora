@@ -95,6 +95,14 @@ test("stickers 6.1: secuencias ordenadas, pista combinada, silencios y límites"
     "-f", "lavfi", "-i", "sine=frequency=660:duration=3",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", clip]);
   const post = () => request(backendApp).post("/api/stickers");
+  for (const pictures of [[png1], [png1, png2]]) {
+    const form = post().field("mode", "sound").field("seconds", "4");
+    for (const picture of pictures) form.attach("files", picture);
+    const response = await form.attach("track", wav);
+    assert.equal(response.status, 200, response.body.error?.message);
+    assert.equal(Buffer.from(response.body.data.content, "base64").toString("ascii", 8, 12), "WEBP");
+    assert.equal(Buffer.from(response.body.data.audio.content, "base64").toString("ascii", 0, 4), "OggS");
+  }
 
   const sequence = await post().field("mode", "animated").field("seconds", "3").field("fps", "10")
     .field("fit", "contain").field("loop", "repeat").field("itemSeconds", "[1,2]")

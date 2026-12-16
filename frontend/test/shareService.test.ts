@@ -1,6 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPublicShareUrl, shareResult } from "../src/services/shareService";
+import { isPublicShareUrl, shareResult, shareToWhatsApp, toShareFile } from "../src/services/shareService";
+
+test("WhatsApp entrega ambos archivos, respeta cancelación y ofrece descarga manual", async () => {
+  const files = [toShareFile(new Blob(["a"],{type:"image/webp"}),"a.webp"),toShareFile(new Blob(["b"],{type:"audio/ogg"}),"b.ogg")];
+  let downloads = 0;
+  const options = {files, download:()=>{downloads++;}, openChat:()=>false};
+  const canShare = (data: ShareData)=>data.files?.length===2;
+  const ok = await shareToWhatsApp(options,{shareNavigator:{canShare,share:async data=>assert.deepEqual(data.files,files)}});
+  assert.equal(ok.status,"shared");
+  const cancel = await shareToWhatsApp(options,{shareNavigator:{canShare,share:async()=>{throw new DOMException("","AbortError");}}});
+  assert.equal(cancel.status,"cancelled");
+  assert.equal(downloads,0);
+  assert.deepEqual(await shareToWhatsApp(options,{shareNavigator:{}}),{status:"fallback",downloaded:true,opened:false});
+  assert.equal(downloads,1);
+});
 import { downloadService } from "../src/services/downloadService";
 
 const fakeFile = { name: "resultado.webp", type: "image/webp", size: 12 } as File;
