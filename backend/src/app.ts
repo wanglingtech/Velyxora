@@ -43,14 +43,24 @@ export function createBackendApp(): Express {
   });
 
   // Security & Middleware
-  app.use(cors({
-    origin(origin, callback) {
-      if (!origin || ENV.CORS_ORIGINS.includes(origin.replace(/\/$/, ""))) return callback(null, true);
-      callback(new Error("Origen no permitido por CORS."));
-    },
+  const corsBaseOptions = {
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token', 'Idempotency-Key'],
+  };
+  app.use(cors((req, callback) => {
+    const origin = req.headers.origin?.replace(/\/$/, "");
+    if (!origin) return callback(null, { ...corsBaseOptions, origin: true });
+    let isSameOrigin = false;
+    try {
+      isSameOrigin = new URL(origin).host === req.headers.host;
+    } catch {
+      isSameOrigin = false;
+    }
+    if (isSameOrigin || ENV.CORS_ORIGINS.includes(origin)) {
+      return callback(null, { ...corsBaseOptions, origin: true });
+    }
+    callback(new Error("Origen no permitido por CORS."));
   }));
 
   // Rate limiting protects API and redirect endpoints. Pages and static assets

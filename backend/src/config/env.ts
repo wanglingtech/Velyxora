@@ -13,10 +13,13 @@ const resolveBackendPath = (
   configuredPath: string | undefined,
   fallback: string,
 ): string => {
-  const target = configuredPath || fallback;
-  return path.isAbsolute(target)
-    ? path.normalize(target)
-    : path.resolve(backendRoot, target);
+  if (!configuredPath) return path.resolve(backendRoot, fallback);
+  // Explicit relative paths in .env are resolved from the working directory
+  // (e.g. "backend/storage" from the repo root). Fallbacks without a value are
+  // resolved from backendRoot so both root and backend launches work.
+  return path.isAbsolute(configuredPath)
+    ? path.normalize(configuredPath)
+    : path.resolve(process.cwd(), configuredPath);
 };
 
 export type SessionCookieSameSite = Extract<CookieOptions["sameSite"], "lax" | "none">;
