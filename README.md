@@ -174,6 +174,7 @@ Requirements:
 - **npm** — the package manager used by this project
 - **PostgreSQL** for auth, persistence and server jobs
 - Optional native binaries for server tools: FFmpeg/FFprobe, LibreOffice, yt-dlp
+  (use a recent official yt-dlp release; distro packages may fail YouTube's JS challenges)
 
 The official flow is npm from the repository root. The root `package-lock.json`
 is the authoritative lockfile, installed with `npm ci` in CI and the Docker
@@ -222,6 +223,7 @@ Key variables (see the `.env.example` files for the authoritative list):
 | `FFMPEG_PATH` / `FFPROBE_PATH`  | FFmpeg/FFprobe executables.                          |
 | `LIBREOFFICE_PATH`              | LibreOffice `soffice` executable.                    |
 | `YT_DLP_PATH`                   | yt-dlp executable.                                   |
+| `YOUTUBE_ALLOW_UNVERIFIED_DEV`  | Local dev only: allow plain yt-dlp without PO token. |
 | `TRUST_PROXY`                   | Enable behind a reverse proxy (e.g. `true` on Railway). |
 
 Values shown are documentation only. Do not commit production secrets.
@@ -262,7 +264,9 @@ Binary requirements for server tools:
 - **FFmpeg/FFprobe:** install via your package manager and ensure it is on
   `PATH`, or set `FFMPEG_PATH`/`FFPROBE_PATH`.
 - **LibreOffice:** install `soffice` and set `LIBREOFFICE_PATH`.
-- **yt-dlp:** install the official binary and set `YT_DLP_PATH`.
+- **yt-dlp:** install the latest official binary and set `YT_DLP_PATH`. For
+  local YouTube downloads without a PO-token provider, set
+  `YOUTUBE_ALLOW_UNVERIFIED_DEV=true` in `.env` (refused in production).
 
 Without these binaries, the corresponding server tools report that the engine
 is unavailable rather than producing fabricated output.
