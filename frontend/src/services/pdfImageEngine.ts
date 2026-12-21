@@ -143,7 +143,7 @@ export const renderPdfToImages = async (
       await waitForPaint();
     }
   } finally {
-    await document.destroy().catch(() => undefined);
+    await document.loadingTask.destroy().catch(() => undefined);
   }
 
   return rendered;
