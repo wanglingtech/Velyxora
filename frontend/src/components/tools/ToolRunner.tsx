@@ -765,11 +765,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
 
   if (runnerKind === "cv-studio") {
     return (
-      <ToolWorkspace size="wide">
-        <React.Suspense fallback={<p>Cargando editor de CV…</p>}>
-          <CvStudio onBack={onBack}/>
-        </React.Suspense>
-      </ToolWorkspace>
+      <React.Suspense fallback={<p>Cargando editor de CV…</p>}>
+        <CvStudio onBack={onBack}/>
+      </React.Suspense>
     );
   }
 

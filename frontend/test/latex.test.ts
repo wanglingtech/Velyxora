@@ -8,6 +8,22 @@ import { PDFDocument, PDFDict, PDFHexString, PDFName } from 'pdf-lib';
 const photo = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==';
 const photoResource = { name: 'foto.jpg', data: photo, width: 400, height: 500 };
 
+test('LaTeX: interpreta márgenes y colores definidos por el autor sin modificar el original',async()=>{
+  const source=String.raw`\documentclass{article}
+\usepackage[margin=1in]{geometry}
+\definecolor{custom}{RGB}{33,90,180}
+\hypersetup{urlcolor=custom}
+\begin{document}
+\textcolor{custom}{Perfil} y \href{https://example.org}{Web}
+\end{document}`;
+  const project={...basic,source};
+  const result=await renderProject(project);
+  assert.equal(project.source,source);
+  assert.equal(result.pages[0][0].x,72);
+  assert.equal(result.pages[0][0].color,'#215ab4');
+  assert.equal(result.pages[0].find(b=>b.href)?.color,'#215ab4');
+});
+
 test('CV Studio: detecta código de Overleaf, conserva el orden, alinea columnas y exporta vínculos',async()=>{
   const source=String.raw`\documentclass[9pt,a4paper]{article}
 \usepackage[
