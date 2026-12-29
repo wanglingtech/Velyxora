@@ -11,13 +11,19 @@ import './WebStudio.css';
 
 const keys=Object.keys(names) as FileKey[];
 const tw=packages.find(p=>p.name==='Tailwind CSS')!.file;
-const snippets:Record<string,string>={
-  HTML5:'<!doctype html>\n<html lang="es"><head><meta charset="utf-8"></head><body>Hola</body></html>',
-  Flexbox:'.fila { display:flex; gap:1rem; align-items:center; }',
-  Grid:'.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }',
-  SVG:icon,Fetch:"fetch('/datos.json').then(r=>r.json()).then(console.log).catch(console.error);",
-  Tarjeta:'<article class="rounded-xl bg-indigo-600 text-white p-6">Tarjeta</article>',
-};
+const htmlBase='<!doctype html>\n<html lang="es"><head><meta charset="utf-8"></head><body>Hola</body></html>';
+const htmlCard='<article class="rounded-xl bg-indigo-600 text-white p-6">Tarjeta</article>';
+const cssFlex='.fila { display:flex; gap:1rem; align-items:center; }';
+const cssGrid='.grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }';
+const jsFetch="fetch('/datos.json').then(r=>r.json()).then(console.log).catch(console.error);";
+const snippets:{name:string;keys:FileKey[];text:(single:boolean)=>string}[] = [
+  {name:'HTML5',keys:['single'],text:()=>htmlBase},
+  {name:'Tarjeta',keys:['single','html'],text:()=>htmlCard},
+  {name:'SVG',keys:['single','html','svg'],text:()=>icon},
+  {name:'Flexbox',keys:['single','css'],text:single=>single?`<style>\n${cssFlex}\n</style>`:cssFlex},
+  {name:'Grid',keys:['single','css'],text:single=>single?`<style>\n${cssGrid}\n</style>`:cssGrid},
+  {name:'Fetch',keys:['single','js'],text:single=>single?`<script>\n${jsFetch}\n</script>`:jsFetch},
+];
 type Run={source:Source;libraries:string[];id:number};
 type Log={level:string;text:string;time:string};
 function hasDraft(){try{return !!localStorage.getItem(draftKey);}catch{return false;}}
@@ -42,6 +48,7 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
   const [stored,mark]=useState(hasDraft);
   const [persist,remember]=useState(false);
   const storage=useRef('[]');
+  const edited=useRef<'single'|'separate'|null>(null);
   const sequence=useRef(0);
   const frame=useRef<HTMLIFrameElement>(null);
   const port=useRef<MessagePort|null>(null);
@@ -54,10 +61,16 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
   const raw=JSON.stringify(project);
   const size=bytes(raw);
   const active=mode===0?'single':tab;
-  const svg=mode===0?splitDocument(files.single).svg:files.svg;
+  const svg=mode===0?(splitDocument(files.single).svg||files.svg):files.svg;
   function change(n:number,k:FileKey='html'){
+    if((n===0)!==(mode===0)){
+      if(edited.current==='single'&&n!==0){
+        setFiles(old=>({...old,...splitDocument(old.single)}));edited.current=null;
+      }else if(edited.current==='separate'&&n===0){
+        setFiles(old=>({...old,single:standalone(compile(old,false),[])}));edited.current=null;
+      }
+    }
     setMode(n);select(n===0?'single':k);drawer.current?.close();
-    if(layout!=='Ambos')dock('Código');
   }
   function save(){
     if(!persist&&hasDraft()&&!confirm('¿Reemplazar el borrador del navegador?'))return;
@@ -122,11 +135,15 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
     return ()=>{removeEventListener('message',connect);port.current?.close();port.current=null;};
   },[run]);
   function stop(){setAuto(false);setRun(null);}
-  function edit(k:FileKey,text:string){setFiles(old=>({...old,[k]:text}));}
+  function edit(k:FileKey,text:string){
+    edited.current=k==='single'?'single':'separate';
+    setFiles(old=>k==='single'?{...old,single:text,svg:splitDocument(text).svg}:{...old,[k]:text});
+  }
   function sync(){
     if(!confirm(`¿Reemplazar ${mode?'el documento único':'los archivos separados'} con la edición actual?`))return;
-    setFiles(mode?{...files,single:standalone(compile(files,false),[])}:splitDocument(files.single));
-    change(mode?0:1);
+    setFiles(mode?{...files,single:standalone(compile(files,false),[])}:{...files,...splitDocument(files.single)});
+    edited.current=null;
+    setMode(mode?0:1);select(mode?'single':'html');drawer.current?.close();
   }
   function format(){edit(active,files[active].replace(/[ \t]+$/gm,'').trimEnd()+'\n');}
   function insert(text:string){
@@ -151,30 +168,41 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
       setLibs(next);
     }catch(e){alert(String(e));}finally{loading(false);}
   }
-  function load(text:string,ext='json'){
+  async function load(text:string,ext='json'){
     try{
-      const data=ext==='json'?readStudio(text):ext==='html'||ext==='txt'?{files:splitDocument(text),mode:0}:{files:{...files,[ext]:text},mode:1};
+      const data=ext==='json'?readStudio(text):ext==='html'||ext==='txt'?{files:splitDocument(text),mode:0,libraries:[] as string[]}:{files:{...files,[ext]:text},mode:1,libraries:Object.keys(libs)};
       if(bytes(JSON.stringify(data.files))>draftLimit)throw Error('Máximo 1 MiB');
       if(files!==demo&&!confirm('¿Reemplazar la edición actual?'))return;
       stop();remember(false);storage.current='[]';log([]);setLibs({});
+      edited.current=data.mode===0?'single':'separate';
       setFiles(data.files);change(data.mode,['css','js','svg'].includes(ext)?ext as FileKey:'html');
-      tell('En pausa · revisa el código y reactiva las bibliotecas');
-    }catch(e){tell(String(e));}
+      let failed=0;
+      if(data.libraries.length){
+        loading(true);
+        const restored:Record<string,string>={};
+        await Promise.all(data.libraries.map(async file=>{
+          try{restored[file]=await getPackage(file,true);}catch{failed++;}
+        }));
+        setLibs(restored);loading(false);
+      }
+      tell(failed?'En pausa · alguna biblioteca no se pudo descargar':'En pausa · pulsa Ejecutar para ver el resultado');
+    }catch(e){loading(false);tell(String(e));}
   }
   async function download(type:string){
     try{
       const result=build();
-      const blob=type==='zip'?await projectZip(result.source,result.libraries,svg,project):
-        type==='html'?new Blob([standalone(result.source,result.libraries)],{type:'text/html'}):new Blob([raw],{type:'application/json'});
+      const fresh=edited.current==='separate'?{...project,files:{...files,single:standalone(compile(files,false),[])}}:project;
+      const blob=type==='zip'?await projectZip(result.source,result.libraries,svg,fresh):
+        type==='html'?new Blob([standalone(result.source,result.libraries)],{type:'text/html'}):new Blob([JSON.stringify(fresh)],{type:'application/json'});
       downloadService.downloadBlob(blob,'proyecto.'+type);
     }catch(e){tell(String(e));}
   }
   function template(i:number){
     if(!confirm('¿Sustituir el proyecto actual?'))return;
-    remember(false);storage.current='[]';setLibs({});setAuto(true);
-    const html=['',snippets.Tarjeta,'<div id="svgSlot"></div>',snippets.HTML5][i];
+    remember(false);storage.current='[]';setLibs({});setAuto(true);edited.current=null;
+    const html=['',htmlCard,'<div id="svgSlot"></div>',htmlBase][i];
     const next=i===0?demo:splitDocument(html);
-    if(i===2){next.svg=icon;next.js="document.querySelector('svg').onclick=e=>e.target.setAttribute('fill','coral');";}
+    if(i===2){next.svg=icon;next.js="document.querySelector('svg').onclick=e=>e.target.setAttribute('fill','coral');";next.single=standalone(compile(next,false),[]);}
     setFiles(next);change(i===2?3:0);
     if(i===1){loading(true);getPackage(tw,true).then(text=>setLibs({[tw]:text})).catch(e=>tell(String(e))).finally(()=>loading(false));}
   }
@@ -206,10 +234,10 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
       <label><input type="checkbox" checked={auto} onChange={()=>setAuto(!auto)}/>Automático</label>
       <button onClick={save}>Guardar</button>
       <button onClick={()=>window.open('/tools/web-studio?workspace=full','_blank','noopener,noreferrer')}>Nueva pestaña ↗</button>
-      <button aria-label="Pantalla completa" onClick={()=>document.fullscreenElement?document.exitFullscreen():root.current?.requestFullscreen()}><Maximize2 size={15}/></button>
+      <button aria-label="Pantalla completa" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{});else void root.current?.requestFullscreen().catch(()=>{});}}><Maximize2 size={15}/></button>
     </div>
     <div className="ws-bar">
-      {modes.map((m,i)=><button key={m} aria-pressed={i===mode} onClick={()=>change(i)}>{m}</button>)}
+      {modes.map((m,i)=><button key={m} aria-pressed={i===mode} onClick={()=>change(i,mode===i&&i!==0?tab:'html')}>{m}</button>)}
       <label><input type="checkbox" disabled={busy} checked={!!libs[tw]} onChange={()=>toggle(tw)}/>Tailwind CSS</label>
       <button onClick={format}>Formatear</button><button onClick={sync}>Sincronizar</button>
       <button onClick={()=>palette.current?.showModal()}>Comandos · Ctrl P</button>
@@ -218,7 +246,7 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
     <div className="ws-work">
       <div className="ws-pane" hidden={!['Ambos','Código'].includes(layout)} style={{flex:layout==='Ambos'?`0 0 ${width}%`:1}}>
         <div className="ws-bar">{tabs}<button aria-label="Buscar" onClick={find}><Search size={14}/></button><button aria-label="Copiar" onClick={async()=>tell(await copyText(files[active])?'Copiado':'No se pudo copiar')}><Copy size={14}/></button></div>
-        <div className="ws-bar ws-snips">Insertar {Object.entries(snippets).map(([name,s])=><button key={name} onClick={()=>insert(s)}>{name}</button>)}</div>
+        <div className="ws-bar ws-snips">Insertar {snippets.filter(s=>s.keys.includes(active)).map(s=><button key={s.name} onClick={()=>insert(s.text(active==='single'))}>{s.name}</button>)}</div>
         <div className="ws-edit" data-mode={mode}>
           {(mode===2?keys.slice(1):mode===3?['html','svg'] as FileKey[]:[active]).map(k=>{
             const lang=k==='js'||k==='css'?k:'html';
@@ -242,7 +270,8 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
           <button onClick={execute} aria-label="Recargar">↻</button>
         </div>
         <div className="ws-stage" hidden={pane!=='Vista previa'}>
-          {run?<iframe key={run.id} title="Resultado del prototipo" style={{width:device}} sandbox="allow-scripts" ref={frame} referrerPolicy="no-referrer"/>:'Ejecución detenida'}
+          {run?<iframe key={run.id} title="Resultado del prototipo" style={{width:device}} sandbox="allow-scripts" ref={frame} referrerPolicy="no-referrer"/>:
+            <div className="ws-paused"><strong>Vista previa en pausa</strong><p>El código está listo. Ejecuta para verlo o actualizarlo.</p><button className="ws-run" onClick={execute}><Play size={14}/>Ejecutar vista previa</button></div>}
         </div>
         {pane==='SVG Canvas'&&<>
           <button disabled={!svg} onClick={()=>edit(mode?'html':'single',insertSvg(mode?files.html:files.single,svg))}>Insertar SVG en HTML</button>
@@ -252,7 +281,7 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
           <div className="ws-bar">{['Todos','log','info','warn','error'].map(f=><button key={f} aria-pressed={filter===f} onClick={()=>setFilter(f)}>{f}</button>)}<button onClick={()=>log([])}>Limpiar</button></div>
           <div className="ws-log">{logs.length===0&&'La consola está vacía.'}{logs.map((l,i)=>(filter==='Todos'||l.level===filter)&&<p key={i} data-level={l.level}>{l.time} · {l.level} › {l.text}</p>)}</div>
           <form className="ws-bar" onSubmit={e=>{e.preventDefault();const input=e.currentTarget.elements.namedItem('expression') as HTMLInputElement;if(port.current){port.current.postMessage({expression:input.value});input.value='';}}}>
-            <input name="expression" placeholder="Expresión · document.title" required/><button disabled={!run}>Evaluar</button>
+            <input name="expression" placeholder="Expresión · document.title" required/><button type="submit" disabled={!run}>Evaluar</button>
           </form>
         </>}
       </div>
@@ -261,7 +290,7 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
       <button onClick={()=>libraries.current?.showModal()}>Bibliotecas · {Object.keys(libs).length}</button>
       <label>Importar<input className="sr-only" type="file" accept=".html,.css,.js,.svg,.txt,.json" onChange={async e=>{
         const f=e.target.files?.[0];e.target.value='';
-        if(f&&f.size<=draftLimit)load(await f.text(),f.name.split('.').pop()?.toLowerCase());else tell('Máximo 1 MiB');
+        if(f&&f.size<=draftLimit)void load(await f.text(),f.name.split('.').pop()?.toLowerCase());else tell('Máximo 1 MiB');
       }}/></label>
       <button onClick={()=>download('json')}>Guardar JSON</button><button onClick={()=>download('html')}>Descargar HTML</button><button className="ws-run" onClick={()=>download('zip')}>ZIP + Node.js</button>
       <span role="status">{notice}</span>
@@ -270,7 +299,7 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
     <dialog ref={drawer}>{close('Explorador')}{tabs}
       <h3>Plantillas</h3>{['Hola mundo','Tarjeta Tailwind','SVG interactivo','HTML básico'].map((s,i)=><button disabled={busy} key={s} onClick={()=>template(i)}>{s}</button>)}
       <h3>Borrador local</h3><p>Guardar activa el autoguardado durante esta sesión. Al volver, recupera el borrador aquí.</p>
-      <button disabled={!stored} onClick={()=>load(localStorage.getItem(draftKey)??'')}>Recuperar borrador</button>
+      <button disabled={!stored} onClick={()=>void load(localStorage.getItem(draftKey)??'')}>Recuperar borrador</button>
       <button disabled={!stored} onClick={()=>{if(confirm('¿Eliminar el borrador guardado?')){remember(false);localStorage.removeItem(draftKey);mark(false);tell('Borrador eliminado');}}}>Eliminar borrador</button>
     </dialog>
     <dialog ref={palette}>{close('Comandos y atajos')}<input placeholder="Buscar comando" value={query} onChange={e=>search(e.target.value)}/>
@@ -278,8 +307,8 @@ export default function WebStudio({onBack}:{onBack:()=>void}){
     </dialog>
     <dialog ref={libraries}>{close('Bibliotecas y CSS')}<p>Se descargan de jsDelivr y se ejecutan en la vista aislada. Activa solo código de confianza.</p>
       {packages.map(p=><label key={p.file}><input disabled={busy} type="checkbox" checked={!!libs[p.file]} onChange={()=>toggle(p.file)}/>{p.name}</label>)}
-      <form onSubmit={e=>{e.preventDefault();const field=e.currentTarget.elements.namedItem('url') as HTMLInputElement;const prefix='https://cdn.jsdelivr.net/npm/';if(field.value.startsWith(prefix))void toggle(field.value.slice(prefix.length));else alert('Usa '+prefix);}}>
-        <input name="url" type="url" required placeholder="https://cdn.jsdelivr.net/npm/paquete@1.0.0/app.js"/><button disabled={busy}>Añadir CDN</button>
+      <form onSubmit={e=>{e.preventDefault();const field=e.currentTarget.elements.namedItem('url') as HTMLInputElement;const prefix='https://cdn.jsdelivr.net/npm/';if(field.value.startsWith(prefix)){const file=field.value.slice(prefix.length);field.value='';void toggle(file);}else alert('Usa '+prefix);}}>
+        <input name="url" type="url" required placeholder="https://cdn.jsdelivr.net/npm/paquete@1.0.0/app.js"/><button type="submit" disabled={busy}>Añadir CDN</button>
       </form>
       {Object.keys(libs).filter(f=>!packages.some(p=>p.file===f)).map(f=><button key={f} onClick={()=>toggle(f)}>× {f}</button>)}
     </dialog>

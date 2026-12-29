@@ -48,7 +48,11 @@
 .ws-log [data-level=error]{color:var(--danger)}
 .ws-log [data-level=warn]{color:var(--warning)}
 .ws form input{flex:1}
-.ws nav{justify-content:center}
+.ws nav{display:none;justify-content:center}
+.ws .ws-paused{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:100%;min-height:190px;text-align:center;background:var(--bg-main)}
+.ws .ws-paused strong{font-size:16px;margin:0}
+.ws .ws-paused p{color:var(--text-muted)}
+.ws .ws-paused button{flex:none}
 .ws dialog{
   margin:0;width:min(390px,95vw);max-height:100dvh;height:100dvh;
   padding:14px;gap:8px;background:var(--surface);border-right:var(--line);
@@ -66,5 +70,5 @@
   .ws .ws-bar{padding:4px;gap:4px;font-size:11px}
   .ws .ws-bar :is(button,label){padding:5px 7px}
   .ws-edit[data-mode="2"],.ws-edit[data-mode="3"]{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:250px;overflow:auto}
-  .ws nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  .ws nav{display:flex;padding-bottom:max(6px,env(safe-area-inset-bottom))}
 }

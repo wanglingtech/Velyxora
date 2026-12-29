@@ -15,11 +15,13 @@ export function insertSvg(html:string,svg:string){
 export function splitDocument(single:string):Files{
   const css:string[]=[],js:string[]=[];
   let svg='';
-  const html=single.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>|<style\s*>([\s\S]*?)<\/style>|<svg\b[^>]*>[\s\S]*?<\/svg>/gi,
+  const html=single.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>|<style\b[^>]*>([\s\S]*?)<\/style>|<svg\b[^>]*>[\s\S]*?<\/svg>/gi,
     (tag,attrs,script,style)=>{
       if(style!==undefined){css.push(style);return '';}
       if(script!==undefined){
-        if(attrs.trim()&&!/^\s*type=["']text\/javascript["']\s*$/i.test(attrs))return tag;
+        const type=/\btype\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1]?.toLowerCase();
+        const isJs=!type||['module','text/javascript','application/javascript'].includes(type);
+        if(!isJs)return tag;
         js.push(script);return '';
       }
       if(svg)return tag;
@@ -38,6 +40,7 @@ export function readStudio(raw:string){
   const parts=parseSource(JSON.stringify(data?.files??data));
   const {single=standalone(parts,[]),svg=''}=data.files??{};
   if(typeof single!=='string'||typeof svg!=='string')throw Error('Proyecto no válido');
+  if(data.libraries!==undefined&&(!Array.isArray(data.libraries)||!data.libraries.every((f:unknown)=>typeof f==='string')))throw Error('Bibliotecas no válidas');
   const mode=['single','multi','grid','html-svg'].indexOf(data.workspaceMode);
-  return {files:{...parts,single,svg},mode:mode<0?1:mode};
+  return {files:{...parts,single,svg},mode:mode<0?1:mode,libraries:(data.libraries??[]) as string[]};
 }

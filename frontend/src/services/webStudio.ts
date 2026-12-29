@@ -81,6 +81,12 @@ export async function getPackage(file:string,download:boolean) {
     source+=decoder.decode(value,{stream:true});
   }
   source+=decoder.decode();
+  if(file.endsWith('.css')){
+    source=source.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi,(match,quote,path)=>{
+      if(/^(?:data:|https?:|\/\/|#)/i.test(path.trim()))return match;
+      try{return `url(${quote}${new URL(path.trim(),url).href}${quote})`;}catch{return match;}
+    });
+  }
   if (!hit && cache) await cache.put(url,new Response(source));
   return source;
 }

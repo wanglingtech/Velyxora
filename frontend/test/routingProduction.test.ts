@@ -19,7 +19,9 @@ test('Vercel sirve archivos existentes antes del fallback SPA', async () => {
   assert.equal(preview.dest, '/studio/frame.html');
   assert.match(preview.headers['Content-Security-Policy'], /sandbox allow-scripts;/);
   assert.match(preview.headers['Content-Security-Policy'], /script-src 'self' 'unsafe-inline'/);
-  assert.doesNotMatch(preview.headers['Content-Security-Policy'], /allow-same-origin/);
+  assert.match(preview.headers['Content-Security-Policy'], /style-src 'self' 'unsafe-inline' https:/);
+  assert.match(preview.headers['Content-Security-Policy'], /img-src data: blob: https:/);
+  assert.doesNotMatch(preview.headers['Content-Security-Policy'], /allow-same-origin|connect-src|frame-src/);
   assert.equal(svgPreview.dest, '/svg-studio/frame.html');
   assert.match(svgPreview.headers['Content-Security-Policy'], /sandbox allow-scripts;/);
   assert.match(svgPreview.headers['Content-Security-Policy'], /script-src 'self' 'unsafe-inline'/);
@@ -40,6 +42,8 @@ test('la vista aislada mantiene HTML, CSS y JavaScript en archivos separados', a
   const js = await readFile('frontend/public/studio/frame.js', 'utf8');
   const css = await readFile('frontend/public/studio/frame.css', 'utf8');
   assert.match(js, /MessageChannel/);
+  assert.match(js, /DOMContentLoaded/);
+  assert.match(js, /querySelectorAll\('script'\)/);
   assert.doesNotMatch(js, /document\.write/);
   assert.match(css, /margin:\s*0/);
   const studio = await readFile('frontend/src/components/tools/subtools/WebStudio.tsx', 'utf8');
