@@ -763,6 +763,16 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     setTextOutput(res);
   };
 
+  if (runnerKind === "cv-studio") {
+    return (
+      <ToolWorkspace size="wide">
+        <React.Suspense fallback={<p>Cargando editor de CV…</p>}>
+          <CvStudio onBack={onBack}/>
+        </React.Suspense>
+      </ToolWorkspace>
+    );
+  }
+
   return (
     <ToolWorkspace size={wideWorkspace ? "wide" : "default"}>
       {/* Top Header */}
@@ -846,7 +856,6 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           {runnerKind === "svg-studio" && <React.Suspense fallback={<p>Cargando editor SVG…</p>}><SvgStudio/></React.Suspense>}
           {runnerKind === "sql-diagram" && <React.Suspense fallback={<p>Cargando editor SQL.</p>}><SqlDiagramStudio/></React.Suspense>}
           {runnerKind === "uml-studio" && <React.Suspense fallback={<p>Cargando editor UML…</p>}><UmlStudio/></React.Suspense>}
-          {runnerKind === "cv-studio" && <React.Suspense fallback={<p>Cargando editor de CV…</p>}><CvStudio/></React.Suspense>}
           {runnerKind === "data-code" && <DataAndCodeTools tool={tool} />}
 
           {/* ==================== UTILITIES TOOLS ==================== */}

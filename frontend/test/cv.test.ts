@@ -1,6 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { PDFDocument, PDFDict, PDFHexString, PDFName } from 'pdf-lib';
 import { compose,initial,parseProject,templates } from '../src/services/cv';
+
+test('CV: cada fragmento de un enlace largo conserva su destino en el PDF',async()=>{
+  const href='https://example.org/portfolio?q=uno&lang=es';
+  const source=`Texto [${'mi proyecto '.repeat(20)}](${href}) final\n@pagina\n@skill Idiomas :: Español`;
+  const result=await compose({...initial,source});
+  assert.deepEqual(result.issues,[]);
+  assert.equal(result.pages.length,2);
+  const links=result.pages[0].filter(b=>b.href===href);
+  assert.ok(links.length>1);
+  const doc=await PDFDocument.load(await (await result.save()).arrayBuffer());
+  const annotations=doc.getPage(0).node.Annots()!;
+  assert.equal(annotations.size(),links.length);
+  links.forEach((_,i)=>{
+    const annotation=annotations.lookup(i,PDFDict);
+    const action=annotation.lookup(PDFName.of('A'),PDFDict);
+    assert.equal(action.lookup(PDFName.of('URI'),PDFHexString).decodeText(),href);
+  });
+});
+
+test('CV: un destino ejecutable no produce enlaces',async()=>{
+  const result=await compose({...initial,source:'[texto](javascript:alert(1))'});
+  assert.equal(result.issues.length,1);
+  assert.ok(result.pages.flat().every(b=>!b.href));
+});
 
 test('CV: plantillas, saltos y PDF',async()=>{
   for(const theme of templates.keys()){

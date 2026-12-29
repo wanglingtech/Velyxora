@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { basicSetup } from "codemirror";
-import { EditorView, keymap } from "@codemirror/view";
+import { Decoration, EditorView, keymap, MatchDecorator, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import { indentWithTab } from "@codemirror/commands";
 import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
@@ -8,7 +8,16 @@ import { javascript } from "@codemirror/lang-javascript";
 import { oneDark } from "@codemirror/theme-one-dark";
 import { lintGutter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 
-export type CodeEditorLanguage = "html" | "css" | "js" | "text";
+export type CodeEditorLanguage = "html" | "css" | "js" | "text" | "cv";
+
+const cvTokens = new MatchDecorator({
+  regexp: /^#{1,3} .+|^@\w+|^- |\[[^\]]+\]\([^)]+\)|\*\*.+?\*\*|^ *%.*|\\[a-zA-Z]+\*?|[{}]/g,
+  decoration: ([token]) => Decoration.mark({
+    class: token.trimStart().startsWith("%") ? "cv-comment" : token.startsWith("\\") ? "cv-job" :
+      token.startsWith("###") ? "cv-job" : token.startsWith("@") ? "cv-meta" :
+      token.startsWith("-") ? "cv-bullet" : "cv-heading",
+  }),
+});
 
 export interface CodeEditorIssue {
   line?: number;
@@ -24,6 +33,11 @@ export interface CodeEditorJump {
 }
 
 const languages = {
+  cv: () => ViewPlugin.fromClass(class {
+    decorations;
+    constructor(view: EditorView) { this.decorations = cvTokens.createDeco(view); }
+    update(change: ViewUpdate) { this.decorations = cvTokens.updateDeco(change, this.decorations); }
+  }, { decorations: plugin => plugin.decorations }),
   html: () => html(),
   css: () => css(),
   js: () => javascript(),
@@ -72,6 +86,8 @@ export function CodeEditor({
   issues = [],
   jump = null,
   lineWrapping = true,
+  editorRef,
+  onCursor,
   className = "h-full min-w-0 overflow-hidden",
 }: {
   value: string;
@@ -81,6 +97,8 @@ export function CodeEditor({
   issues?: CodeEditorIssue[];
   jump?: CodeEditorJump | null;
   lineWrapping?: boolean;
+  editorRef?: React.MutableRefObject<EditorView | null>;
+  onCursor?: (position: string) => void;
   className?: string;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -88,6 +106,8 @@ export function CodeEditor({
   const current = useRef<EditorView | null>(null);
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
+  const cursorRef = useRef(onCursor);
+  cursorRef.current = onCursor;
   const ariaRef = useRef(ariaLabel);
   ariaRef.current = ariaLabel;
 
@@ -114,15 +134,22 @@ export function CodeEditor({
         }),
         EditorView.updateListener.of((change) => {
           if (change.docChanged) changeRef.current(change.state.doc.toString());
+          if (cursorRef.current && (change.selectionSet || change.docChanged)) {
+            const pos = change.state.selection.main.head;
+            const line = change.state.doc.lineAt(pos);
+            cursorRef.current(`Lín. ${line.number}, col. ${pos - line.from + 1}`);
+          }
         }),
       ],
     });
     current.current = view;
+    if (editorRef) editorRef.current = view;
     return () => {
+      if (editorRef) editorRef.current = null;
       current.current = null;
       view.destroy();
     };
-  }, [language, lineWrapping]);
+  }, [language, lineWrapping, editorRef]);
 
   useEffect(() => {
     const view = current.current;
