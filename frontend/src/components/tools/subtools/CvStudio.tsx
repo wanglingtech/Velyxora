@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {CodeEditor,type CodeEditorJump} from '../../common/CodeEditor';
-import {compose,initial,parseProject,templates,type Project} from '../../../services/cv';
+import {compose,initial,parseProject,safeLink,templates,type Project} from '../../../services/cv';
+import type {EditorView} from '@codemirror/view';
+import './CvStudio.css';
 import {downloadService} from '../../../services/downloadService';
 import {workspaceButton as btn} from '../workspace/workspaceStyles';
 import {useScrollLock} from '../../../hooks/useModalBehavior';
@@ -25,14 +27,22 @@ async function photo(file:File){
 }
 type Result=Awaited<ReturnType<typeof compose>>;
 const field='min-w-0 rounded-lg bg-slate-800 px-2 py-2 text-white';
-export default function CvStudio({standalone=false}:{standalone?:boolean}){
+export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;onBack?:()=>void}){
   const [p,set]=useState<Project>(read);
   const [layout,render]=useState<{project:Project;result:Result}>();
   const [error,fail]=useState('');
   const [notice,tell]=useState('');
   const [full,expand]=useState(false);
   const [conflict,warn]=useState(false);
-  const [mode,view]=useState(0);
+  const [mode,view]=useState(()=>window.innerWidth<700?2:0);
+  const [cursor,position]=useState('Lín. 1, col. 1');
+  const [split,resize]=useState(46);
+  const editor=useRef<EditorView|null>(null);
+  const search=useRef<HTMLInputElement>(null);
+  const guide=useRef<HTMLDialogElement>(null);
+  const link=useRef<HTMLDialogElement>(null);
+  const [label,setLabel]=useState('');
+  const [url,setUrl]=useState('');
   const [zoom,scale]=useState(100);
   const [jump,go]=useState<CodeEditorJump|null>(null);
   const [busy,upload]=useState(false);
@@ -43,7 +53,16 @@ export default function CvStudio({standalone=false}:{standalone?:boolean}){
   const large=standalone||full;
   useScrollLock(full);
   useEffect(()=>{
-    const exit=(e:KeyboardEvent)=>{if(e.key==='Escape')expand(false);};
+    function handle(e:KeyboardEvent){
+      if(guide.current?.open||link.current?.open||!(e.ctrlKey||e.metaKey))return;
+      if(e.key.toLowerCase()==='k'){e.preventDefault();search.current?.focus();}
+      if(e.key.toLowerCase()==='s'){e.preventDefault();if(!conflict)save(p);}
+    }
+    document.addEventListener('keydown',handle);
+    return ()=>document.removeEventListener('keydown',handle);
+  },[p,conflict]);
+  useEffect(()=>{
+    const exit=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!guide.current?.open&&!link.current?.open)expand(false);};
     const sync=()=>expand(document.fullscreenElement===root.current);
     const changed=(e:StorageEvent)=>{if(e.key===key)warn(true);};
     window.addEventListener('storage',changed);document.addEventListener('fullscreenchange',sync);
@@ -74,11 +93,26 @@ export default function CvStudio({standalone=false}:{standalone?:boolean}){
     if(mode===2)view(0);
     go({line,nonce:Date.now()});
   }
-  function add(text:string){
-    const source=p.source.trimEnd();
-    const line=source?source.split('\n').length+2:1;
-    update({...p,source:(source?source+'\n\n':'')+text});
-    jumpTo(line);
+  function add(text:string,inline=false){
+    const cm=editor.current;
+    if(!cm)return;
+    const {from,to}=cm.state.selection.main;
+    const end=cm.state.doc.lineAt(to).to;
+    const start=inline?from:end;
+    const insert=inline?text:(cm.state.doc.lineAt(end).length?'\n':'')+text;
+    cm.dispatch({changes:{from:start,to:inline?to:end,insert},selection:{anchor:start+insert.length},scrollIntoView:true});
+    cm.focus();
+  }
+  function find(){
+    const cm=editor.current;
+    const query=search.current?.value.trim().toLowerCase();
+    if(!cm||!query)return;
+    const text=p.source.toLowerCase();
+    let at=text.indexOf(query,cm.state.selection.main.to);
+    if(at<0)at=text.indexOf(query);
+    if(at<0){tell('Sin coincidencias');return;}
+    if(mode===2)view(1);
+    requestAnimationFrame(()=>cm.dispatch({selection:{anchor:at,head:at+query.length},scrollIntoView:true}));
   }
   async function open(file:File,image:boolean){
     upload(true);
@@ -117,9 +151,16 @@ export default function CvStudio({standalone=false}:{standalone?:boolean}){
     try{await root.current!.requestFullscreen();}catch{expand(true);}
   }
   const lines=p.source.split('\n');
-  const content=<section ref={root} className={`min-w-0 space-y-2 text-sm text-slate-200 ${large?'fixed inset-0 z-[150] h-dvh overflow-auto bg-[#090e19] p-3':''}`}>
-    <div className="flex flex-wrap items-center gap-2">
-      <strong className="mr-1 text-indigo-300">CV Studio</strong>
+  const content=<section ref={root} className={`vx-cv ${large?'cv-full':''}`}>
+    <header className="cv-row">
+      {onBack&&<button aria-label="Regresar" title="Regresar" onClick={onBack}>←</button>}
+      <button aria-label="Guía y atajos" onClick={()=>guide.current?.showModal()}>☰</button>
+      <strong>vely<span>xora</span> · CV Studio</strong>
+      <input ref={search} type="search" placeholder="Buscar en el CV · Ctrl K" aria-label="Buscar en el CV" onKeyDown={e=>{if(e.key==='Enter')find();}}/>
+      <button onClick={find} aria-label="Buscar siguiente">Buscar</button>
+      <button disabled={conflict} onClick={()=>save(p)}>Guardar</button>
+    </header>
+    <div className="cv-row cv-actions">
       <select className={field} aria-label="Plantilla" value={p.theme} onChange={e=>update({...p,theme:+e.target.value})}>
         {templates.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}
       </select>
@@ -129,34 +170,39 @@ export default function CvStudio({standalone=false}:{standalone?:boolean}){
       <button className={btn.ghost} onClick={()=>{if(confirm('¿Reemplazar el borrador por el ejemplo?'))update(initial);}}>Ejemplo</button>
       <button className={btn.ghost} onClick={()=>{if(confirm('¿Vaciar el proyecto?'))update({...initial,source:''});}}>Nuevo</button>
       {picker(false)}
-      <button className={btn.secondary} onClick={()=>downloadService.downloadBlob(new Blob([JSON.stringify(p)],{type:'application/json'}),'curriculum.cv.json')}>Guardar proyecto</button>
+      <button className={btn.secondary} onClick={()=>downloadService.downloadBlob(new Blob([JSON.stringify(p)],{type:'application/json'}),'curriculum.cv.json')}>Exportar .json</button>
+    </div>
+    <nav className="cv-row cv-modes" aria-label="Vista del CV">
+      {['Ambos','Editor','Vista previa'].map((name,i)=><button key={name} aria-pressed={mode===i} onClick={()=>view(i)}>{name}</button>)}
+      <div className="grow"/>
       <button className={btn.primary} disabled={!result||!!result.issues.length||!p.source.trim()} onClick={async()=>{
         if(result)downloadService.downloadBlob(await result.save(),'curriculum.pdf');
       }}>Descargar PDF</button>
-    </div>
+    </nav>
     {conflict&&<div className="bg-amber-900/30 p-2">Otra pestaña modificó el borrador. Guardado en pausa.
       <button className={btn.secondary} onClick={()=>{set(read());warn(false);}}>Cargar cambios</button>
       <button className={btn.ghost} onClick={()=>{if(confirm('¿Sobrescribir el otro borrador?')&&save(p))warn(false);}}>Conservar este</button>
     </div>}
-    <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-950 p-1">
-      {['Dividir','Código','Vista previa'].map((name,i)=><button key={name} aria-pressed={mode===i} className={mode===i?btn.secondary:btn.ghost} onClick={()=>view(i)}>{name}</button>)}
-      <span className="ml-auto">{layout?.result.pages.length??0} pág.</span>
-      <button className={btn.ghost} aria-label="Alejar" onClick={()=>scale(Math.max(50,zoom-10))}>−</button>
-      <button className={btn.ghost} onClick={()=>scale(100)}>{zoom} %</button>
-      <button className={btn.ghost} aria-label="Acercar" onClick={()=>scale(Math.min(200,zoom+10))}>+</button>
-    </div>
-    <div className={`grid min-w-0 gap-2 ${mode===0?'lg:grid-cols-[minmax(0,43%)_minmax(0,1fr)]':''}`}>
-      {mode!==2&&<fieldset disabled={busy} className="min-w-0 space-y-2 rounded-xl border border-white/10 bg-slate-950 p-2">
-        <div className="flex flex-wrap gap-1">
+    <div className="cv-work">
+      <fieldset hidden={mode===2} disabled={busy} className="cv-pane" style={{flexBasis:mode===0?`${split}%`:'100%'}}>
+        <div className="cv-row cv-quick">
           <select className={`${field} max-w-full`} aria-label="Ir a sección" value="" onChange={e=>jumpTo(+e.target.value)}>
             <option disabled value="">Ir a sección</option>
             {lines.map((s,i)=>s.startsWith('#')||s==='---'?<option key={i} value={i+1}>{i+1} · {s}</option>:null)}
           </select>
           <button className={btn.ghost} onClick={()=>add('## Nueva sección\nDescripción')}>+ Sección</button>
-          <button className={btn.ghost} onClick={()=>add('---\n## Nueva página')}>+ Página</button>
+          <button onClick={()=>{
+            const selection=editor.current?.state.selection.main;
+            setLabel(selection?p.source.slice(selection.from,selection.to):'');
+            setUrl('');link.current?.showModal();
+          }}>+ Enlace</button>
+          <button onClick={()=>add('### Cargo | Empresa | Fecha\n- Logro')}>+ Experiencia</button>
+          <button onClick={()=>add('- Nueva viñeta')}>+ Viñeta</button>
+          <button onClick={()=>add('@skill Categoría :: Detalle')}>+ Skill</button>
+          <button onClick={()=>add('@pagina\n## Nueva página')}>+ Página</button>
           {picker(true)}
         </div>
-        {Object.entries(p.images).map(([id,url])=><div key={id} className="flex flex-wrap items-center gap-2">
+        {!!Object.keys(p.images).length&&<div className="cv-row">{Object.entries(p.images).map(([id,url])=><div key={id} className="flex items-center gap-2">
           <img src={url} alt={id} className="h-10 w-10 rounded object-contain"/>
           <button className={btn.secondary} onClick={()=>add('@'+id)}>Insertar @{id}</button>
           <button className={btn.ghost} onClick={()=>{
@@ -164,27 +210,81 @@ export default function CvStudio({standalone=false}:{standalone?:boolean}){
             const images={...p.images};delete images[id];
             update({...p,images,source:lines.filter(s=>s.trim()!=='@'+id).join('\n')});
           }}>Quitar</button>
-        </div>)}
-        <p className="text-xs text-slate-400"># Nombre · ## Sección · ### Cargo · - Viñeta · --- Salto de página · @foto1 Imagen. Escribe cada instrucción en su propia línea.</p>
-        <div className={`${large?'h-[60dvh]':'h-[48dvh]'} ${busy?'pointer-events-none':''}`}>
-          <CodeEditor ariaLabel="Código del CV" value={p.source} onChange={source=>update({...p,source})} jump={jump}
+        </div>)}</div>}
+        <div className={`min-h-0 flex-1 ${busy?'pointer-events-none':''}`}>
+          <CodeEditor language="cv" editorRef={editor} onCursor={position} ariaLabel="Código del CV" value={p.source} onChange={source=>update({...p,source})} jump={jump}
             issues={result?.issues.slice(0,30).map(v=>({...v,severity:'error' as const}))}/>
         </div>
-      </fieldset>}
-      {mode!==1&&<div ref={preview} className={`min-w-0 overflow-auto rounded-xl bg-slate-800 p-2 ${large?'h-[78dvh]':'h-[68dvh]'}`}>
+        <small>{cursor} · {p.source.match(/\S+/g)?.length??0} palabras</small>
+      </fieldset>
+      {mode===0&&<button className="cv-divider" aria-label="Ajustar paneles" onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+        onPointerMove={e=>{
+          if(!e.currentTarget.hasPointerCapture(e.pointerId))return;
+          const rect=e.currentTarget.parentElement!.getBoundingClientRect();
+          resize(Math.max(28,Math.min(72,100*(e.clientX-rect.left)/rect.width)));
+        }} onKeyDown={e=>{
+          if(e.key==='ArrowRight'||e.key==='ArrowLeft')resize(Math.max(28,Math.min(72,split+(e.key==='ArrowRight'?2:-2))));
+        }}/>}
+      {mode!==1&&<div className="cv-pane flex-1">
+        <div className="cv-row">
+          <strong>● Vista en vivo · A4</strong>
+          <select aria-label="Ir a página" value="" onChange={e=>preview.current?.children[+e.target.value]?.scrollIntoView({block:'nearest'})}>
+            <option disabled value="">{layout?.result.pages.length??0} pág.</option>
+            {layout?.result.pages.map((_,i)=><option key={i} value={i}>Página {i+1}</option>)}
+          </select>
+          <button aria-label="Alejar" onClick={()=>scale(Math.max(50,zoom-10))}>−</button>
+          <button onClick={()=>scale(100)}>{zoom}%</button>
+          <button aria-label="Acercar" onClick={()=>scale(Math.min(250,zoom+10))}>+</button>
+          <button onClick={()=>scale(100)}>Ajustar</button>
+        </div>
+        <div ref={preview} className="cv-canvas">
         {layout?.result.pages.map((page,i)=><div key={i} className="mx-auto mb-4" style={{width:`${zoom}%`,maxWidth:8*zoom}}>
           <button className={btn.ghost} onClick={()=>jumpTo(page[0]?.line??lines.length)}>Página {i+1} · editar</button>
           <svg viewBox="0 0 595 842" className="block w-full bg-white shadow-lg" aria-label={`Página ${i+1}`} fontFamily={t.serif?'Times New Roman, serif':'Arial, sans-serif'}>
             <rect width={t.band} height="842" fill={t.color}/>
             {page.map((b,j)=>b.image?<image key={j} href={layout.project.images[b.image]} x={b.x} y={b.y} width={b.width} height={b.height}/>:
-              <text key={j} x={b.x} y={b.y} fill={b.color} fontSize={b.height} fontWeight={b.bold?700:400} textLength={b.width} lengthAdjust="spacingAndGlyphs"
+              b.href?<a key={j} href={b.href} target="_blank" rel="noopener noreferrer">
+                <text x={b.x} y={b.y} fill={b.color} fontSize={b.height} fontWeight={b.bold?700:400} textDecoration="underline" textLength={b.width} lengthAdjust="spacingAndGlyphs">{b.text}</text>
+              </a>:<text key={j} x={b.x} y={b.y} fill={b.color} fontSize={b.height} fontWeight={b.bold?700:400} textLength={b.width} lengthAdjust="spacingAndGlyphs"
                 className="cursor-pointer" onClick={()=>jumpTo(b.line)}>{b.text}</text>)}
           </svg>
         </div>)}
+        </div>
       </div>}
     </div>
-    <p role="status" className="text-xs text-slate-300">{error||notice||'Edición local · pulsa el texto de la vista previa para ir a su línea.'}</p>
+    <footer>
+    <p role="status">{error||notice||'Edición local · pulsa el texto de la vista previa para ir a su línea.'}</p>
     {result?.issues.slice(0,15).map(v=><button key={v.line+v.message} className="block text-left text-rose-300" onClick={()=>jumpTo(v.line)}>Línea {v.line}: {v.message}</button>)}
+    </footer>
+    <dialog ref={link} aria-label="Insertar enlace">
+      <form onSubmit={e=>{
+        e.preventDefault();
+        const target=safeLink(url);
+        if(!target)return;
+        link.current?.close();
+        add(`[${label}](${target.replaceAll('(','%28').replaceAll(')','%29')})`,true);
+      }}>
+        <h2>Insertar enlace</h2>
+        <label>Texto visible<input required value={label} onChange={e=>setLabel(e.target.value)}/></label>
+        <label>Destino<input required placeholder="https://ejemplo.com" value={url} onChange={e=>setUrl(e.target.value.trim())}/></label>
+        <p>Usa https://, http://, mailto: o tel:.</p>
+        <button type="button" onClick={()=>link.current?.close()}>Cancelar</button>
+        <button disabled={!label.trim()||label.includes(']')||label.includes('\n')||!safeLink(url)}>Insertar</button>
+      </form>
+    </dialog>
+    <dialog ref={guide} className="cv-guide" aria-label="Guía de CV Studio">
+      <button onClick={()=>guide.current?.close()}>Cerrar ×</button>
+      <h2>Guía de CV Studio</h2>
+      <p>Escribe cada instrucción en su propia línea. El contenido se distribuye automáticamente en hojas A4.</p>
+      {['# Nombre','### Cargo','@meta Especialidades','@contacto Ciudad | Correo','## Sección','### Puesto | Empresa | Fecha','- Viñeta','@skill Categoría :: Detalle','@foto1','@pagina','**Negrita**','[Portafolio](https://ejemplo.com)'].map(item=><code key={item}>{item}</code>)}
+      <p>Selecciona palabras y pulsa + Enlace. Para incluir una foto, súbela y pulsa Insertar.</p>
+      <p>Ctrl/⌘ K · Buscar<br/>Enter · Siguiente coincidencia<br/>Ctrl/⌘ S · Guardar borrador<br/>Esc · Cerrar</p>
+      <button onClick={async()=>{
+        try{await navigator.clipboard.writeText(p.source);tell('Código copiado');}
+        catch{tell('No se pudo copiar el código');}
+        guide.current?.close();
+      }}>Copiar código</button>
+    </dialog>
   </section>;
   return full&&!document.fullscreenElement?createPortal(content,document.body):content;
 }

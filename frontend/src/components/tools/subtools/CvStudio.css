@@ -1,0 +1,115 @@
+.vx-cv {
+  --edge: #6ee7b72b;
+  --mint: #44dfae;
+  display: flex;
+  flex-direction: column;
+  height: 82dvh;
+  min-width: 0;
+  overflow: hidden;
+  background: #07130f;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  color: #d8f2e8;
+  font: 13px/1.45 Inter, system-ui, sans-serif;
+  color-scheme: dark;
+  container-type: inline-size;
+}
+.vx-cv.cv-full {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  height: 100dvh;
+  border-radius: 0;
+}
+.vx-cv .cv-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: #081a14;
+  border-bottom: 1px solid var(--edge);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  white-space: nowrap;
+}
+.vx-cv .cv-row > * { flex-shrink: 0; }
+.vx-cv .cv-row strong { color: var(--mint); margin-right: auto; }
+.vx-cv header strong { font-size: 16px; color: white; }
+.vx-cv header span, .vx-cv .cv-quick button { color: var(--mint); }
+.vx-cv .cv-actions, .vx-cv .cv-quick { background: #0c241c; }
+.vx-cv .cv-actions select { margin-right: auto; }
+.vx-cv :is(button,select,input:not([type=file]),.cv-row label,.cv-row a) {
+  background: #123126;
+  color: #d8f2e8;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  font: 550 12px/1.4 Inter, system-ui, sans-serif;
+  padding: 6px 10px;
+  cursor: pointer;
+  min-height: 31px;
+}
+.vx-cv input:not([type=file]) { cursor: text; width: min(32vw,420px); }
+.vx-cv :is(button,select,label,a):hover { border-color: var(--mint); }
+.vx-cv button:disabled { opacity: .55; cursor: default; }
+.vx-cv button[aria-pressed=true] { background: #096047; border-color: #34d399; color: white; }
+.vx-cv .cv-modes button:last-child { background: linear-gradient(130deg,#f43f5e,#cf1541); color: white; font-weight: 700; }
+.vx-cv .cv-work,.vx-cv .cv-pane { display: flex; min-height: 0; min-width: 0; }
+.vx-cv .cv-work { flex: 1; }
+.vx-cv .cv-pane { flex-direction: column; overflow: hidden; }
+.vx-cv [hidden] { display: none; }
+.vx-cv .cv-quick select { max-width: 125px; }
+.vx-cv .cv-divider {
+  flex: 0 0 6px;
+  padding: 0;
+  border: none;
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 0;
+}
+.vx-cv .cv-divider:hover,.vx-cv .cv-divider:focus-visible { background: var(--mint); }
+.vx-cv .cm-editor { background: #091712; color: #c7e5d8; }
+.vx-cv .cm-editor .cm-gutters { background: #06110d; color: #749b8a; }
+.vx-cv .cm-editor .cm-activeLine,.vx-cv .cm-editor .cm-activeLineGutter { background: #123126; }
+.vx-cv .cm-editor .cm-cursor { border-left-color: var(--mint); }
+.vx-cv .cv-heading { color: var(--mint); font-weight: 700; }
+.vx-cv .cv-job { color: #93c5fd; }
+.vx-cv .cv-meta { color: #fbbf24; }
+.vx-cv .cv-bullet { color: #f472b6; }
+.vx-cv .cv-canvas {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 18px 18px;
+  background: radial-gradient(#6ee7b71c 1px, transparent 1px) 0 0 / 20px 20px;
+}
+.vx-cv .cv-canvas button { background: transparent; border: none; color: #99baad; }
+.vx-cv .cv-canvas svg { box-shadow: 0 12px 28px #0007; }
+.vx-cv footer,.vx-cv small { padding: 5px 12px; color: #a3c6b7; font-size: 11px; border-top: 1px solid var(--edge); }
+.vx-cv footer { max-height: 14%; overflow: auto; }
+.vx-cv footer button { color: #fda4af; }
+.vx-cv dialog {
+  background: #0a1d16;
+  color: #def9ed;
+  width: min(390px,92vw);
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.vx-cv dialog::backdrop { background: #020806ad; backdrop-filter: blur(4px); }
+.vx-cv .cv-guide { margin: 0; height: 100%; max-height: none; border-radius: 0; }
+.vx-cv dialog :is(p,h2,label,code) { display: block; margin: 12px 0; }
+.vx-cv dialog :is(h2,code) { color: var(--mint); overflow-wrap: anywhere; }
+.vx-cv dialog h2 { font-size: 18px; font-weight: 700; }
+.vx-cv dialog input:not([type=file]) { display: block; width: 100%; margin-top: 5px; }
+@container (max-width: 700px) {
+  .vx-cv .cv-work { flex-direction: column; }
+  .vx-cv .cv-divider { display: none; }
+  .vx-cv .cv-row { gap: 4px; padding: 4px; }
+  .vx-cv .cv-row :is(button,select,label,a) { font-size: 11px; padding: 5px 6px; }
+  .vx-cv .cv-modes { flex-wrap: wrap; }
+  .vx-cv header strong { font-size: 12px; }
+  .vx-cv .cv-canvas { padding: 0 6px 6px; }
+  .vx-cv small { display: none; }
+}
