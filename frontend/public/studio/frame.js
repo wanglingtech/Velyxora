@@ -11,7 +11,13 @@
   const { port1: channel, port2 } = new MessageChannel();
 
   channel.onmessage = event => {
-    channel.onmessage = null;
+    channel.onmessage = ({data}) => {
+      if(typeof data?.expression !== 'string') return;
+      const script=document.createElement('script');
+      script.textContent=`console.log((${data.expression}\n))`;
+      document.body.append(script);
+      script.remove();
+    };
     let count = 0;
 
     function output(level, args) {
@@ -74,20 +80,47 @@
     });
 
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    const embedded = [];
+    for (const node of Array.from(doc.querySelectorAll('script'))) {
+      if (node.hasAttribute('src')) continue;
+      const type = (node.getAttribute('type') || '').trim().toLowerCase();
+      if (type && !['text/javascript', 'application/javascript', 'module'].includes(type)) continue;
+      embedded.push({ source: node.textContent || '', module: type === 'module' });
+    }
     doc.querySelectorAll('script,link,base,meta[http-equiv]').forEach(node => node.remove());
-    document.documentElement.lang = doc.documentElement.lang || 'es';
-    for (const node of doc.head.querySelectorAll('style,title')) document.head.append(node);
-    document.body.replaceWith(doc.body);
+    const allowed = new Set(['class', 'style', 'lang', 'dir']);
+    for (const target of [document.documentElement, document.body]) {
+      for (const attribute of [...target.attributes]) {
+        if (!allowed.has(attribute.name)) target.removeAttribute(attribute.name);
+      }
+    }
+    for (const attribute of Array.from(doc.documentElement.attributes)) {
+      if (allowed.has(attribute.name)) document.documentElement.setAttribute(attribute.name, attribute.value);
+    }
+    document.documentElement.lang ||= 'es';
+    for (const attribute of Array.from(doc.body.attributes)) {
+      if (allowed.has(attribute.name)) document.body.setAttribute(attribute.name, attribute.value);
+    }
+    if (doc.title) document.title = doc.title;
+    for (const node of doc.head.querySelectorAll('style,meta[name="viewport"]')) document.head.append(node.cloneNode(true));
+    document.body.replaceChildren(...doc.body.childNodes);
 
     const styles = document.createElement('style');
     styles.textContent = css;
     document.head.append(styles);
 
-    for (const source of [...libraries, js]) {
+    function run(source, module = false) {
       const script = document.createElement('script');
+      if (module) script.type = 'module';
       script.textContent = source;
       document.body.append(script);
     }
+    for (const source of libraries) run(source);
+    for (const script of embedded) run(script.source, script.module);
+    run(js);
+    // Extracted scripts run after parsing. Notify code that waits for load events.
+    document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+    window.dispatchEvent(new Event('load'));
   };
 
   // The parent has a normal HTTPS origin; the sandbox itself is opaque.

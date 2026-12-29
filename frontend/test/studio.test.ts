@@ -1,6 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
+import {compile,splitDocument,readStudio} from '../src/services/studioFiles';
+
+test('único, separado y ZIP conservan SVG, estilos y scripts',async()=>{
+  const files=splitDocument('<style>p{}</style><svg><circle/></svg><style>b{}</style><script>let n=1</script><script>n++</script>');
+  const source=compile(files,false);
+  assert.equal(source.html,files.svg);
+  assert.equal(source.css,'p{}\nb{}');
+  assert.match(source.js,/let n=1[\s\S]+n\+\+/);
+  const project={files,workspaceMode:'grid'};
+  const archive=await JSZip.loadAsync(await (await projectZip(source,[],files.svg,project)).arrayBuffer());
+  assert.equal(await archive.file('assets.svg')!.async('text'),files.svg);
+  assert.deepEqual(readStudio(await archive.file('proyecto.json')!.async('text')),{files,mode:2,libraries:[]});
+  assert.throws(()=>readStudio(JSON.stringify({files:{...files,svg:123}})));
+  assert.throws(()=>readStudio(JSON.stringify({files,libraries:[1]})));
+  const typed=splitDocument('<style media="screen">a{}</style><script type="application/json">{"x":1}</script><script type="module">export {}</script>');
+  assert.equal(typed.css,'a{}');
+  assert.match(typed.html,/application\/json/);
+  assert.equal(typed.js,'export {}');
+});
+
+test('un documento completo conserva atributos de página en modo separado',()=>{
+  const doc=splitDocument('<!doctype html><html lang="es"><head><title>Demo</title><style>h1{color:gold}</style></head><body class="tema oscuro"><h1>Hola</h1><script>document.title="Listo"</script></body></html>');
+  assert.match(doc.html,/<body class="tema oscuro">/);
+  assert.match(doc.html,/<h1>Hola<\/h1>/);
+  assert.equal(doc.css,'h1{color:gold}');
+  assert.equal(doc.js,'document.title="Listo"');
+  const source=compile(doc,false);
+  assert.match(source.html,/<body class="tema oscuro">/);
+  assert.equal(source.css,'h1{color:gold}');
+  assert.equal(source.js,'document.title="Listo"');
+});
 import {getToolsForGroup, getToolRunnerKind} from '../src/registry/tools';
 import {examples, parseSource, draftLimit, packageURL, projectZip, standalone} from '../src/services/webStudio';
 
