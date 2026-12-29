@@ -1,4 +1,4 @@
-import { PDFDocument, PDFHexString, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFHexString, StandardFonts, rgb, type PDFPage } from 'pdf-lib';
 
 export const templates = [
   {name:'Órbita — Ejecutivo esmeralda', color:'#0f766e', serif:false, band:8},
@@ -8,7 +8,7 @@ export const templates = [
   {name:'Nébula — Índigo', color:'#4338ca', serif:false, band:6},
   {name:'Clásico — Académico', color:'#44403c', serif:true, band:0},
 ];
-export type Project = {version:1; source:string; theme:number; images:Record<string,string>};
+export type Project = {version:1; source:string; theme:number; images:Record<string,string>; files?:Record<string,string>};
 export const initial:Project = {version:1,theme:0,images:{},source:`# Sofía Torres
 ### Diseñadora de producto
 @meta Diseño de interacción · Investigación · Accesibilidad
@@ -40,7 +40,7 @@ Español nativo  ·  Inglés avanzado`};
 
 export function parseProject(text:string):Project {
   const p=JSON.parse(text);
-  if(text.length>3000000 || p?.version!==1 || typeof p.source!=='string'||p.source.length>30000 ||
+  if(text.length>3000000 || p?.version!==1 || typeof p.source!=='string'||p.source.length>60000 ||
     !Number.isInteger(p.theme)||!templates[p.theme]||!p.images||typeof p.images!=='object'||Array.isArray(p.images))
     throw Error('Proyecto no válido o demasiado grande.');
   const images:Record<string,string>={};
@@ -50,14 +50,27 @@ export function parseProject(text:string):Project {
     images[id]=data;
   }
   if(Object.keys(images).length>10)throw Error('Máximo 10 recursos.');
-  return {version:1,source:p.source,theme:p.theme,images};
+  const files:Record<string,string>={};
+  for(const id of Object.keys(images)){
+    const name=p.files?.[id];
+    if(typeof name==='string' && /^[^/\\{}\r\n]{1,180}$/.test(name))files[id]=name;
+  }
+  return {version:1,source:p.source,theme:p.theme,images,files};
 }
 
 export function safeLink(value:string){
   if(!/^(https?:\/\/|mailto:|tel:)\S+$/i.test(value))return;
   try{return new URL(value).href;}catch{return;}
 }
-type Block={line:number;x:number;y:number;width:number;height:number;text:string;bold:boolean;color:string;image?:string;href?:string};
+export function addPdfLink(page:PDFPage,href:string,x:number,y:number,width:number,size:number,color:ReturnType<typeof rgb>){
+  page.drawLine({start:{x,y:y-1.5},end:{x:x+width,y:y-1.5},thickness:.65,color});
+  const context=page.doc.context;
+  const uri=PDFHexString.of(Array.from(new TextEncoder().encode(href),b=>b.toString(16).padStart(2,'0')).join(''));
+  page.node.addAnnot(context.register(context.obj({
+    Type:'Annot',Subtype:'Link',Border:[0,0,0],Rect:[x,y-3,x+width,y+size],A:{S:'URI',URI:uri},
+  })));
+}
+export type Block={line:number;x:number;y:number;width:number;height:number;text:string;bold:boolean;color:string;image?:string;href?:string;italic?:boolean;rule?:boolean;icon?:string};
 export async function compose(project:Project){
   const pdf=await PDFDocument.create();
   const t=templates[project.theme];
@@ -119,15 +132,7 @@ export async function compose(project:Project){
         const color=run.href?rgb(.02,.36,.72):level?ink:rgb(.12,.16,.22);
         const baseline=842-y;
         page.drawText(run.text,{x,y:baseline,size:height,font:run.bold?strong:regular,color});
-        if(run.href){
-          page.drawLine({start:{x,y:baseline-1.5},end:{x:x+run.width,y:baseline-1.5},thickness:.65,color});
-          const annotation=pdf.context.obj({
-            Type:'Annot',Subtype:'Link',Border:[0,0,0],
-            Rect:[x,baseline-3,x+run.width,baseline+height],
-            A:{S:'URI',URI:PDFHexString.of(Array.from(new TextEncoder().encode(run.href),b=>b.toString(16).padStart(2,'0')).join(''))},
-          });
-          page.node.addAnnot(pdf.context.register(annotation));
-        }
+        if(run.href)addPdfLink(page,run.href,x,baseline,run.width,height,color);
         pages[pages.length-1].push({...run,line,x,y,height,color:run.href?'#055cb8':level?t.color:'#1f2938'});
         x+=run.width;
       }
@@ -161,5 +166,5 @@ export async function compose(project:Project){
     append(content.slice(offset),!!level);
     flush();
   }
-  return {pages,issues,save:async()=>new Blob([new Uint8Array(await pdf.save())],{type:'application/pdf'})};
+  return {pages,issues,serif:t.serif,band:t.band,save:async()=>new Blob([new Uint8Array(await pdf.save())],{type:'application/pdf'})};
 }

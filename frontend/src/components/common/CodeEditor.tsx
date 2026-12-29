@@ -11,9 +11,10 @@ import { lintGutter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 export type CodeEditorLanguage = "html" | "css" | "js" | "text" | "cv";
 
 const cvTokens = new MatchDecorator({
-  regexp: /^#{1,3} .+|^@\w+|^- |\[[^\]]+\]\([^)]+\)|\*\*.+?\*\*/g,
+  regexp: /^#{1,3} .+|^@\w+|^- |\[[^\]]+\]\([^)]+\)|\*\*.+?\*\*|^ *%.*|\\[a-zA-Z]+\*?|[{}]/g,
   decoration: ([token]) => Decoration.mark({
-    class: token.startsWith("###") ? "cv-job" : token.startsWith("@") ? "cv-meta" :
+    class: token.trimStart().startsWith("%") ? "cv-comment" : token.startsWith("\\") ? "cv-job" :
+      token.startsWith("###") ? "cv-job" : token.startsWith("@") ? "cv-meta" :
       token.startsWith("-") ? "cv-bullet" : "cv-heading",
   }),
 });
