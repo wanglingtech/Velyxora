@@ -43,7 +43,9 @@ const texSyntax=[
   ['\\includegraphics{foto.png}','Sube la imagen con el mismo nombre'],['\\newpage','Salto de página'],
 ];
 export default function CvStudio({onBack}:{onBack?:()=>void}){
-  const [p,set]=useState<Project>(read);
+  const [p,set]=useState<Project>(initial);
+  const [stored,markStored]=useState(()=>{try{return !!localStorage.getItem(key);}catch{return false;}});
+  const [revision,remount]=useState(0);
   const [layout,render]=useState<{project:Project;result:Result}>();
   const [error,fail]=useState('');
   const [notice,tell]=useState('');
@@ -81,7 +83,7 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
   useEffect(()=>{
     const exit=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!guide.current?.open&&!link.current?.open)expand(false);};
     const sync=()=>expand(document.fullscreenElement===root.current);
-    const changed=(e:StorageEvent)=>{if(e.key===key)warn(true);};
+    const changed=(e:StorageEvent)=>{if(e.key===key){markStored(!!e.newValue);warn(true);}};
     window.addEventListener('storage',changed);document.addEventListener('fullscreenchange',sync);
     document.addEventListener('keydown',exit);
     return ()=>{
@@ -99,12 +101,25 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
     return ()=>{current=false;clearTimeout(timer);};
   },[p]);
   function save(project:Project){
-    try{localStorage.setItem(key,JSON.stringify(project));tell('Borrador guardado en este navegador');return true;}
+    try{
+      if(localStorage.getItem(key)&&!confirm('¿Reemplazar el borrador guardado en este navegador?'))return false;
+      localStorage.setItem(key,JSON.stringify(project));markStored(true);tell('Borrador guardado en este navegador');return true;
+    }
     catch{tell('Sin espacio local. Descarga el proyecto.');return false;}
   }
   function update(project:Project){
     set(project);
-    if(!conflict)save(project);
+    tell('Sin guardar · solo en esta pestaña');
+  }
+  function erase(){
+    if(!confirm('¿Borrar el borrador, las imágenes y la edición actual de este navegador?'))return;
+    try{
+      localStorage.removeItem(key);
+      markStored(false);warn(false);set(initial);render(undefined);remount(n=>n+1);
+      setLabel('');setUrl('');go(null);setPage(0);
+      if(search.current)search.current.value='';
+      tell('Borrador eliminado');
+    }catch{tell('No se pudo borrar el borrador');}
   }
   function jumpTo(line:number){
     if(mode===2)view(0);
@@ -197,7 +212,7 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
         {templates.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}
       </select>}
       <button className={btn.ghost} onClick={fullscreen}><Maximize2 size={14}/>{full?'Salir de pantalla completa':'Pantalla completa'}</button>
-      <button className={btn.ghost} disabled={conflict} onClick={()=>{if(save(p))window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer');}}>Abrir en pestaña ↗</button>
+      <button className={btn.ghost} onClick={()=>window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer')}>Nueva pestaña ↗</button>
       <button className={btn.ghost} onClick={()=>reset(true)}>Ejemplo</button>
       <button className={btn.ghost} onClick={()=>reset(false)}>Nuevo</button>
       <div className="grow"/>
@@ -257,7 +272,7 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
           }}>Quitar</button>
         </div>)}</div>}
         <div className={`min-h-0 flex-1 ${busy?'pointer-events-none':''}`}>
-          <CodeEditor language="cv" editorRef={editor} onCursor={position} ariaLabel="Código del CV" value={p.source} onChange={source=>update({...p,source})} jump={jump}
+          <CodeEditor key={revision} language="cv" editorRef={editor} onCursor={position} ariaLabel="Código del CV" value={p.source} onChange={source=>update({...p,source})} jump={jump}
             issues={result?.issues.slice(0,30).map(v=>({...v,severity:'error' as const}))}/>
         </div>
         <small>{cursor} · {p.source.match(/\S+/g)?.length??0} palabras</small>
@@ -308,7 +323,9 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
       </div>}
     </div>
     <footer>
-    <p role="status">{conflict?'Guardado en pausa':error||notice||'Edición local'}</p>
+    {stored&&<button onClick={()=>{if(p===initial||confirm('¿Sustituir la edición actual?')){set(read());warn(false);tell('Borrador recuperado');}}}>Recuperar borrador</button>}
+    {(stored||p!==initial)&&<button disabled={busy} onClick={erase}>Borrar borrador</button>}
+    <p role="status">{conflict?'Guardado en pausa':error||notice||'Edición local · guardado manual'}</p>
     <button className="cv-export" onClick={exportProject}><Download size={14}/>Exportar .json</button>
     {result?.issues.slice(0,15).map(v=><button key={v.line+v.message} className="block text-left text-rose-300" onClick={()=>jumpTo(v.line)}>Línea {v.line}: {v.message}</button>)}
     </footer>
@@ -348,7 +365,7 @@ export default function CvStudio({onBack}:{onBack?:()=>void}){
             catch{tell('No se pudo copiar el código');}
           }}><Copy/>Copiar código</button>
           <button onClick={()=>{guide.current?.close();void fullscreen();}}><Maximize2/>{full?'Salir':'Pantalla completa'}</button>
-          <button disabled={conflict} onClick={()=>{if(save(p))window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer');}}><Files/>Abrir en pestaña</button>
+          <button onClick={()=>window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer')}><Files/>Nueva pestaña</button>
         </div>
         <h2><BookOpen size={16}/>Guía de sintaxis</h2>
         <div className="cv-note">
