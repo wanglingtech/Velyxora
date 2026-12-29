@@ -87,7 +87,7 @@ export const WhatsappTools: React.FC<WhatsappToolsProps> = ({ tool }) => {
           inputMode="tel"
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="+51 968 555 200"
+          placeholder="+1 202 555 0142"
           className="w-full rounded-xl border border-white/[0.08] bg-[#08090D] px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
         />
         {phoneResult && !phoneResult.ok && (

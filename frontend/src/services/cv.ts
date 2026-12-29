@@ -7,34 +7,22 @@ export const templates = [
   {name:'Clásico — Serif Académico', color:'#44403c', serif:true, band:0},
 ];
 export type Project = {version:1; source:string; theme:number; stylesVersion?:2; images:Record<string,string>; files?:Record<string,string>};
-export const initial:Project = {version:1,stylesVersion:2,theme:0,images:{},source:`# Sofía Torres
-### Diseñadora de producto
-@meta Diseño de interacción · Investigación · Accesibilidad
-@contacto Lima, Perú | [sofia@example.com](mailto:sofia@example.com) | [Portafolio](https://example.com)
+export const initial:Project = {version:1,stylesVersion:2,theme:0,images:{},source:`# Nombre Apellido
+### Cargo o especialidad
+@contacto Ciudad | [Portafolio](https://example.org)
 
 ## Perfil
-Diseño productos digitales accesibles. Combino investigación, prototipado y análisis de datos para mejorar la experiencia de las personas.
+Resume tu experiencia y tus objetivos profesionales.
 
 ## Experiencia
-### Estudio Norte  /  Diseñadora sénior
-2022 - Actualidad
-- Rediseñé el proceso de registro y reduje el abandono un 24 %.
-- Coordiné un sistema de diseño compartido por tres equipos.
-
-### Taller Sur  /  Diseñadora UX
-2019 - 2022
-- Realicé entrevistas y pruebas de usabilidad para servicios educativos.
+### Puesto | Empresa | Periodo
+- Describe un logro concreto.
 
 ## Formación
-### Diseño de comunicación
-Universidad de ejemplo  |  2015 - 2019
+Estudios e institución
 
 ## Competencias
-@skill Diseño :: Prototipado, diseño de interacción y accesibilidad
-@skill Investigación :: Entrevistas y análisis de producto
-
-## Idiomas
-Español nativo  ·  Inglés avanzado`};
+@skill Herramientas :: Indica tus habilidades`};
 
 export function parseProject(text:string):Project {
   const p=JSON.parse(text);

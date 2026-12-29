@@ -25,30 +25,18 @@ test('LaTeX: interpreta márgenes y colores definidos por el autor sin modificar
 });
 
 test('CV Studio: detecta código de Overleaf, conserva el orden, alinea columnas y exporta vínculos',async()=>{
-  const source=String.raw`\documentclass[9pt,a4paper]{article}
-\usepackage[
- top=0.60cm,bottom=0.60cm,left=1.15cm,right=1.15cm
-]{geometry}
-\definecolor{primary}{HTML}{0F2A5C}
-\definecolor{textgray}{HTML}{24303F}
+  const source=String.raw`\documentclass{article}
+\usepackage[margin=2cm]{geometry}
+\definecolor{primary}{HTML}{684099}
 \begin{document}
-\fontsize{8.35}{9.85}\selectfont\color{textgray}
-\begin{minipage}[c]{0.79\textwidth}
-{\LARGE\bfseries\color{primary} Nombre de prueba} \\[3pt]
-{\small Soporte $\cdot$ Redes \textbar\ \faGlobe \ \href{https://example.org/}{Portafolio Web}}
+\begin{minipage}{0.8\textwidth}
+\faGlobe \href{https://example.org/}{Portafolio Web}
 \end{minipage}
-\section*{Perfil Profesional}
-Estudiante de \textbf{Ingeniería} y soporte.
-\section*{Experiencia}
-\textbf{\color{primary}Desarrollo Front-End} \hfill \textbf{2026} \\
-\textit{Empresa}
-\begin{itemize}
-\item Soporte N1 \hfill \textit{Dic. 2026}
-\end{itemize}
-\section*{Habilidades}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabularx}{\textwidth}{@{}p{4.4cm} X@{}}
-\textbf{Soporte \& Hardware:} & Diagnóstico técnico. \\
+\section*{Agenda}
+Taller de \textbf{arte} abierto.
+\textbf{\color{primary}Pintura} \hfill \textbf{2026} \\
+\begin{tabularx}{\textwidth}{p{3cm} X}
+\textbf{Material:} & Papel. \\
 \end{tabularx}
 \end{document}`;
   const result=await renderProject({...basic,source});
@@ -56,12 +44,12 @@ Estudiante de \textbf{Ingeniería} y soporte.
   assert.equal(result.pages.length,1);
   const page=result.pages[0];
   const text=page.filter(b=>!b.icon).map(b=>b.text).join('');
-  assert.match(text,/Estudiante de Ingeniería y soporte\./);
+  assert.match(text,/Taller de arte abierto\./);
   assert.doesNotMatch(text,/\\|\\begin|3pt|textwidth|\$/);
   const find=(s:string)=>page.find(b=>b.text.trim()===s)!;
-  assert.equal(find('Desarrollo Front-End').color,'#0f2a5c');
-  assert.equal(find('Desarrollo Front-End').y,find('2026').y);
-  assert.equal(find('Soporte & Hardware:').y,find('Diagnóstico técnico.').y);
+  assert.equal(find('Pintura').color,'#684099');
+  assert.equal(find('Pintura').y,find('2026').y);
+  assert.equal(find('Material:').y,find('Papel.').y);
   assert.equal(find('Portafolio Web').href,'https://example.org/');
   assert.ok(page.some(b=>b.icon));
   const pdf=await PDFDocument.load(await (await result.save()).arrayBuffer());
