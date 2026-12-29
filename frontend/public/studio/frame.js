@@ -11,7 +11,13 @@
   const { port1: channel, port2 } = new MessageChannel();
 
   channel.onmessage = event => {
-    channel.onmessage = null;
+    channel.onmessage = ({data}) => {
+      if(typeof data?.expression !== 'string') return;
+      const script=document.createElement('script');
+      script.textContent=`console.log((${data.expression}\n))`;
+      document.body.append(script);
+      script.remove();
+    };
     let count = 0;
 
     function output(level, args) {

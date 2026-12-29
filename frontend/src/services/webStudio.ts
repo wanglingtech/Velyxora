@@ -46,10 +46,18 @@ export const packages=[
   {name:'Day.js · dayjs',file:'dayjs@1.11.13/dayjs.min.js'},
   {name:'Chart.js · Chart',file:'chart.js@4.4.9/dist/chart.umd.min.js'},
   {name:'Vue · Vue',file:'vue@3.5.13/dist/vue.runtime.global.prod.js'},
+  {name:'Tailwind CSS',file:'@tailwindcss/browser@4.1.11/dist/index.global.js'},
+  {name:'Lucide',file:'lucide@0.468.0/dist/umd/lucide.min.js'},
+  {name:'GSAP',file:'gsap@3.12.5/dist/gsap.min.js'},
+  {name:'Alpine.js',file:'alpinejs@3.14.9/dist/cdn.min.js'},
+  {name:'Font Awesome',file:'@fortawesome/fontawesome-free@6.5.2/js/all.min.js'},
+  {name:'Bootstrap CSS',file:'bootstrap@5.3.3/dist/css/bootstrap.min.css'},
+  {name:'Bootstrap JS',file:'bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js'},
+  {name:'Three.js',file:'three@0.128.0/build/three.min.js'},
 ];
 export const cacheName='vx-studio-libraries-v1';
 export function packageURL(file:string) {
-  if (!packages.some(p=>p.file===file)) throw Error('Biblioteca desconocida.');
+  if (!packages.some(p=>p.file===file)&&!/^@?[\w.-]+(?:\/[\w.-]+)?@[\w.-]+\/[\w./-]+\.(js|css)$/.test(file)) throw Error('Usa una URL npm de jsDelivr con versión y archivo JS o CSS.');
   return `https://cdn.jsdelivr.net/npm/${file}`;
 }
 export async function getPackage(file:string,download:boolean) {
@@ -66,9 +74,9 @@ export async function getPackage(file:string,download:boolean) {
     const {done,value}=await reader.read();
     if (done) break;
     size+=value.byteLength;
-    if (size>512*1024) {
+    if (size>2*1024*1024) {
       await reader.cancel();
-      throw Error('Biblioteca demasiado grande (máximo 512 KiB).');
+      throw Error('Biblioteca demasiado grande (máximo 2 MiB).');
     }
     source+=decoder.decode(value,{stream:true});
   }
@@ -93,9 +101,11 @@ export function standalone(source:Source,libraries:string[]) {
   return documentHTML(source.html,`<style>${style}</style>`,scripts);
 }
 
-export function projectZip(source:Source,libraries:string[]) {
+export function projectZip(source:Source,libraries:string[],svg='',project:unknown=source) {
   const zip=new JSZip();
-  zip.file('proyecto.json',JSON.stringify(source));
+  zip.file('proyecto.json',JSON.stringify(project));
+  zip.file('assets.svg',svg);
+  zip.file('prototipo.unico.html',standalone(source,libraries));
   zip.file('index.html',documentHTML(source.html,'<link rel="stylesheet" href="style.css">','<script src="vendor.js"></script><script src="app.js"></script>'));
   zip.file('style.css',source.css);
   zip.file('app.js',source.js);
@@ -105,9 +115,9 @@ export function projectZip(source:Source,libraries:string[]) {
 import {readFileSync} from 'node:fs';
 const routes = new Map([['/', 'index.html'], ['/style.css','style.css'], ['/app.js','app.js'], ['/vendor.js','vendor.js']]);
 createServer((req,res) => {
-  const file = routes.get(req.url);
+  const file = req.url==='/assets.svg'?'assets.svg':routes.get(req.url);
   if (!file) return res.writeHead(404).end();
-  const type = file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
+  const type = file.endsWith('.svg')?'image/svg+xml':file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
   res.writeHead(200, {'Content-Type': type+'; charset=utf-8'});
   res.end(readFileSync(new URL(file, import.meta.url)));
 }).listen(4173,'127.0.0.1',()=>console.log('http://127.0.0.1:4173'));

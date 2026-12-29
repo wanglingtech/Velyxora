@@ -1,0 +1,70 @@
+.app-shell:has(.ws) .xm-garland-strip,.ws [hidden]{display:none!important}
+.ws{
+  --line:1px solid var(--border-subtle);
+  --selected:color-mix(in srgb,var(--primary) 18%,var(--surface));
+  height:100%;background:var(--bg-main);color:var(--text-primary);
+  font-size:12px;container-type:inline-size;overflow:hidden
+}
+.ws,.ws-pane,.ws-edit>div,.ws dialog[open]{display:flex;flex-direction:column;min-height:0;min-width:0}
+.ws-bar{
+  display:flex;align-items:center;gap:6px;padding:6px 12px;
+  background:var(--surface);border-bottom:var(--line);overflow:auto;
+  flex:none;white-space:nowrap;scrollbar-width:thin
+}
+.ws-bar>*{flex-shrink:0}
+.ws strong{margin-right:auto;font-size:15px}
+.ws :is(button,label,input:not([type=checkbox],[type=range],[type=file])){
+  display:inline-flex;align-items:center;gap:6px;padding:6px 10px;
+  border:var(--line);border-radius:8px;background:var(--surface-elevated);
+  color:var(--text-secondary);font-weight:550;cursor:pointer
+}
+.ws input{accent-color:var(--primary);min-width:0}
+.ws button:hover,.ws label:hover,.ws button[aria-pressed=true]{border-color:var(--primary);background:var(--selected);color:var(--text-primary)}
+.ws button:disabled{opacity:.5}
+.ws button.ws-run{background:var(--danger-strong);color:white}
+.ws-work{display:flex;flex:1;min-height:0}
+.ws-pane,.ws-stage,.ws-log,.ws-code,.ws-edit{flex:1;min-height:0;min-width:0;overflow:hidden}
+.ws-pane .ws-bar{background:var(--bg-secondary);font-size:11px;padding:5px 8px}
+.ws-pane .ws-bar button,.ws nav button{padding:4px 7px}
+.ws i{display:block;width:7px;height:7px;background:var(--primary);border-radius:50%}
+.ws i[data-file=html]{background:var(--danger)}
+.ws i[data-file=js]{background:var(--warning)}
+.ws i[data-file=css]{background:var(--accent-glow)}
+.ws i[data-file=svg]{background:var(--success)}
+.ws .ws-snips button{background:var(--selected)}
+.ws-edit{display:grid;grid-template-rows:minmax(0,1fr);gap:1px;background:var(--border-subtle)}
+.ws-edit[data-mode="2"],.ws-edit[data-mode="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ws-edit[data-mode="2"]{grid-template-rows:repeat(2,minmax(0,1fr))}
+.ws small,.ws [role=status]{font-size:11px;color:var(--text-muted);padding:4px 10px;background:var(--bg-secondary)}
+.ws .cm-editor,.ws .cm-editor .cm-gutters{background:var(--bg-secondary);color:var(--text-secondary)}
+.ws .cm-editor .cm-activeLine,.ws .cm-editor .cm-activeLineGutter{background:var(--selected)}
+.ws-grip{width:6px;background:var(--border-subtle);cursor:col-resize;touch-action:none}
+.ws-grip:hover{background:var(--primary)}
+.ws-stage{overflow:auto;background:radial-gradient(var(--border-subtle) 1px,transparent 1px) 0 0/16px 16px;padding:10px}
+.ws-stage iframe{display:block;height:100%;margin:auto;border:var(--line);border-radius:10px;background:white}
+.ws-stage img{margin:10% auto;max-width:100%}
+.ws-log{overflow:auto;padding:12px;font:12px/1.65 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ws-log p{border-bottom:var(--line);padding:5px}
+.ws-log [data-level=error]{color:var(--danger)}
+.ws-log [data-level=warn]{color:var(--warning)}
+.ws form input{flex:1}
+.ws nav{justify-content:center}
+.ws dialog{
+  margin:0;width:min(390px,95vw);max-height:100dvh;height:100dvh;
+  padding:14px;gap:8px;background:var(--surface);border-right:var(--line);
+  color:var(--text-primary);overflow:auto
+}
+.ws dialog>*{flex:none}
+.ws dialog button{justify-content:space-between;overflow-wrap:anywhere}
+.ws dialog::backdrop{background:#02040aa8;backdrop-filter:blur(4px)}
+.ws dialog h3{margin-top:12px;font-weight:bold}
+.ws dialog p,.ws kbd{color:var(--text-muted)}
+.ws dialog form{display:flex;gap:4px}
+@container(max-width:800px){
+  .ws-work{flex-direction:column}
+  .ws-grip,.ws strong{display:none}
+  .ws .ws-bar{padding:4px;gap:4px;font-size:11px}
+  .ws .ws-bar :is(button,label){padding:5px 7px}
+  .ws-edit[data-mode="2"],.ws-edit[data-mode="3"]{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:250px;overflow:auto}
+  .ws nav{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}

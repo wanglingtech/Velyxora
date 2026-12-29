@@ -245,7 +245,7 @@ export default function App() {
   };
 
   if (!bootstrapReady) return <AppLoader progress={progress} />;
-  const cvOpen = activeView === 'tool' && activeTool?.id === 'cv-studio';
+  const cvOpen = activeView === 'tool' && (activeTool?.id === 'cv-studio'||activeTool?.id === 'web-studio');
 
   const authFallback = <AuthView initialMode="login" onAuthenticated={completeAuth} onBack={() => handleNavigate('home')} />;
 

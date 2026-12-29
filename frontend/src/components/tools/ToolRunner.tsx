@@ -763,6 +763,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
     setTextOutput(res);
   };
 
+  if (runnerKind === "studio") return <React.Suspense fallback={<p>Cargando editor…</p>}><WebStudio onBack={onBack}/></React.Suspense>;
   if (runnerKind === "cv-studio") {
     return (
       <React.Suspense fallback={<p>Cargando editor de CV…</p>}>
@@ -797,7 +798,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           </div>
         </div>
 
-        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && runnerKind !== "studio" && runnerKind !== "svg-studio" && runnerKind !== "sql-diagram" && (
+        {tool.processingMode === "CLIENT_SIDE" && runnerKind !== "network" && runnerKind !== "svg-studio" && runnerKind !== "sql-diagram" && (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
             <Sparkles className="w-3.5 h-3.5" />
             <span>100% Privado en tu navegador</span>
@@ -850,7 +851,6 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           )}
 
           {/* ==================== DATA & CODE TOOLS ==================== */}
-          {runnerKind === "studio" && <React.Suspense fallback={<p>Cargando editor…</p>}><WebStudio/></React.Suspense>}
           {runnerKind === "svg-studio" && <React.Suspense fallback={<p>Cargando editor SVG…</p>}><SvgStudio/></React.Suspense>}
           {runnerKind === "sql-diagram" && <React.Suspense fallback={<p>Cargando editor SQL.</p>}><SqlDiagramStudio/></React.Suspense>}
           {runnerKind === "uml-studio" && <React.Suspense fallback={<p>Cargando editor UML…</p>}><UmlStudio/></React.Suspense>}

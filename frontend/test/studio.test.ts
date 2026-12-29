@@ -1,6 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
+import {compile,splitDocument,readStudio} from '../src/services/studioFiles';
+
+test('único, separado y ZIP conservan SVG, estilos y scripts',async()=>{
+  const files=splitDocument('<style>p{}</style><svg><circle/></svg><style>b{}</style><script>let n=1</script><script>n++</script>');
+  const source=compile(files,false);
+  assert.equal(source.html,files.svg);
+  assert.equal(source.css,'p{}\nb{}');
+  assert.match(source.js,/let n=1[\s\S]+n\+\+/);
+  const project={files,workspaceMode:'grid'};
+  const archive=await JSZip.loadAsync(await (await projectZip(source,[],files.svg,project)).arrayBuffer());
+  assert.equal(await archive.file('assets.svg')!.async('text'),files.svg);
+  assert.deepEqual(readStudio(await archive.file('proyecto.json')!.async('text')),{files,mode:2});
+  assert.throws(()=>readStudio(JSON.stringify({files:{...files,svg:123}})));
+});
 import {getToolsForGroup, getToolRunnerKind} from '../src/registry/tools';
 import {examples, parseSource, draftLimit, packageURL, projectZip, standalone} from '../src/services/webStudio';
 
