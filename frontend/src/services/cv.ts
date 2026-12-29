@@ -1,14 +1,18 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { PDFDocument, PDFHexString, StandardFonts, rgb } from 'pdf-lib';
 
 export const templates = [
-  {name:'Órbita', color:'#334ac2', serif:false, band:8},
+  {name:'Órbita — Ejecutivo esmeralda', color:'#0f766e', serif:false, band:8},
   {name:'Editorial', color:'#85304b', serif:true, band:0},
   {name:'Bosque', color:'#006454', serif:false, band:20},
+  {name:'Pulso — Minimalista ATS', color:'#111827', serif:false, band:0},
+  {name:'Nébula — Índigo', color:'#4338ca', serif:false, band:6},
+  {name:'Clásico — Académico', color:'#44403c', serif:true, band:0},
 ];
 export type Project = {version:1; source:string; theme:number; images:Record<string,string>};
 export const initial:Project = {version:1,theme:0,images:{},source:`# Sofía Torres
-## Diseñadora de producto
-Lima, Perú  |  sofia@example.com  |  portfolio.example.com
+### Diseñadora de producto
+@meta Diseño de interacción · Investigación · Accesibilidad
+@contacto Lima, Perú | [sofia@example.com](mailto:sofia@example.com) | [Portafolio](https://example.com)
 
 ## Perfil
 Diseño productos digitales accesibles. Combino investigación, prototipado y análisis de datos para mejorar la experiencia de las personas.
@@ -28,7 +32,8 @@ Diseño productos digitales accesibles. Combino investigación, prototipado y an
 Universidad de ejemplo  |  2015 - 2019
 
 ## Competencias
-Prototipado, diseño de interacción, accesibilidad y análisis de producto.
+@skill Diseño :: Prototipado, diseño de interacción y accesibilidad
+@skill Investigación :: Entrevistas y análisis de producto
 
 ## Idiomas
 Español nativo  ·  Inglés avanzado`};
@@ -48,7 +53,11 @@ export function parseProject(text:string):Project {
   return {version:1,source:p.source,theme:p.theme,images};
 }
 
-type Block={line:number;x:number;y:number;width:number;height:number;text:string;bold:boolean;color:string;image?:string};
+export function safeLink(value:string){
+  if(!/^(https?:\/\/|mailto:|tel:)\S+$/i.test(value))return;
+  try{return new URL(value).href;}catch{return;}
+}
+type Block={line:number;x:number;y:number;width:number;height:number;text:string;bold:boolean;color:string;image?:string;href?:string};
 export async function compose(project:Project){
   const pdf=await PDFDocument.create();
   const t=templates[project.theme];
@@ -76,8 +85,8 @@ export async function compose(project:Project){
     const line=i+1;
     const text=raw.trim().normalize();
     if(!text){y+=8;continue;}
-    if(text==='---'){next();continue;}
-    if(text.startsWith('@')){
+    if(text==='---'||text==='@pagina'){next();continue;}
+    if(text.startsWith('@')&&!/^@(meta|contacto|skill) /.test(text)){
       const id=text.slice(1);
       if(!Object.hasOwn(project.images,id)){issues.push({line,message:'Recurso ausente. Usa @foto1 o el identificador de la imagen.'});continue;}
       const img=await pdf.embedJpg(project.images[id]);
@@ -91,35 +100,66 @@ export async function compose(project:Project){
     const level=/^(#{1,3}) /.exec(text)?.[1].length??0;
     if(!level&&text.startsWith('#'))issues.push({line,message:'Usa #, ## o ### seguido de un espacio.'});
     const height=[11,27,15,12][level];
-    const font=level?strong:regular;
-    const value=level?text.slice(level+1):text.replace(/^- /,'• ');
+    const value=level?text.slice(level+1):text.replace(/^- /,'• ')
+      .replace(/^@(meta|contacto) /,'').replace(/^@skill (.*?)\s*::\s*/,'**$1:** ');
     const chars=Array.from(value.replaceAll('\t',' '));
     const valid=(c:string)=>alphabet.has(c.codePointAt(0)!);
     if(!chars.every(valid))issues.push({line,message:'Hay caracteres incompatibles con la fuente PDF. Sustitúyelos.'});
-    const words=chars.map(c=>valid(c)?c:'?').join('').split(/ +/);
+    const content=chars.map(c=>valid(c)?c:'?').join('');
     if(level&&y>46)y+=level===2?12:5;
     if(y+height+(level?22:0)>800)next();
-    function draw(s:string){
+    type Run={text:string;bold:boolean;href?:string;width:number};
+    let row:Run[]=[],used=0;
+    function flush(){
+      if(!row.length)return;
       if(y+height>800)next();
-      const width=font.widthOfTextAtSize(s,height);
-      const x=t.serif&&level===1?(595-width)/2:48;
+      let x=t.serif&&level===1?(595-used)/2:48;
       y+=height;
-      page.drawText(s,{x,y:842-y,size:height,font,color:level?ink:rgb(.12,.16,.22)});
-      pages[pages.length-1].push({line,x,y,width,height,text:s,bold:!!level,color:level?t.color:'#1f2938'});
+      for(const run of row){
+        const color=run.href?rgb(.02,.36,.72):level?ink:rgb(.12,.16,.22);
+        const baseline=842-y;
+        page.drawText(run.text,{x,y:baseline,size:height,font:run.bold?strong:regular,color});
+        if(run.href){
+          page.drawLine({start:{x,y:baseline-1.5},end:{x:x+run.width,y:baseline-1.5},thickness:.65,color});
+          const annotation=pdf.context.obj({
+            Type:'Annot',Subtype:'Link',Border:[0,0,0],
+            Rect:[x,baseline-3,x+run.width,baseline+height],
+            A:{S:'URI',URI:PDFHexString.of(Array.from(new TextEncoder().encode(run.href),b=>b.toString(16).padStart(2,'0')).join(''))},
+          });
+          page.node.addAnnot(pdf.context.register(annotation));
+        }
+        pages[pages.length-1].push({...run,line,x,y,height,color:run.href?'#055cb8':level?t.color:'#1f2938'});
+        x+=run.width;
+      }
       y+=6;
+      row=[];used=0;
     }
-    let buffer='';
-    for(const word of words){
-      const candidate=buffer?`${buffer} ${word}`:word;
-      if(font.widthOfTextAtSize(candidate,height)<=499){buffer=candidate;continue;}
-      if(buffer)draw(buffer);
-      buffer='';
-      for(const c of word){
-        if(font.widthOfTextAtSize(buffer+c,height)>499){draw(buffer);buffer='';}
-        buffer+=c;
+    function append(s:string,bold:boolean,href?:string){
+      const font=bold?strong:regular;
+      for(const word of s.match(/\s+|\S+/g)??[]){
+        const width=font.widthOfTextAtSize(word,height);
+        if(used+width>499)flush();
+        if(!used&&!word.trim())continue;
+        for(const c of word){
+          const w=font.widthOfTextAtSize(c,height);
+          if(used+w>499)flush();
+          const last=row.at(-1);
+          if(last&&last.bold===bold&&last.href===href){last.text+=c;last.width+=w;}
+          else row.push({text:c,width:w,bold,href});
+          used+=w;
+        }
       }
     }
-    if(buffer)draw(buffer);
+    let offset=0;
+    for(const match of content.matchAll(/\[([^\]]+)\]\(([^()\s]*(?:\([^()\s]*\)[^()\s]*)*)\)|\*\*(.+?)\*\*/g)){
+      append(content.slice(offset,match.index),!!level);
+      const href=match[1]?safeLink(match[2]):undefined;
+      if(match[1]&&!href)issues.push({line,message:'Enlace no válido. Usa https://, http://, mailto: o tel:.'});
+      append(match[1]??match[3],!!level||!!match[3],href);
+      offset=match.index!+match[0].length;
+    }
+    append(content.slice(offset),!!level);
+    flush();
   }
   return {pages,issues,save:async()=>new Blob([new Uint8Array(await pdf.save())],{type:'application/pdf'})};
 }
