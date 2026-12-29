@@ -3,6 +3,16 @@ import assert from 'node:assert/strict';
 import { PDFDocument, PDFDict, PDFHexString, PDFName } from 'pdf-lib';
 import { compose,initial,parseProject,templates } from '../src/services/cv';
 
+test('CV: cuatro estilos y migración de índices anteriores sin perder contenido',()=>{
+  assert.deepEqual(templates.map(t=>t.name.split(' — ')[0]),['Órbita','Pulso','Nébula','Clásico']);
+  for(const [theme,expected] of [0,3,0,1,2,3].entries()){
+    const migrated=parseProject(JSON.stringify({version:1,theme,source:'Mi CV',images:{}}));
+    assert.equal(migrated.theme,expected);
+    assert.equal(migrated.source,'Mi CV');
+    assert.deepEqual(parseProject(JSON.stringify(migrated)),migrated);
+  }
+});
+
 test('CV: cada fragmento de un enlace largo conserva su destino en el PDF',async()=>{
   const href='https://example.org/portfolio?q=uno&lang=es';
   const source=`Texto [${'mi proyecto '.repeat(20)}](${href}) final\n@pagina\n@skill Idiomas :: Español`;

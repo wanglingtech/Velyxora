@@ -1,10 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
-import {createPortal} from 'react-dom';
 import {CodeEditor,type CodeEditorJump} from '../../common/CodeEditor';
 import {initial,parseProject,safeLink,templates,type Project} from '../../../services/cv';
 import {isTex,renderProject as compose} from '../../../services/cvStudio';
-import {templates as texTemplates} from '../../../services/latex';
-import {Download,FolderOpen,Maximize2,Menu,Save,Search,ImagePlus,Link2,ArrowLeft} from 'lucide-react';
+import {Download,FolderOpen,Maximize2,BookOpen,Save,Search,ImagePlus,Link2,ArrowLeft,Copy,FilePlus,Files,Keyboard,X,Code2,Eye,Columns2} from 'lucide-react';
+import {BrandLogo} from '../../logo/BrandLogo';
 import type {EditorView} from '@codemirror/view';
 import './CvStudio.css';
 import {downloadService} from '../../../services/downloadService';
@@ -29,8 +28,21 @@ async function photo(file:File){
   }finally{image.close();}
 }
 type Result=Awaited<ReturnType<typeof compose>>;
-const field='min-w-0 rounded-lg bg-slate-800 px-2 py-2 text-white';
-export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;onBack?:()=>void}){
+const field='min-w-0';
+const syntax=[
+  ['# Nombre','Nombre completo en la cabecera'],['### Cargo','Especialidad o puesto actual'],
+  ['@meta Especialidades','Áreas de trabajo'],['@contacto Ciudad | Correo','Separa los datos con una barra vertical'],
+  ['## Sección','Título de una sección'],['### Puesto | Empresa | Fecha','Experiencia laboral'],
+  ['- Viñeta','Logro o responsabilidad'],['@skill Categoría :: Detalle','Habilidad y herramientas'],
+  ['@foto1','Imagen subida al proyecto'],['@pagina','Salto de página'],['**Texto**','Negrita'],
+  ['[Portafolio](https://ejemplo.com)','Enlace con texto personalizado'],
+];
+const texSyntax=[
+  ['\\section*{Perfil}','Título de una sección'],['\\textbf{Texto}','Negrita'],['\\textit{Texto}','Cursiva'],
+  ['\\hfill Fecha','Alinear la fecha a la derecha'],['\\href{https://ejemplo.com}{Web}','Enlace con texto personalizado'],
+  ['\\includegraphics{foto.png}','Sube la imagen con el mismo nombre'],['\\newpage','Salto de página'],
+];
+export default function CvStudio({onBack}:{onBack?:()=>void}){
   const [p,set]=useState<Project>(read);
   const [layout,render]=useState<{project:Project;result:Result}>();
   const [error,fail]=useState('');
@@ -47,6 +59,8 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
   const [label,setLabel]=useState('');
   const [url,setUrl]=useState('');
   const [zoom,scale]=useState(100);
+  const [activePage,setPage]=useState(0);
+  const projectInput=useRef<HTMLInputElement>(null);
   const [jump,go]=useState<CodeEditorJump|null>(null);
   const [busy,upload]=useState(false);
   const root=useRef<HTMLElement>(null);
@@ -61,8 +75,8 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
       if(e.key.toLowerCase()==='k'){e.preventDefault();search.current?.focus();}
       if(e.key.toLowerCase()==='s'){e.preventDefault();if(!conflict)save(p);}
     }
-    document.addEventListener('keydown',handle);
-    return ()=>document.removeEventListener('keydown',handle);
+    document.addEventListener('keydown',handle,true);
+    return ()=>document.removeEventListener('keydown',handle,true);
   },[p,conflict]);
   useEffect(()=>{
     const exit=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!guide.current?.open&&!link.current?.open)expand(false);};
@@ -152,7 +166,7 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
   }
   function picker(image:boolean){
     return <label className={`${btn.secondary} relative`}>{image?<ImagePlus size={14}/>:<FolderOpen size={14}/>}{image?'Subir imagen':'Abrir proyecto'}
-      <input type="file" disabled={busy} aria-label={image?'Subir imagen':'Abrir proyecto'} accept={image?'image/png,image/jpeg,image/webp':'.json,.tex'}
+      <input ref={image?undefined:projectInput} type="file" disabled={busy} aria-label={image?'Subir imagen':'Abrir proyecto'} accept={image?'image/png,image/jpeg,image/webp':'.json,.tex'}
         className="absolute inset-0 w-full cursor-pointer opacity-0" onChange={e=>{
           const file=e.target.files?.[0];e.target.value='';if(file)void open(file,image);
         }}/>
@@ -164,50 +178,49 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
     try{await root.current!.requestFullscreen();}catch{expand(true);}
   }
   const lines=p.source.split('\n');
-  const content=<section ref={root} className="vx-cv cv-full">
-    <header className="cv-row">
-      {onBack&&<button aria-label="Regresar" title="Regresar" onClick={onBack}><ArrowLeft size={17}/></button>}
-      <button aria-label="Guía y atajos" onClick={()=>guide.current?.showModal()}><Menu size={18}/></button>
-      <strong><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path fill="#34d399" d="M4 4h6l6 14L22 4h6L16 29Z"/></svg>vely<span>xora</span><em>STUDIO</em></strong>
-      <div className="cv-search">
-        <button onClick={find} aria-label="Buscar siguiente"><Search size={15}/></button>
-        <input ref={search} type="search" placeholder="Buscar en el CV..." aria-label="Buscar en el CV" onKeyDown={e=>{if(e.key==='Enter')find();}}/>
-        <kbd>Ctrl K</kbd>
-      </div>
-      <span className="cv-state">● {conflict?'Guardado en pausa':notice.startsWith('Sin espacio')?'Sin espacio local':notice.startsWith('Borrador')?'Borrador guardado':'Edición local'}</span>
-      <button className="cv-export" onClick={()=>downloadService.downloadBlob(new Blob([JSON.stringify(p)],{type:'application/json'}),'curriculum.cv.json')}><Download size={15}/>Exportar .json</button>
-    </header>
+  function reset(example:boolean){
+    if(confirm(example?'¿Reemplazar el borrador por el ejemplo?':'¿Vaciar el proyecto?'))update(example?initial:{...initial,source:''});
+  }
+  function exportProject(){
+    downloadService.downloadBlob(new Blob([JSON.stringify(p)],{type:'application/json'}),'curriculum.cv.json');
+  }
+  function goPage(index:number){
+    preview.current?.children[index]?.scrollIntoView({block:'start',behavior:'smooth'});
+  }
+  const content=<section ref={root} className={`vx-cv ${full?'cv-full':''}`}>
     <div className="cv-row cv-actions">
-      <strong>● CV Studio</strong>
-      <select className={field} aria-label="Plantilla" value={tex?'tex':p.theme} onChange={e=>{
-        if(e.target.value.startsWith('latex')){
-          if(confirm('¿Sustituir el texto actual por esta plantilla LaTeX?'))update({...p,source:texTemplates[Number(e.target.value.slice(5))].tex});
-        }else if(!tex)update({...p,theme:+e.target.value});
-        else if(confirm('¿Cambiar al ejemplo de Velyxora? Se reemplazará el texto actual.'))update({...p,source:initial.source,theme:+e.target.value});
-      }}>
-        {tex&&<option disabled value="tex">LaTeX · Estilo del documento</option>}
+      {onBack&&<button aria-label="Regresar" title="Regresar" onClick={onBack}><ArrowLeft size={17}/></button>}
+      <strong>CV Studio</strong>
+      <button aria-label="Guía y atajos" onClick={()=>guide.current?.showModal()}><BookOpen size={15}/>Guía</button>
+      {tex?<span className="cv-badge" title="Los colores y la tipografía se definen en tu código">LaTeX · Estilo del código</span>:
+      <select className={field} aria-label="Plantilla" value={p.theme} onChange={e=>update({...p,theme:+e.target.value})}>
         {templates.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}
-        {texTemplates.map((v,i)=><option key={'tex'+i} value={'latex'+i}>LaTeX — {v.name}</option>)}
-      </select>
+      </select>}
       <button className={btn.ghost} onClick={fullscreen}><Maximize2 size={14}/>{full?'Salir de pantalla completa':'Pantalla completa'}</button>
-      {standalone?<a className={btn.ghost} href="/tools/cv-studio">Volver a VELYXORA</a>:
-        <button className={btn.ghost} disabled={conflict} onClick={()=>{if(save(p))window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer');}}>Abrir en pestaña ↗</button>}
-      <button className={btn.ghost} onClick={()=>{if(confirm('¿Reemplazar el borrador por el ejemplo?'))update(initial);}}>Ejemplo</button>
-      <button className={btn.ghost} onClick={()=>{if(confirm('¿Vaciar el proyecto?'))update({...initial,source:''});}}>Nuevo</button>
+      <button className={btn.ghost} disabled={conflict} onClick={()=>{if(save(p))window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer');}}>Abrir en pestaña ↗</button>
+      <button className={btn.ghost} onClick={()=>reset(true)}>Ejemplo</button>
+      <button className={btn.ghost} onClick={()=>reset(false)}>Nuevo</button>
       <div className="grow"/>
       {picker(false)}
       <button disabled={conflict} onClick={()=>save(p)}><Save size={14}/>Guardar proyecto</button>
-    </div>
-    <nav className="cv-row cv-modes" aria-label="Vista del CV">
-      {['Ambos','Editor','Vista previa'].map((name,i)=><button key={name} aria-pressed={mode===i} onClick={()=>view(i)}>{name}</button>)}
-      <span className="cv-format">{tex?'LaTeX':'Velyxora'} · A4 · Paginación automática</span>
-      <div className="grow"/>
-      <button className={btn.primary} disabled={!result||(!tex&&!!result.issues.length)||!p.source.trim()} onClick={async()=>{
+      <button className="cv-pdf" disabled={!result||(!tex&&!!result.issues.length)||!p.source.trim()} onClick={async()=>{
         if(!result)return;
         if(result.issues.length&&!confirm('Hay avisos de LaTeX. ¿Descargar el PDF tal como aparece en la vista previa?'))return;
         try{downloadService.downloadBlob(await result.save(),'curriculum.pdf');}
         catch{tell('No se pudo crear el PDF. Revisa los recursos y caracteres.');}
       }}><Download size={15}/>Descargar PDF</button>
+    </div>
+    <nav className="cv-row cv-modes" aria-label="Vista del CV">
+      <div className="cv-tabs">
+        {[Columns2,Code2,Eye].map((Icon,i)=><button key={i} aria-pressed={mode===i} onClick={()=>view(i)}><Icon size={14}/>{['Ambos','Editor','Vista previa'][i]}</button>)}
+      </div>
+      <span className="cv-format">A4 · Paginación automática</span>
+      <div className="grow"/>
+      <div className="cv-search">
+        <button onClick={find} aria-label="Buscar siguiente"><Search size={15}/></button>
+        <input ref={search} type="search" placeholder="Buscar en el CV..." aria-label="Buscar en el CV" onKeyDown={e=>{if(e.key==='Enter')find();}}/>
+        <kbd>Ctrl K</kbd>
+      </div>
     </nav>
     {conflict&&<div className="bg-amber-900/30 p-2">Otra pestaña modificó el borrador. Guardado en pausa.
       <button className={btn.secondary} onClick={()=>{set(read());warn(false);}}>Cargar cambios</button>
@@ -259,20 +272,26 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
         }}/>}
       {mode!==1&&<div className="cv-pane flex-1">
         <div className="cv-row">
-          <strong>● Vista en vivo · A4</strong>
-          <select aria-label="Ir a página" value="" onChange={e=>preview.current?.children[+e.target.value]?.scrollIntoView({block:'nearest'})}>
+          <strong className="cv-live">Vista previa en vivo</strong><span className="cv-badge">A4 · PDF</span>
+          <div className="grow"/>
+          <select aria-label="Ir a página" value="" onChange={e=>goPage(+e.target.value)}>
             <option disabled value="">{layout?.result.pages.length??0} pág.</option>
             {layout?.result.pages.map((_,i)=><option key={i} value={i}>Página {i+1}</option>)}
           </select>
+          <div className="cv-pills">{layout?.result.pages.map((_,i)=><button key={i} aria-label={`Ver página ${i+1}`} aria-pressed={activePage===i} onClick={()=>goPage(i)}>{i+1}</button>)}</div>
           <button aria-label="Alejar" onClick={()=>scale(Math.max(50,zoom-10))}>−</button>
           <button onClick={()=>scale(100)}>{zoom}%</button>
           <button aria-label="Acercar" onClick={()=>scale(Math.min(250,zoom+10))}>+</button>
           <button onClick={()=>scale(100)}>Ajustar</button>
         </div>
-        <div ref={preview} className="cv-canvas">
+        <div ref={preview} className="cv-canvas" onScroll={e=>{
+          const canvas=e.currentTarget;
+          const mid=canvas.getBoundingClientRect().top+canvas.clientHeight/2;
+          const index=Array.from(canvas.children).findIndex(child=>child.getBoundingClientRect().bottom>=mid);
+          setPage(Math.max(0,index));
+        }}>
         {error&&<p role="alert">{error}</p>}
-        {layout?.result.pages.map((page,i)=><div key={i} className="mx-auto mb-4" style={{width:`${zoom}%`}}>
-          <button className={btn.ghost} onClick={()=>jumpTo(page[0]?.line??lines.length)}>Página {i+1} · editar</button>
+        {layout?.result.pages.map((page,i)=><div key={i} className="mx-auto mb-4" style={{width:`${zoom}%`,maxWidth:7.94*zoom}}>
           <svg viewBox="0 0 595.28 841.89" className="block w-full bg-white shadow-lg" aria-label={`Página ${i+1}`} fontFamily={layout.result.serif?'Times New Roman, serif':'Arial, sans-serif'}>
             <rect width={layout.result.band} height="842" fill={t.color}/>
             {page.map((b,j)=>b.image?<image key={j} href={layout.project.images[b.image]} x={b.x} y={b.y} width={b.width} height={b.height}/>:
@@ -289,7 +308,8 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
       </div>}
     </div>
     <footer>
-    <p role="status">{error||notice||'Edición local · pulsa el texto de la vista previa para ir a su línea.'}</p>
+    <p role="status">{conflict?'Guardado en pausa':error||notice||'Edición local'}</p>
+    <button className="cv-export" onClick={exportProject}><Download size={14}/>Exportar .json</button>
     {result?.issues.slice(0,15).map(v=><button key={v.line+v.message} className="block text-left text-rose-300" onClick={()=>jumpTo(v.line)}>Línea {v.line}: {v.message}</button>)}
     </footer>
     <dialog ref={link} aria-label="Insertar enlace">
@@ -308,20 +328,45 @@ export default function CvStudio({standalone=false,onBack}:{standalone?:boolean;
         <button disabled={!label.trim()||label.includes(']')||label.includes('\n')||!safeLink(url)}>Insertar</button>
       </form>
     </dialog>
-    <dialog ref={guide} className="cv-guide" aria-label="Guía de CV Studio">
-      <button onClick={()=>guide.current?.close()}>Cerrar ×</button>
-      <h2>Guía de CV Studio</h2>
-      <p>Pega un documento LaTeX completo o abre un archivo .tex. Se interpreta localmente un subconjunto de LaTeX para CV: minipage, tabularx, itemize, enlaces, estilos e imágenes. Sube cada foto con el nombre exacto de su archivo. Los paquetes y macros personalizados pueden diferir de Overleaf.</p>
-      <p>Escribe cada instrucción en su propia línea. El contenido se distribuye automáticamente en hojas A4.</p>
-      {['# Nombre','### Cargo','@meta Especialidades','@contacto Ciudad | Correo','## Sección','### Puesto | Empresa | Fecha','- Viñeta','@skill Categoría :: Detalle','@foto1','@pagina','**Negrita**','[Portafolio](https://ejemplo.com)'].map(item=><code key={item}>{item}</code>)}
-      <p>Selecciona palabras y pulsa + Enlace. Para incluir una foto, súbela y pulsa Insertar.</p>
-      <p>Ctrl/⌘ K · Buscar<br/>Enter · Siguiente coincidencia<br/>Ctrl/⌘ S · Guardar borrador<br/>Esc · Cerrar</p>
-      <button onClick={async()=>{
-        try{await navigator.clipboard.writeText(p.source);tell('Código copiado');}
-        catch{tell('No se pudo copiar el código');}
-        guide.current?.close();
-      }}>Copiar código</button>
+    <dialog ref={guide} className="cv-guide" aria-label="Guía de CV Studio" onClick={e=>{
+      if(e.target===e.currentTarget&&e.clientX>=e.currentTarget.getBoundingClientRect().right)guide.current?.close();
+    }}>
+      <div className="cv-guide-head">
+        <BrandLogo size="md"/><span className="cv-badge">CV Studio</span>
+        <button aria-label="Cerrar guía" onClick={()=>guide.current?.close()}><X size={18}/></button>
+      </div>
+      <div className="cv-guide-body">
+        <h2><FolderOpen size={16}/>Proyecto</h2>
+        <div className="cv-project-grid" onClick={e=>{if((e.target as Element).closest('button'))guide.current?.close();}}>
+          <button onClick={()=>reset(false)}><FilePlus/>Nuevo CV</button>
+          <button onClick={()=>reset(true)}><Files/>Cargar ejemplo</button>
+          <button disabled={conflict} onClick={()=>save(p)}><Save/>Guardar borrador</button>
+          <button disabled={busy} onClick={()=>projectInput.current?.click()}><FolderOpen/>Abrir .tex o .json</button>
+          <button onClick={exportProject}><Download/>Exportar .json</button>
+          <button onClick={async()=>{
+            try{await navigator.clipboard.writeText(p.source);tell('Código copiado');}
+            catch{tell('No se pudo copiar el código');}
+          }}><Copy/>Copiar código</button>
+          <button onClick={()=>{guide.current?.close();void fullscreen();}}><Maximize2/>{full?'Salir':'Pantalla completa'}</button>
+          <button disabled={conflict} onClick={()=>{if(save(p))window.open('/tools/cv-studio?workspace=full','_blank','noopener,noreferrer');}}><Files/>Abrir en pestaña</button>
+        </div>
+        <h2><BookOpen size={16}/>Guía de sintaxis</h2>
+        <div className="cv-note">
+          <strong>¿Vienes de Overleaf?</strong>
+          <p>Pega el documento completo o abre tu archivo .tex. Para las fotos, usa el nombre que figura en el código. La vista local admite comandos habituales de CV; algunos paquetes y macros pueden variar.</p>
+        </div>
+        {[tex,!tex].map(latex=><details key={String(latex)} open={latex===tex}>
+          <summary>{latex?'LaTeX':'Velyxora'} {latex===tex&&<span className="cv-badge">Actual</span>}</summary>
+          <dl>{(latex?texSyntax:syntax).map(([sample,detail])=><div key={sample}>
+            <dt><code>{sample}</code></dt><dd>{detail}</dd>
+          </div>)}</dl>
+        </details>)}
+        <h2><Keyboard size={16}/>Atajos de teclado</h2>
+        {[['Ctrl/⌘ + S','Guardar borrador'],['Ctrl/⌘ + K','Buscar en el CV'],['Enter','Siguiente coincidencia'],['Tab','Indentar código'],['Esc','Cerrar la guía']].map(([key,action])=>
+          <div className="cv-shortcut" key={key}><span>{action}</span><kbd>{key}</kbd></div>)}
+        <div className="cv-note"><strong>Vista previa A4</strong><p>El texto se distribuye en hojas automáticamente. Pulsa un párrafo para localizarlo en el editor. Selecciona palabras y pulsa Enlace para vincularlas en el PDF.</p></div>
+      </div>
     </dialog>
   </section>;
-  return createPortal(content,document.body);
+  return content;
 }

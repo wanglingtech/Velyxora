@@ -112,13 +112,19 @@ function stripComments(source: string) {
 function settingsOf(source: string): Settings {
   const cls = /\\documentclass(?:\[([^\]]*)\])?/.exec(source)?.[1] ?? '';
   const base = Number(/([\d.]+)pt/.exec(cls)?.[1] ?? 10);
-  const geo = /\\usepackage\[([^\]]*)\]\{geometry\}/.exec(source)?.[1] ?? '';
+  const geo = /\\geometry\s*\{([^}]*)\}/.exec(source)?.[1] ?? /\\usepackage\s*\[([^\]]*)\]\s*\{geometry\}/.exec(source)?.[1] ?? '';
   const margin = (name: string, fallback: number) => {
-    const m = new RegExp(`${name}\\s*=\\s*([\\d.]+\\s*(?:cm|mm|in|pt))`).exec(geo);
+    const option=(key:string)=>new RegExp(`\\b${key}\\s*=\\s*([\\d.]+\\s*(?:cm|mm|in|pt))`).exec(geo);
+    const m = option(name) ?? option(name==='left'||name==='right'?'hmargin':'vmargin') ?? option('margin');
     return m ? dim(m[1], fallback) : fallback;
   };
   const colors: Record<string, string> = Object.create(null);
+  Object.assign(colors,{black:'#000000',gray:'#808080',red:'#ff0000',blue:'#0000ff',white:'#ffffff',teal:'#008080'});
   for (const m of source.matchAll(/\\definecolor\{([\w@]+)\}\{(?:HTML|html)\}\{([0-9a-fA-F]{6})\}/g)) colors[m[1]] = `#${m[2].toLowerCase()}`;
+  for(const m of source.matchAll(/\\definecolor\{([\w@]+)\}\{(RGB|rgb)\}\{([\d.,\s]+)\}/g)){
+    const values=m[3].split(',').map(v=>Math.round(Number(v)*(m[2]==='rgb'?255:1)));
+    if(values.length===3&&values.every(n=>n>=0&&n<=255))colors[m[1]]='#'+values.map(n=>n.toString(16).padStart(2,'0')).join('');
+  }
   const fs = /\\fontsize\{([\d.]+)\}\{([\d.]+)\}/.exec(source);
   const size = fs ? Number(fs[1]) : base;
   return {
@@ -183,6 +189,17 @@ function parseInline(source: string, base: Style, ctx: { colors: Record<string, 
         if (name === 'textit' || name === 'emph') next.italic = !style.italic;
         if (name === 'textsc') next.bold = true;
         out.push(...parseInline(g.value, next, ctx, issues, line, depth + 1));
+        continue;
+      }
+      if(name==='textcolor'){
+        const key=readGroup(source,i);
+        const text=key&&readGroup(source,skipSpace(source,key.end));
+        if(key&&text){
+          const color=ctx.colors[key.value.trim()];
+          if(!color)issues.push({line,message:`Color no definido: ${key.value}.`});
+          out.push(...parseInline(text.value,{...style,color:color??style.color},ctx,issues,line,depth+1));
+          i=text.end;
+        }
         continue;
       }
       if (name === 'href') {
@@ -612,6 +629,7 @@ export async function compile(project: CvProject): Promise<CvLayout> {
   const resources = new Map(project.resources.map((r) => [r.name, r]));
   const layout = new Layout(settings, fonts, resources, []);
   const issues = layout.issues;
+  if(end<start)issues.push({line:lineAt(start),message:'Falta \\end{document}.'});
   const unsupported = new Set<string>();
 
   let i = 0;
@@ -758,11 +776,12 @@ export async function compile(project: CvProject): Promise<CvLayout> {
   if (!layout.pages.some((page) => page.blocks.length)) issues.push({ line: 1, message: 'El documento está vacío.' });
 
   const pages = layout.pages.filter((page, index) => page.blocks.length || index === 0);
+  const urlColor=/\burlcolor\s*=\s*([\w@]+)/.exec(source)?.[1];
   for (const page of pages) for (const block of page.blocks) {
     if (block.kind !== 'text') continue;
     for (const run of block.runs) {
       run.text = clean(run.text);
-      if (run.style.link) run.style.color = settings.colors.primary ?? '#055cb8';
+      if (run.style.link) run.style.color = settings.colors[urlColor??'primary'] ?? '#055cb8';
     }
   }
   return {

@@ -245,6 +245,7 @@ export default function App() {
   };
 
   if (!bootstrapReady) return <AppLoader progress={progress} />;
+  const cvOpen = activeView === 'tool' && activeTool?.id === 'cv-studio';
 
   const authFallback = <AuthView initialMode="login" onAuthenticated={completeAuth} onBack={() => handleNavigate('home')} />;
 
@@ -252,7 +253,7 @@ export default function App() {
     <ServiceStatusProvider>
       <ThemeAmbient />
       <ChristmasScene />
-      <div className="app-shell min-h-screen bg-[#08090D] text-[#F5F7FA] flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+      <div className={`app-shell ${cvOpen?'h-dvh overflow-hidden':'min-h-screen'} bg-[#08090D] text-[#F5F7FA] flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200`}>
         <ChristmasSantaFlyby />
         {activeView === 'home' && <ChristmasTreeLayer />}
         <ChristmasSnowfall />
@@ -273,7 +274,7 @@ export default function App() {
       />
 
       {/* Main App Body */}
-      <div className="flex-1 flex w-full">
+      <div className={`flex-1 flex w-full ${cvOpen?'min-h-0':''}`}>
         {/* Responsive Sidebar */}
         <Sidebar
           activeView={activeView}
@@ -285,7 +286,7 @@ export default function App() {
         />
 
         {/* Workspace Container */}
-        <main className="relative z-10 flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+        <main className={`relative z-10 flex-1 min-w-0 ${cvOpen?'min-h-0':'p-4 sm:p-6 lg:p-8'}`}>
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
@@ -373,14 +374,14 @@ export default function App() {
         </main>
       </div>
 
-      <Footer onNavigate={handleNavigate} />
+      {!cvOpen && <Footer onNavigate={handleNavigate} />}
 
       {/* Mobile Bottom Navigation Bar */}
-      <MobileNav
+      {!cvOpen && <MobileNav
         activeView={activeView}
         onNavigate={handleNavigate}
         onOpenSearch={() => setIsCommandPaletteOpen(true)}
-      />
+      />}
 
       {/* Command Palette Modal (Ctrl+K) */}
       <CommandPalette
