@@ -1,5 +1,7 @@
 # VELYXORA backend on a Linux VM (Azure for Students)
 
+Para Oracle Cloud y acceso social, usa la [guía en español](../docs/markdown/ORACLE_CLOUD.md), con subdominios del mismo sitio y cookies `lax`.
+
 Production assets for running the backend on a single Linux VM with Docker
 Compose, Caddy (automatic HTTPS) and Neon PostgreSQL.
 

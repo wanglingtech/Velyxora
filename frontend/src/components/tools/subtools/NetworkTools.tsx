@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Activity, Download, Globe, MapPin, RotateCcw } from 'lucide-react';
+import { copyText } from '../../../services/clipboard';
 import { ToolPanel } from '../workspace/ToolWorkspace';
 import { workspaceButton as button } from '../workspace/workspaceStyles';
 import { deviceRows, runCheck, wifiLinks, type NetworkInfo, type Check } from '../../../services/networkChecks';
@@ -35,12 +37,15 @@ function Connection() {
   </ToolPanel>;
 }
 
+const icons = {latency:Activity,download:Download,dns:Globe,ip:MapPin};
 function Diagnostics() {
+  const [notice,setNotice] = useState('');
   const [results,setResults] = useState<Partial<Record<Check,string>>>({});
   const [active,setActive] = useState<Check>();
   const current = useRef<AbortController|null>(null);
   useEffect(() => () => current.current?.abort(),[]);
   async function start(key:Check) {
+    setNotice('');
     const controller = new AbortController();
     current.current = controller;
     const timeout = setTimeout(()=>controller.abort(),20000);
@@ -58,12 +63,22 @@ function Diagnostics() {
   }
   return <ToolPanel title="Pruebas bajo demanda" description="Latencia y descarga usan recursos de VELYXORA (menos de 1 MB por prueba). DNS e IP consultan a Cloudflare solo al pulsar su botón.">
     <p className="mb-3 text-xs text-slate-400">La descarga estimada mide el enlace con VELYXORA; no es la velocidad máxima de tu red local.</p>
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      <button className={button.secondary} disabled={!!active || !Object.keys(results).length} onClick={async()=>{
+        const report = Object.entries(results).filter(([key,value])=>key!=='ip' && value).map(([key,value])=>`${checks[key as Check]}: ${value}`).join('\n');
+        if (!report) { setNotice('Ejecuta otra prueba. La dirección IP se excluye por privacidad.'); return; }
+        setNotice(await copyText(report) ? 'Informe copiado sin la dirección IP.' : 'Tu navegador bloqueó el portapapeles.');
+      }}>Copiar informe sin IP</button>
+      <button className={button.ghost} disabled={!!active} onClick={()=>{setResults({});setNotice('Resultados eliminados.')}}><RotateCcw size={16}/>Limpiar</button>
+      <span role="status" className="text-xs text-indigo-200">{notice}</span>
+    </div>
     <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(checks) as Check[]).map(key =>
-      <div key={key} className="min-w-0 rounded-xl border border-white/10 p-3">
-        <button disabled={!!active && active!==key} className={`${button.secondary} disabled:opacity-40`}
+      <div key={key} className={`min-w-0 rounded-2xl border bg-gradient-to-br from-indigo-500/10 to-transparent p-3 sm:p-5 ${active===key?'border-indigo-400':'border-white/10'}`}>
+        <button disabled={!!active && active!==key} className={`${button.secondary} w-full disabled:opacity-40`}
           onClick={() => active===key ? current.current?.abort() : void start(key)}>
+          {React.createElement(icons[key],{size:17,className:'shrink-0 text-indigo-300'})}
           {active===key ? 'Cancelar' : checks[key]}</button>
-        <p role="status" className="mt-2 break-words text-sm text-slate-300">{active===key ? 'Midiendo…' : results[key] ?? 'Sin medir'}</p>
+        <p role="status" className="mt-3 text-center text-sm tabular-nums text-slate-300 [overflow-wrap:anywhere]">{active===key ? 'Midiendo…' : results[key] ?? (key==='ip'||key==='dns' ? 'Consulta externa · Cloudflare' : 'Medición desde este dispositivo')}</p>
         {key==='ip' && results.ip && <button className={button.ghost} onClick={()=>setResults({...results,ip:undefined})}>Ocultar IP</button>}
       </div>)}</div>
   </ToolPanel>;

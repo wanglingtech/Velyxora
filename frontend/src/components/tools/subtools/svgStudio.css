@@ -1,0 +1,26 @@
+.svg-workbench { container-type: inline-size; overflow-wrap: anywhere; }
+.svg-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: .5rem;
+}
+.svg-actions > * { min-width: 0; justify-content: center; min-height: 44px; }
+.svg-workbench select { max-width: 100%; }
+.svg-workbench button:focus-visible, .svg-workbench select:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 2px;
+}
+@container (max-width: 36rem) {
+  .svg-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .svg-actions > :first-child { grid-column: 1 / -1; }
+  .svg-actions > * { padding-inline: .35rem; gap: .25rem; }
+  .svg-workbench button { min-height: 44px; padding-inline: .5rem; }
+  .svg-workbench svg { flex-shrink: 0; }
+}
+@container (max-width: 15rem) {
+  .svg-actions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .svg-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+  .svg-actions > :first-child { grid-column: auto; }
+}

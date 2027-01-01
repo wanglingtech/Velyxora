@@ -10,6 +10,10 @@ backend/dist/
 
 # Environment files / secrets
 .env
+*.jks
+*.keystore
+*.gpg
+*.asc
 .env.*
 !.env.example
 !frontend/.env.example

@@ -510,3 +510,77 @@ test('los archivos backend legacy retirados ya no existen', async () => {
   }
 });
 
+import { verifiedIdentity } from '../src/services/socialLogin';
+import { ENV } from '../src/config/env';
+
+test('novedades: protege escritura, publica, retira y registra ambas operaciones', async () => {
+  const app = createBackendApp();
+  const title = randomUUID();
+  const admin = await prisma.user.create({data:{email:`${title}@example.invalid`,passwordHash:randomUUID(),role:'ADMIN'}});
+  const session = await authService.createSession(admin.id);
+  const cookie = `${SESSION_COOKIE}=${session.token}`;
+  const path = '/api/admin/updates';
+  try {
+    await request(app).post(path).send({title}).expect(401);
+    await request(app).post(path).set('Cookie',cookie).send({title}).expect(403);
+    const publish = (message:string) => request(app).post(path).set('Cookie',cookie).set('X-CSRF-Token',session.csrf).send({title,message});
+    await publish('<script>').expect(400);
+    const {body:{data:{id}}} = await publish('Actualización de prueba').expect(201);
+    const visible = async () => (await request(app).get('/api/status/updates').expect(200)).body.data.some((x:{id:string})=>x.id===id);
+    assert.equal(await visible(),true);
+    await request(app).patch(`${path}/${id}`).set('Cookie',cookie).set('X-CSRF-Token',session.csrf).send({}).expect(200);
+    assert.equal(await visible(),false);
+    assert.equal(await prisma.adminAuditLog.count({where:{adminId:admin.id}}),2);
+  } finally {
+    await prisma.productNotice.deleteMany({where:{title}});
+    await prisma.adminAuditLog.deleteMany({where:{adminId:admin.id}});
+    await prisma.user.delete({where:{id:admin.id}});
+  }
+});
+
+test('OAuth valida state, crea USER, restaura cookie y rechaza otro sujeto con el mismo correo', async (t) => {
+  const email = `oauth-${randomUUID()}@example.invalid`;
+  const app = ENV.CORS_ORIGINS[0];
+  const vars = { OAUTH_APP_ORIGIN: app, OAUTH_API_ORIGIN: 'http://localhost:3000',
+    GOOGLE_CLIENT_ID: randomUUID(), GOOGLE_CLIENT_SECRET: randomUUID() };
+  const before = Object.keys(vars).map(key => [key, process.env[key]] as const);
+  Object.assign(process.env, vars);
+  let sub = randomUUID();
+  const network = t.mock.method(globalThis, 'fetch', async (url: string) =>
+    Response.json(url.includes('/token') ? { access_token: randomUUID() } : { email, email_verified: true, sub }));
+  const agent = request.agent(createBackendApp());
+  const path = '/api/auth/oauth/google';
+  async function callback(invalid = false) {
+    const start = await agent.get(`${path}/start`).expect(302);
+    const params = new URL(start.headers.location).searchParams;
+    assert.equal(params.get('code_challenge_method'), 'S256');
+    return agent.get(`${path}/callback`).query({ code: randomUUID(), state: invalid ? 'invalid' : params.get('state') }).expect(302);
+  }
+  try {
+    assert.equal((await callback(true)).headers.location, `${app}/login?oauth=failed`);
+    assert.equal(network.mock.callCount(), 0);
+    assert.equal((await callback()).headers.location, `${app}/`);
+    const me = await agent.get('/api/auth/me').expect(200);
+    assert.equal(me.body.data.user.role, 'USER');
+    assert.equal(me.body.data.user.email, email);
+    sub = randomUUID();
+    assert.equal((await callback()).headers.location, `${app}/login?oauth=failed`);
+  } finally {
+    for (const [key, value] of before) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    await prisma.user.deleteMany({ where: { email } });
+  }
+});
+
+test('OAuth exige correo verificado y un identificador estable', () => {
+  const account = { email: 'Ana@Example.org', sub: 'google-id' };
+  assert.throws(() => verifiedIdentity('google', account, []));
+  assert.throws(() => verifiedIdentity('google', { ...account, email_verified: true, email:'a@b@c.com' }, []));
+  assert.deepEqual(verifiedIdentity('google', { ...account, email_verified: true }, []),
+    { subject: 'google-id', email: 'ana@example.org' });
+  assert.throws(() => verifiedIdentity('github', { id: 45 }, [{ ...account, verified: true }]));
+  assert.deepEqual(verifiedIdentity('github', { id: 45 }, [{ ...account, verified: true, primary: true }]),
+    { subject: '45', email: 'ana@example.org' });
+});

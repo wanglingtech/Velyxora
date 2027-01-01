@@ -96,6 +96,8 @@ model User {
   id           String     @id @default(uuid()) @db.Uuid
   email        String     @unique
   passwordHash String
+  googleSubject String? @unique
+  githubSubject String? @unique
   displayName  String?
   role         UserRole   @default(USER)
   status       UserStatus @default(ACTIVE)
@@ -265,6 +267,15 @@ model ProviderCircuitBreaker {
 // column: normal application code only ever upserts the fixed "current" key, so
 // the unique constraint makes it impossible for the app to persist more than one
 // active row. No row is seeded; an empty table means "no explicit admin state".
+model ProductNotice {
+  id String @id @default(uuid()) @db.Uuid
+  title String
+  message String
+  createdAt DateTime @default(now())
+  withdrawnAt DateTime?
+  @@index([withdrawnAt, createdAt])
+}
+
 model ServiceStatus {
   id          String             @id @default(uuid()) @db.Uuid
   singleton   String             @unique @default("current")

@@ -2,6 +2,7 @@
 // so it must outlive the generic 8s API deadline.
 const MEDIA_LONG_REQUEST_TIMEOUT_MS = 130_000;
 
+export type ProductNotice = { id:string; title:string; message:string; createdAt:string };
 export interface BackendHealth {
   status: "ok" | "degraded" | "error";
   version: string;
@@ -119,7 +120,7 @@ export interface MediaAnalysisResponse {
 }
 
 export class ApiClient {
-  private baseUrl: string;
+  readonly baseUrl: string;
   private csrf = '';
   private cachedHealth: { data: BackendHealth | null; timestamp: number } = {
     data: null,
@@ -276,6 +277,9 @@ export class ApiClient {
       finally { this.invalidate('auth:me'); this.csrf = ''; }
     },
     account: () => this.deduped('account', () => this.request<any>('/account')),
+    updates: () => this.deduped('updates', () => this.request<ProductNotice[]>('/status/updates')),
+    publish: (title:string,message:string) => this.request<ProductNotice>('/admin/updates',{method:'POST',body:JSON.stringify({title,message})}),
+    withdraw: (id:string) => this.request<{id:string}>(`/admin/updates/${encodeURIComponent(id)}`,{method:'PATCH',body:'{}'}),
     adminDashboard: () => this.deduped('admin:dashboard', () => this.request<any>('/admin/dashboard')),
     adminUsers: () => this.deduped('admin:users', () => this.request<any[]>('/admin/users')),
     adminComplaints: () => this.request<any[]>('/admin/complaints'),
@@ -332,7 +336,7 @@ export class ApiClient {
 
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500);
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
 
       const res = await fetch(`${this.baseUrl}/health`, {
         signal: controller.signal,
@@ -345,6 +349,7 @@ export class ApiClient {
       }
 
       const data = (await res.json()) as BackendHealth;
+      if (!data?.services || typeof data.services.database !== 'boolean') return null;
       this.cachedHealth = { data, timestamp: now };
       return data;
     } catch {

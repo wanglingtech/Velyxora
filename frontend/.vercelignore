@@ -1,0 +1,10 @@
+.env
+.env.*
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem
+*.gpg
+*.asc

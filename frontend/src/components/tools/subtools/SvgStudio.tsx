@@ -1,6 +1,7 @@
 import { CodeEditor, type CodeEditorJump } from '../../common/CodeEditor';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, FileCode2, Upload } from 'lucide-react';
+import { Check, Copy, Download, FileCode2, Upload, PenTool, Eye, Code2 } from 'lucide-react';
+import './svgStudio.css';
 import { copyText } from '../../../services/clipboard';
 import { downloadService } from '../../../services/downloadService';
 import { formatFileSize } from '../../../services/detectionService';
@@ -254,13 +255,23 @@ export default function SvgStudio() {
     }
   }
 
-  const height = 'max(420px, 62vh)';
+  const height = 'clamp(220px, 62dvh, 840px)';
   const onlyPreview = layout === 'preview';
   const onlyCode = layout === 'code';
   return (
-    <section className="min-w-0 space-y-3 text-sm text-slate-200">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={button.primary} onClick={() => { execute(); if (layout === 'code') { setLayout('split'); setMobilePreview(true); } }}>
+    <section className="svg-workbench min-w-0 space-y-3 text-sm text-slate-200">
+      <header className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-300/20 bg-gradient-to-r from-indigo-500/20 to-cyan-500/5 p-3 sm:p-5">
+        <PenTool className="size-10 rounded-xl bg-indigo-400/15 p-2 text-indigo-200" aria-hidden/>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-white">Estudio vectorial</h3>
+          <p className="text-xs text-slate-300">{source.split('\n').length} líneas · {formatFileSize(size)}</p>
+        </div>
+        <span className={`rounded-full border px-3 py-1 text-xs ${validation.valid ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-200' : 'border-amber-400/20 text-amber-200'}`}>
+          {validation.valid ? 'SVG válido' : 'Revisar XML'}
+        </span>
+      </header>
+      <div className="svg-actions rounded-2xl border border-white/10 bg-slate-950/50 p-2">
+        <button type="button" className={button.primary} onClick={() => { execute(); if (validation.valid) { if (layout === 'code') setLayout('split'); setMobilePreview(true); } }}>
           <FileCode2 className="h-4 w-4" /> Actualizar vista
         </button>
         <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 text-xs">
@@ -373,9 +384,9 @@ export default function SvgStudio() {
       )}
 
       {layout === 'split' && (
-        <div className="flex flex-wrap gap-1 lg:hidden">
-          <button type="button" className={mobilePreview ? button.ghost : button.secondary} onClick={() => setMobilePreview(false)}>Código SVG</button>
-          <button type="button" className={mobilePreview ? button.secondary : button.ghost} onClick={() => setMobilePreview(true)}>Vista previa</button>
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-black/30 p-1 lg:hidden">
+          <button type="button" aria-pressed={!mobilePreview} className={mobilePreview ? button.ghost : button.primary} onClick={() => setMobilePreview(false)}><Code2 size={16}/>Código SVG</button>
+          <button type="button" aria-pressed={mobilePreview} className={mobilePreview ? button.primary : button.ghost} onClick={() => setMobilePreview(true)}><Eye size={16}/>Vista previa</button>
         </div>
       )}
 
@@ -383,14 +394,14 @@ export default function SvgStudio() {
         <div className={`min-w-0 overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${onlyPreview ? 'hidden' : layout === 'split' && mobilePreview ? 'hidden lg:block' : ''}`}>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] px-3 py-2 text-xs">
             <strong className="text-slate-200">Código SVG</strong>
-            <span className="text-slate-500">Ctrl/⌘ + Enter para actualizar la vista</span>
+            <kbd className="hidden rounded border border-white/10 px-2 py-1 text-slate-400 sm:inline">Ctrl / ⌘ + Enter</kbd>
           </div>
           <div style={{ height }}><CodeEditor language="html" ariaLabel="Código SVG" value={source} onChange={setSource} issues={issues} jump={jump}/></div>
         </div>
         <div className={`min-w-0 flex-col overflow-hidden rounded-xl border border-white/10 bg-slate-950 ${onlyCode ? 'hidden' : layout === 'split' && !mobilePreview ? 'hidden lg:flex' : 'flex'}`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-3 py-1.5 text-xs">
             <strong className="mr-auto text-slate-200">Vista previa aislada</strong>
-            <div className="flex items-center gap-1" role="group" aria-label="Zoom de la vista previa">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-black/30" role="group" aria-label="Zoom de la vista previa">
               <button type="button" className={button.ghost} onClick={() => changeZoom(-SVG_ZOOM_STEP)} disabled={zoom <= SVG_MIN_ZOOM} aria-label="Reducir zoom">−</button>
               <span className="min-w-12 text-center tabular-nums" aria-live="polite">{Math.round(zoom * 100)} %</span>
               <button type="button" className={button.ghost} onClick={() => changeZoom(SVG_ZOOM_STEP)} disabled={zoom >= SVG_MAX_ZOOM} aria-label="Aumentar zoom">+</button>

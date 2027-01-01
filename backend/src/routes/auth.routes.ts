@@ -6,6 +6,7 @@ import { requireAuth } from '../middleware/auth';
 import { prisma } from '../db/prisma';
 import { logger } from '../utils/logger';
 import { ENV } from '../config/env';
+import { availableProviders, socialLogin } from '../services/socialLogin';
 
 const router = Router();
 const requireJsonAndTrustedOrigin = (req: any, res: any, next: any) => {
@@ -53,6 +54,11 @@ const setSessionCookies = (res: Response, session: { token: string; csrf: string
   res.cookie(SESSION_COOKIE, session.token, { ...sessionCookieOptions, expires: session.expiresAt });
 };
 const publicUser = (user: { id: string; email: string; displayName: string | null; role: string; status: string }) => ({ id: user.id, email: user.email, displayName: user.displayName, role: user.role, status: user.status });
+
+router.get('/providers', (_req, res) => { res.json(availableProviders()); });
+router.get('/oauth/:provider/:step', rateLimit({ windowMs: loginWindowMs, limit: 60 }), async (req, res) => {
+  await socialLogin(req, res, setSessionCookies);
+});
 
 router.post('/register', registerLimit, requireJsonAndTrustedOrigin, async (req, res) => {
   try {
