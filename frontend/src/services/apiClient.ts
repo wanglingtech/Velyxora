@@ -119,7 +119,7 @@ export interface MediaAnalysisResponse {
 }
 
 export class ApiClient {
-  private baseUrl: string;
+  readonly baseUrl: string;
   private csrf = '';
   private cachedHealth: { data: BackendHealth | null; timestamp: number } = {
     data: null,

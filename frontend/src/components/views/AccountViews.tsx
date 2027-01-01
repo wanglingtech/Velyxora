@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { apiClient } from "../../services/apiClient";
+import { SocialAccess } from "./SocialAccess";
 import {
   Eye,
   EyeOff,
@@ -121,6 +122,7 @@ export function AuthView({
             ? "Empieza a potenciar tu flujo de trabajo."
             : "Ingresa para continuar donde lo dejaste."}
         </p>
+        <SocialAccess />
         <form onSubmit={submit} className="auth-form">
           {register && (
             <label>
