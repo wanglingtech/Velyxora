@@ -510,7 +510,15 @@ test('los archivos backend legacy retirados ya no existen', async () => {
   }
 });
 
-import { verifiedIdentity } from '../src/services/socialLogin';
+import { verifiedIdentity, providerAvatar } from '../src/services/socialLogin';
+
+test('OAuth restringe la foto al proveedor autenticado', () => {
+  for (const url of ['http://lh3.googleusercontent.com/a','https://lh3.googleusercontent.com.example.org/a','data:text/html,a','https://avatars.githubusercontent.com/u/9']) {
+    assert.equal(providerAvatar('google',url),null);
+  }
+  assert.equal(providerAvatar('github','https://avatars.githubusercontent.com/u/9'),'https://avatars.githubusercontent.com/u/9');
+  assert.equal(providerAvatar('google','https://lh3.googleusercontent.com/a'),'https://lh3.googleusercontent.com/a');
+});
 import { ENV } from '../src/config/env';
 
 test('novedades: protege escritura, publica, retira y registra ambas operaciones', async () => {

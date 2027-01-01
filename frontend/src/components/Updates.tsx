@@ -61,24 +61,22 @@ export function Updates({admin = false}: {admin?:boolean}) {
   }
   const newest = items[0];
   const unread = newest && newest.id !== seen;
-  const label = status === 'offline' ? (release==='current'?'Versión al día · Avisos sin conexión':'Avisos sin conexión') : status === 'loading' ? 'Consultando…'
-    : unread ? newest.title : 'Sin novedades pendientes';
-  return <section className="mb-5 min-w-0 rounded-2xl border border-indigo-300/15 bg-indigo-500/5 p-3 text-sm sm:p-4">
+  return <section className={admin?'mb-5 rounded-2xl border border-white/10 p-4 text-sm':'vx-notices'}>
     <div className="flex items-center gap-2">
-      <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open}
+      <button type="button" className="vx-link" aria-expanded={open}
         onClick={()=>setOpen(value=>!value)}>
         <Bell size={19} className="shrink-0 text-indigo-300"/>
         <span className="min-w-0"><strong>Novedades {unread && !admin && <span className="text-cyan-300">· Nueva</span>}</strong>
-          <span className="block truncate text-xs text-slate-400">{admin ? 'Publicar y retirar avisos' : label}</span>
+          {admin && <span className="block text-xs text-slate-400">Publicar y retirar avisos</span>}
         </span>
       </button>
-      <button type="button" className={action} aria-label="Consultar novedades" onClick={()=>{setStatus('loading');retry(n=>n+1);}}><RefreshCw size={16}/></button>
+      {open && <button type="button" className={action} aria-label="Consultar novedades" onClick={()=>{setStatus('loading');retry(n=>n+1);}}><RefreshCw size={16}/></button>}
     </div>
     {release==='changed' && <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-indigo-500/15 p-3">
       <p>Hay una versión nueva. Guarda tu trabajo antes de recargar.</p>
       <button type="button" className={action} onClick={()=>location.reload()}>Actualizar ahora</button>
     </div>}
-    {open && <div className="mt-3 space-y-3">
+    {open && <div className="mt-3 space-y-3 rounded-2xl border border-white/10 bg-black/20 p-4">
       {release==='current' && <p className="text-emerald-300">Estás usando la última versión publicada.</p>}
       {admin && <form className="grid gap-3" onSubmit={e=>{e.preventDefault();void save();}}>
         <input required maxLength={90} aria-label="Título de la novedad" placeholder="Título de la novedad" className="min-w-0 rounded-xl bg-black/30 p-3" value={title} onChange={e=>setTitle(e.target.value)}/>

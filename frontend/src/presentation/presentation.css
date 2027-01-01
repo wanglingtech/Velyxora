@@ -432,6 +432,7 @@
   outline: 2px solid var(--mint);
 }
 .vx-ticker {
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   display: flex;
   white-space: nowrap;
   overflow: hidden;
@@ -442,9 +443,58 @@
 }
 .vx-ticker span {
   flex: none;
+  display: flex;
+  width: max-content;
   min-width: 100%;
-  word-spacing: 12px;
-  animation: vx-roll 38s linear infinite;
+  justify-content: space-around;
+  animation: vx-roll 24s linear infinite;
+}
+.vx-ticker b {
+  font-weight: 500;
+  flex: none;
+}
+.vx-ticker b::after {
+  content: '✦';
+  color: var(--mint);
+  margin: 0 24px;
+}
+.vx-packet {
+  animation: vx-packet linear infinite;
+  offset-rotate: 0deg;
+}
+@keyframes vx-packet {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx .vx-ticker {
+    mask-image: none;
+    white-space: normal;
+  }
+  .vx .vx-ticker span:first-child {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .vx .vx-ticker span + span {
+    display: none;
+  }
+}
+html[data-reduce-motion='true'] .vx-ticker {
+  mask-image: none;
+  white-space: normal;
+}
+html[data-reduce-motion='true'] .vx-ticker span:first-child {
+  width: 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html[data-reduce-motion='true'] .vx-ticker span + span {
+  display: none;
 }
 @keyframes vx-roll {
   to {

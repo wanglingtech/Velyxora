@@ -110,5 +110,8 @@ export interface UserSettings {
   preferLocalProcessing: boolean;
   reducedMotion: boolean;
   saveHistory: boolean;
+  trackActivity?: boolean;
+  showAvatar?: boolean;
+  skipIntro?: boolean;
   confirmBeforeClearHistory: boolean;
 }
