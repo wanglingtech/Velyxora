@@ -10,3 +10,11 @@ backend/storage
 backend/dist
 frontend/dist
 *.log
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+*.pem
+*.gpg
+*.asc

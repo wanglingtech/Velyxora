@@ -294,6 +294,7 @@ html[data-theme] .app-shell { background-color: transparent; }
 
 /* Auth -------------------------------------------------------------------- */
 .auth-shell {
+  grid-template-columns: minmax(0, 1fr);
   position: relative;
   isolation: isolate;
   display: grid;
