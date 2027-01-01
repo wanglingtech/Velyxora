@@ -778,7 +778,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
       {tool.processingMode !== 'CLIENT_SIDE' && <ToolHealth key={tool.id} tool={tool}/>}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 max-w-full items-center gap-3">
           <button
             onClick={onBack}
             className="min-h-11 px-3 rounded-xl bg-[#101218] border border-white/[0.08] hover:bg-[#161922] text-slate-300 hover:text-white transition-colors flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-indigo-400"
@@ -789,9 +789,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
             <span className="hidden max-w-[13rem] truncate text-xs sm:inline">{backLabel}</span>
             <span className="text-xs sm:hidden">Regresar</span>
           </button>
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+          <div className="min-w-0 [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="min-w-0 text-lg sm:text-xl font-bold text-white tracking-tight">
                 {tool.name}
               </h2>
               {runnerKind !== "network" && <CapabilityBadge mode={tool.processingMode} />}
