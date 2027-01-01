@@ -18,8 +18,8 @@ const UmlStudio=lazy(()=>import('./components/tools/subtools/UmlStudio'));
 createRoot(document.getElementById('root')!).render(uml ?
   <Suspense fallback="Cargando UML…"><UmlStudio standalone/></Suspense> :
   <StrictMode>
-    <Suspense fallback={<div style={{minHeight:'100dvh',background:'#030705',color:'#2ee6a6',display:'grid',placeItems:'center'}}>velyxora</div>}>
-      {location.pathname==='/' ? <Presentation/> : <ThemeProvider><AuthProvider><App /></AuthProvider></ThemeProvider>}
+    <Suspense fallback={<div style={{minHeight:'100dvh',background:'var(--bg-main)',display:'grid',placeItems:'center'}}><img width="144" src="/brand/velyxora-logo-3-1.webp" alt="Velyxora"/></div>}>
+      <ThemeProvider>{location.pathname==='/' ? <Presentation/> : <AuthProvider><App /></AuthProvider>}</ThemeProvider>
     </Suspense>
   </StrictMode>,
 );

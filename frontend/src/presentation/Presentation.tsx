@@ -1,4 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BrandLogo } from '../components/logo/BrandLogo';
+import { useTheme } from '../theme/themeContextValue';
+import { THEMES, type ThemeId } from '../services/themeService';
+import { Palette } from 'lucide-react';
 import { ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import {
   PUBLIC_TOOL_REGISTRY as tools,
@@ -109,9 +113,13 @@ const reduced = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches ||
   document.documentElement.dataset.reduceMotion === 'true';
 function Field() {
+  const { theme } = useTheme();
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current!;
+    const colors = getComputedStyle(canvas);
+    const accent = colors.getPropertyValue('--accent-glow').trim();
+    const primary = colors.getPropertyValue('--primary').trim();
     const ctx = canvas.getContext('2d');
     if (!ctx || reduced()) return;
     let frame = 0,
@@ -142,13 +150,15 @@ function Field() {
         y: n.y * innerHeight + Math.sin(time / 3000 + n.x * 10) * 28,
       }));
       points.forEach(({ x, y }, i) => {
-        ctx.fillStyle = i % 6 ? '#2ee6a677' : '#ff2a5588';
+        ctx.globalAlpha = 0.38;
+        ctx.fillStyle = i % 6 ? accent : primary;
         ctx.beginPath();
         ctx.arc(x, y, 1.6, 0, Math.PI * 2);
         ctx.fill();
         for (const point of [...points.slice(i + 1), mouse]) {
           if (Math.hypot(point.x - x, point.y - y) > 135) continue;
-          ctx.strokeStyle = point === mouse ? '#ff2a5544' : '#2ee6a617';
+          ctx.globalAlpha = point === mouse ? 0.25 : 0.065;
+          ctx.strokeStyle = point === mouse ? primary : accent;
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(point.x, point.y);
@@ -165,7 +175,7 @@ function Field() {
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', move);
     };
-  }, []);
+  }, [theme]);
   return <canvas ref={ref} className="vx-field" aria-hidden="true" />;
 }
 function probe() {
@@ -181,21 +191,8 @@ function probe() {
 function Brand() {
   return (
     <a href="#pulse" className="vx-brand">
-      <svg
-        aria-hidden="true"
-        width="32"
-        height="32"
-        viewBox="0 0 64 64"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinejoin="round"
-      >
-        <path d="M12 14L26 24L32 10L38 24L52 14L46 34L54 46L32 56L10 46L18 34L12 14Z M22 36L28 39L32 35L36 39L42 36" />
-        <circle cx="25" cy="31" r="1.5" />
-        <circle cx="39" cy="31" r="1.5" />
-      </svg>
-      velyxora <small>AGPL-3.0</small>
+      <BrandLogo />
+      <small>AGPL-3.0</small>
     </a>
   );
 }
@@ -302,7 +299,7 @@ function Journey() {
                 key={i}
                 d={`M0 ${40 + i * 9} C 135 ${-120 + 20 * i}, 300 ${380 - 15 * i}, 500 ${40 + i * 9}`}
                 fill="none"
-                stroke={i % 5 ? '#2ee6a6' : '#ff2a55'}
+                stroke={i % 5 ? 'var(--mint)' : 'var(--signal)'}
                 opacity={0.2 + i / 32}
                 strokeDasharray="2 6"
                 strokeWidth={i === step * 5 ? 5 : 1.6}
@@ -367,7 +364,14 @@ function Engines() {
 export default function Presentation() {
   const [checks] = useState(probe);
   const [boot, setBoot] = useState(() => !location.hash && !reduced());
-  const [count, setCount] = useState(0);
+  const { theme, setTheme } = useTheme();
+  const [log, setLog] = useState<string[]>([]);
+  const lines = [
+    'Iniciando Velyxora…',
+    ...checks.map(([key, ok]) => `${key} · ${ok ? 'disponible' : 'no disponible'}`),
+    `Catálogo · ${tools.length} herramientas`,
+    'Presentación lista',
+  ];
   const [current, setCurrent] = useState('pulse');
   const [leaving, leave] = useState(false);
   const palette = useRef<HTMLDialogElement>(null);
@@ -375,6 +379,7 @@ export default function Presentation() {
   const [selected, setSelected] = useState(0);
   const commands = [
     { name: 'Abrir Toolkit', href: '/toolkit' },
+    { name: 'Repetir terminal de arranque', href: '#intro' },
     ...sections.map(([id, name]) => ({ name, href: `#${id}` })),
     { name: 'Descargar medios', href: '/media-downloader' },
   ]
@@ -389,13 +394,19 @@ export default function Presentation() {
   }
   useEffect(() => {
     if (!boot) return;
-    const timer = window.setInterval(() => setCount((n) => Math.min(n + 1, 6)), 175);
-    const end = window.setTimeout(() => setBoot(false), 1350);
+    const start = performance.now();
+    const timers = Array.from({ length: lines.length }, (_, i) =>
+      window.setTimeout(() => {
+        const stamp = ((performance.now() - start) / 1000).toFixed(2);
+        setLog((old) => [...old, stamp]);
+      }, i * 285),
+    );
+    const end = window.setTimeout(() => setBoot(false), lines.length * 285 + 700);
     return () => {
-      clearInterval(timer);
+      timers.forEach(clearTimeout);
       clearTimeout(end);
     };
-  }, [boot]);
+  }, [boot, lines.length]);
   useEffect(() => {
     function keyboard(e: KeyboardEvent) {
       if (e.key === 'Escape') setBoot(false);
@@ -453,19 +464,29 @@ export default function Presentation() {
         <div className="vx-boot">
           <div>
             <div className="vx-row">
-              <Brand />
+              <BrandLogo size="lg" />
               <small>CORE / {tools.length} UTILIDADES</small>
             </div>
-            <div className="vx-log">
-              {checks.slice(0, count).map(([key, ok]) => (
-                <small key={key}>
-                  {key} · {ok ? 'DISPONIBLE' : 'NO DISPONIBLE'}
-                </small>
-              ))}
+            <div className="vx-console">
+              <small>● ● ● / VELYXORA / TERMINAL LOCAL</small>
+              <div
+                className="vx-log"
+                role="log"
+                ref={(el) => {
+                  if (el) el.scrollTop = el.scrollHeight;
+                }}
+              >
+                {log.map((time, i) => (
+                  <div key={i}>
+                    <span>[{time}s]</span> {lines[i]}
+                  </div>
+                ))}
+                <b aria-hidden="true">❯ ▋</b>
+              </div>
             </div>
-            <progress max={6} value={count} />
+            <progress aria-label="Progreso de la presentación" max={lines.length} value={log.length} />
             <div className="vx-row">
-              <small>{Math.round((count * 100) / 6)} %</small>
+              <small>{Math.round((log.length * 100) / lines.length)} %</small>
               <button onClick={() => setBoot(false)}>Saltar intro [Esc]</button>
             </div>
           </div>
@@ -477,7 +498,8 @@ export default function Presentation() {
             <i key={i} style={{ animationDelay: `${i * 35}ms` }} />
           ))}
           <strong>
-            velyxora<small>ABRIENDO TOOLKIT…</small>
+            <BrandLogo size="lg" />
+            <small>ABRIENDO TOOLKIT…</small>
           </strong>
         </div>
       )}
@@ -487,6 +509,20 @@ export default function Presentation() {
             <Brand />
             <nav>{nav}</nav>
             <div className="vx-actions">
+              <label className="vx-theme" title="Cambiar tema">
+                <Palette size={17} />
+                <select
+                  aria-label="Cambiar tema"
+                  value={theme}
+                  onChange={(e) => setTheme(e.target.value as ThemeId)}
+                >
+                  {THEMES.map((t) => (
+                    <option value={t.id} key={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button onClick={open} aria-label="Buscar herramientas">
                 <Search size={16} />
                 <kbd>Ctrl K</kbd>
@@ -586,7 +622,7 @@ export default function Presentation() {
             <nav>{nav}</nav>
             <button
               onClick={() => {
-                setCount(0);
+                setLog([]);
                 setBoot(true);
                 window.scrollTo(0, 0);
               }}
@@ -639,7 +675,15 @@ export default function Presentation() {
                 key={c.href}
                 href={c.href}
                 aria-current={i === selected}
-                onClick={() => palette.current?.close()}
+                onClick={(event) => {
+                  palette.current?.close();
+                  if (c.href === '#intro') {
+                    event.preventDefault();
+                    setLog([]);
+                    setBoot(true);
+                    window.scrollTo(0, 0);
+                  }
+                }}
               >
                 {c.name}
                 <ArrowUpRight size={16} />
