@@ -510,3 +510,14 @@ test('los archivos backend legacy retirados ya no existen', async () => {
   }
 });
 
+import { verifiedIdentity } from '../src/services/socialLogin';
+
+test('OAuth exige correo verificado y un identificador estable', () => {
+  const account = { email: 'Ana@Example.org', sub: 'google-id' };
+  assert.throws(() => verifiedIdentity('google', account, []));
+  assert.deepEqual(verifiedIdentity('google', { ...account, email_verified: true }, []),
+    { subject: 'google-id', email: 'ana@example.org' });
+  assert.throws(() => verifiedIdentity('github', { id: 45 }, [{ ...account, verified: true }]));
+  assert.deepEqual(verifiedIdentity('github', { id: 45 }, [{ ...account, verified: true, primary: true }]),
+    { subject: '45', email: 'ana@example.org' });
+});

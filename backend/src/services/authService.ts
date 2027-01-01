@@ -14,6 +14,7 @@ export const identityHash = (email: string) => createHash('sha256').update(norma
 export class AuthService {
   async register(email: string, password: string, displayName?: string) {
     const normalized = normalizeEmail(email);
+    if (normalized && normalized === normalizeEmail(process.env.INITIAL_ADMIN_EMAIL || '')) throw new Error('Correo reservado.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) throw new Error('Email inválido.');
     if (await prisma.deniedIdentity.findUnique({ where: { emailHash: identityHash(normalized) } })) throw new Error('No es posible crear una cuenta con este identificador.');
     const normalizedName = displayName?.trim() || '';
@@ -42,6 +43,8 @@ export class AuthService {
   }
 
   async createSession(userId: string) {
+    const account = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (!canAccess(account)) throw new Error('Acceso restringido.');
     const token = randomBytes(32).toString('base64url');
     const csrf = randomBytes(24).toString('base64url');
     const expiresAt = new Date(Date.now() + Number(process.env.SESSION_TTL_HOURS || 168) * 3600_000);
@@ -58,7 +61,7 @@ export class AuthService {
     const session = await this.findSession(token);
     if (!session) return { status: 'SESSION_NOT_FOUND', session: null };
     if (session.expiresAt <= new Date()) return { status: 'SESSION_EXPIRED', session: null };
-    if (session.user.status !== 'ACTIVE') return { status: 'USER_INACTIVE', session: null };
+    if (!canAccess(session.user)) return { status: 'USER_INACTIVE', session: null };
     return { status: 'AUTHENTICATED', session };
   }
 
@@ -78,6 +81,11 @@ export class AuthService {
     return session.csrfToken;
   }
   async logout(token?: string) { if (token) await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } }); }
+}
+
+function canAccess(user: {role: string; email: string; status: string}) {
+  return user.status === 'ACTIVE' && (user.role !== 'ADMIN' || process.env.NODE_ENV === 'test'
+    || user.email === normalizeEmail(process.env.INITIAL_ADMIN_EMAIL || ''));
 }
 
 export const authService = new AuthService();

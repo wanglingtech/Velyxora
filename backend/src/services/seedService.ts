@@ -34,8 +34,7 @@ export async function seedInitialData(
     user = await prisma.user.create({ data: { email, passwordHash, role: "ADMIN" } });
     action = "CREATED";
   } else if (user.role !== "ADMIN") {
-    user = await prisma.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
-    action = "PROMOTED";
+    throw new Error("El correo de administración ya pertenece a otra cuenta. Revisa su identidad antes de continuar.");
   }
 
   let passwordMatches = await verifyPassword(admin.password, user.passwordHash).catch(() => false);
