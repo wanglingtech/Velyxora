@@ -47,6 +47,7 @@ import { UtilitiesToolRunner } from "./subtools/UtilitiesToolRunner";
 import { StickerMakerTool } from "./subtools/StickerMakerTool";
 import { useAuth } from "../../auth/authContextValue";
 import { ToolWorkspace } from "./workspace/ToolWorkspace";
+import { ToolHealth } from "../ToolHealth";
 const CreativeTools = React.lazy(() => import("./subtools/CreativeTools").then((module) => ({ default: module.CreativeTools })));
 const ArchiveMaker = React.lazy(() => import("./subtools/ArchiveMaker"));
 const NetworkTools = React.lazy(() => import("./subtools/NetworkTools"));
@@ -774,6 +775,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
 
   return (
     <ToolWorkspace size={wideWorkspace ? "wide" : "default"}>
+      {tool.processingMode !== 'CLIENT_SIDE' && <ToolHealth key={tool.id} tool={tool}/>}
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
         <div className="flex items-center gap-3">

@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { CurrentUser, useAuth } from "../../auth/authContextValue";
 import { ThemeManager } from "../admin/ThemeManager";
+import { Updates } from "../Updates";
+import { ToolHealth } from "../ToolHealth";
 import { BrandLogo } from "../logo/BrandLogo";
 import { ACCOUNT_SERVICE_SUMMARY } from "../../config/freeService";
 import {
@@ -584,6 +586,10 @@ export function AdminView({ onBack }: { onBack: () => void }) {
             <Metric label="Reclamos pendientes" value={dashboard.pendingComplaints} />
           </div>
         )}
+        <div className="mt-6 space-y-4">
+          <Updates admin />
+          <ToolHealth />
+        </div>
         <ThemeManager />
         {serviceStatus && (
           <section className="mt-9" aria-labelledby="admin-service-status-title">
