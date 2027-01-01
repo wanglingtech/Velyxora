@@ -13,14 +13,27 @@ export function Updates({admin = false}: {admin?:boolean}) {
   });
   const [busy,setBusy] = useState(false);
   const [attempt,retry] = useState(0);
+  const [release,setRelease] = useState<'unknown'|'current'|'changed'>('unknown');
   const [status,setStatus] = useState<'loading'|'offline'|'ready'>('loading');
   const [error,setError] = useState('');
   const [title,setTitle] = useState('');
   const [message,setMessage] = useState('');
   useEffect(() => {
     let live = true;
+    const running = document.querySelector<HTMLMetaElement>('meta[name="velyxora-build"]')?.content;
+    async function checkRelease() {
+      if (!running) return;
+      try {
+        const response = await fetch('/release.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+        if (!response.ok) throw new Error();
+        const {build} = await response.json();
+        if (typeof build !== 'string' || !build) throw new Error();
+        if (live) setRelease(build===running?'current':'changed');
+      } catch { if (live) setRelease('unknown'); }
+    }
     async function refresh() {
       if (document.hidden) return;
+      void checkRelease();
       try {
         const data = await apiClient.auth.updates();
         if (!Array.isArray(data)) throw new Error();
@@ -48,7 +61,7 @@ export function Updates({admin = false}: {admin?:boolean}) {
   }
   const newest = items[0];
   const unread = newest && newest.id !== seen;
-  const label = status === 'offline' ? 'No se pudo consultar' : status === 'loading' ? 'Consultando…'
+  const label = status === 'offline' ? (release==='current'?'Versión al día · Avisos sin conexión':'Avisos sin conexión') : status === 'loading' ? 'Consultando…'
     : unread ? newest.title : 'Sin novedades pendientes';
   return <section className="mb-5 min-w-0 rounded-2xl border border-indigo-300/15 bg-indigo-500/5 p-3 text-sm sm:p-4">
     <div className="flex items-center gap-2">
@@ -61,7 +74,12 @@ export function Updates({admin = false}: {admin?:boolean}) {
       </button>
       <button type="button" className={action} aria-label="Consultar novedades" onClick={()=>{setStatus('loading');retry(n=>n+1);}}><RefreshCw size={16}/></button>
     </div>
+    {release==='changed' && <div role="status" className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-indigo-500/15 p-3">
+      <p>Hay una versión nueva. Guarda tu trabajo antes de recargar.</p>
+      <button type="button" className={action} onClick={()=>location.reload()}>Actualizar ahora</button>
+    </div>}
     {open && <div className="mt-3 space-y-3">
+      {release==='current' && <p className="text-emerald-300">Estás usando la última versión publicada.</p>}
       {admin && <form className="grid gap-3" onSubmit={e=>{e.preventDefault();void save();}}>
         <input required maxLength={90} aria-label="Título de la novedad" placeholder="Título de la novedad" className="min-w-0 rounded-xl bg-black/30 p-3" value={title} onChange={e=>setTitle(e.target.value)}/>
         <textarea required rows={3} maxLength={800} aria-label="Mensaje público" placeholder="¿Qué cambió y cómo se usa?" className="min-w-0 rounded-xl bg-black/30 p-3" value={message} onChange={e=>setMessage(e.target.value)}/>

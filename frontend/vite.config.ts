@@ -2,9 +2,10 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { artPlugin } from "../.scripts/art.mjs";
+import { releasePlugin } from "./releasePlugin";
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), artPlugin()],
+  plugins: [react(), tailwindcss(), artPlugin(), releasePlugin()],
   worker: { format: 'es' },
   optimizeDeps: { include: ['7z-wasm'] },
   resolve: {

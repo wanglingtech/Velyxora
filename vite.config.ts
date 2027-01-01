@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
 import { artPlugin } from './.scripts/art.mjs';
+import { releasePlugin } from './frontend/releasePlugin';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,7 +13,7 @@ export default defineConfig(() => {
   return {
     root: path.resolve(__dirname, 'frontend'),
     publicDir: path.resolve(__dirname, 'frontend/public'),
-    plugins: [react(), tailwindcss(), artPlugin()],
+    plugins: [react(), tailwindcss(), artPlugin(), releasePlugin()],
     worker: { format: 'es' },
     // Discover the worker dependency before a user has selected files.
     optimizeDeps: { include: ['7z-wasm'] },
