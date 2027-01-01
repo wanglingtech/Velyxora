@@ -339,7 +339,13 @@ html[data-theme] .app-shell { background-color: transparent; }
 .auth-feature > svg { width: 21px; }
 .auth-feature span { display: flex; flex-direction: column; color: var(--text-primary); font-size: 13px; }
 .auth-feature small { margin-top: 3px; color: var(--text-muted); font-size: 11px; }
-.auth-panel { width: 100%; max-width: 490px; margin: auto; padding: 30px 24px; }
+.auth-panel { min-width: 0; width: 100%; max-width: 490px; margin: auto; padding: 30px 24px; overflow-wrap: anywhere; }
+.auth-panel .auth-form, .auth-panel .auth-form > *, .auth-panel input { min-width: 0; }
+.auth-panel .auth-form { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 375px) {
+  .auth-shell .auth-panel { padding-inline: 12px; }
+  .auth-shell .auth-panel h1 { font-size: 24px; }
+}
 .auth-back { min-height: 44px; color: var(--text-muted); font-size: 13px; }
 .auth-mobile-brand { display: flex; align-items: center; gap: 8px; margin: 22px 0 28px; font-size: 12px; font-weight: 800; letter-spacing: .16em; }
 .auth-mobile-brand svg { width: 20px; }
