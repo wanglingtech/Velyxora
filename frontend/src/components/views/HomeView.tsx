@@ -93,7 +93,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
           <button
             onClick={() => onSelectCategory("all")}
-            className="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1 transition-colors shrink-0"
+            className="vx-link"
           >
             <span>Ver catálogo completo ({PUBLIC_TOOL_REGISTRY.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />

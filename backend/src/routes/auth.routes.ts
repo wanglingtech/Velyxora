@@ -83,7 +83,7 @@ router.post('/login', authLimit, requireJsonAndTrustedOrigin, async (req, res) =
 });
 
 router.get('/me', requireAuth, async (req, res) => {
-  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.auth!.userId }, select: { id: true, email: true, displayName: true, role: true, status: true } });
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.auth!.userId }, select: { id: true, email: true, displayName: true, avatarUrl: true, role: true, status: true } });
   const session = await authService.resolve(req.cookies?.[SESSION_COOKIE]);
   const csrf = await authService.getOrCreateCsrf(req.auth!.sessionId, session?.csrfToken);
   res.json({ success: true, data: { authenticated: true, user, csrf } });

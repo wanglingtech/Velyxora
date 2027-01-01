@@ -5,6 +5,7 @@ const defaults: UserSettings = {
   version: 2, language: "es", theme: "dark", imageQuality: 90,
   audioBitrate: "192k", videoQuality: "original", preferLocalProcessing: true,
   reducedMotion: false, saveHistory: true, confirmBeforeClearHistory: true,
+  trackActivity: true, showAvatar: true, skipIntro: false,
 };
 
 const validate = (value: unknown): UserSettings => {
@@ -12,6 +13,9 @@ const validate = (value: unknown): UserSettings => {
   const candidate = value as Partial<UserSettings>;
   return {
     ...defaults,
+    trackActivity: candidate.trackActivity !== false,
+    showAvatar: candidate.showAvatar !== false,
+    skipIntro: candidate.skipIntro === true,
     language: candidate.language === "en" ? "en" : "es",
     theme: ["dark", "light", "system"].includes(String(candidate.theme)) ? candidate.theme! : defaults.theme,
     imageQuality: typeof candidate.imageQuality === "number" && candidate.imageQuality >= 50 && candidate.imageQuality <= 100 ? candidate.imageQuality : defaults.imageQuality,

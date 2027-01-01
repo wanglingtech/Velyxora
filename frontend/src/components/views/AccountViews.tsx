@@ -279,7 +279,7 @@ export function AccountView({ onBack }: { onBack: () => void }) {
   }, []);
   return (
     <section className={`${shell} max-w-5xl`}>
-      <button onClick={onBack} className="mb-5 min-h-11 text-sm text-slate-400">
+      <button onClick={onBack} className="vx-link mb-5">
         ← Regresar
       </button>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -540,7 +540,7 @@ export function AdminView({ onBack }: { onBack: () => void }) {
   return (
     <section className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-white/10 bg-[#0d1018] shadow-2xl">
       <header className="border-b border-white/10 bg-gradient-to-r from-indigo-500/10 to-cyan-500/5 p-5 sm:p-8">
-        <button onClick={onBack} className="min-h-11 text-sm text-slate-400">
+        <button onClick={onBack} className="vx-link">
           ← Volver a mi cuenta
         </button>
         <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

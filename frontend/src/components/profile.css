@@ -1,0 +1,149 @@
+.vx-link,
+.vx-home-actions,
+.vx-person,
+.vx-profile > div:not(.vx-calendar, .vx-day) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.vx-home-actions {
+  justify-content: space-between;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+.vx-notices {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 14px;
+}
+.vx-notices:has([aria-expanded='true']),
+.vx-notices:has([role='status']) {
+  flex: 1 1 100%;
+}
+.vx-link {
+  display: inline-flex;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--primary) 16%, var(--surface)),
+    var(--surface)
+  );
+  border: 1px solid color-mix(in srgb, var(--primary) 38%, var(--border-subtle));
+  border-radius: var(--theme-radius);
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 5px 16px #0002;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
+  cursor: pointer;
+}
+.vx-link:hover,
+.vx-link[aria-expanded='true'] {
+  border-color: var(--accent-glow);
+  transform: translateY(-1px);
+}
+.vx-link:focus-visible,
+.vx-calendar button:focus-visible {
+  outline: 2px solid var(--accent-glow);
+  outline-offset: 2px;
+}
+.vx-profile {
+  max-width: 64rem;
+  min-width: 0;
+  margin: 0 auto 24px;
+  padding: clamp(14px, 3vw, 32px);
+  background:
+    radial-gradient(ellipse at top right, var(--primary-glow), transparent 60%), var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+}
+.vx-profile h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.vx-profile h3 {
+  margin: 24px 0 8px;
+  font-weight: 600;
+}
+.vx-profile p,
+.vx-profile small {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.vx-person > div {
+  flex: 1;
+  min-width: 130px;
+}
+.vx-person img,
+.vx-person b {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--surface-elevated);
+  border: 2px solid var(--accent-glow);
+}
+.vx-calendar {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-columns: 14px;
+  grid-auto-flow: column;
+  gap: 3px;
+  padding: 5px;
+  overflow-x: auto;
+  margin: 12px 0;
+  scrollbar-width: thin;
+}
+.vx-calendar button {
+  background: var(--surface-elevated);
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+}
+.vx-calendar [data-level='1'] {
+  background: color-mix(in srgb, var(--accent-glow) 25%, var(--surface));
+}
+.vx-calendar [data-level='2'] {
+  background: color-mix(in srgb, var(--accent-glow) 50%, var(--surface));
+}
+.vx-calendar [data-level='3'] {
+  background: color-mix(in srgb, var(--accent-glow) 75%, var(--surface));
+}
+.vx-calendar [data-level='4'] {
+  background: var(--accent-glow);
+}
+.vx-calendar button:hover,
+.vx-calendar [aria-pressed='true'] {
+  outline: 2px solid var(--text-primary);
+}
+.vx-day {
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 14px;
+  background: var(--bg-secondary);
+  font-size: 14px;
+}
+.vx-profile > button {
+  margin-top: 24px;
+}
+@media (max-width: 540px) {
+  .vx-home-actions > .vx-link,
+  .vx-notices,
+  .vx-notices .vx-link {
+    flex: 1 1 100%;
+  }
+  .vx-calendar {
+    grid-template-rows: repeat(7, 23px);
+    grid-auto-columns: 23px;
+  }
+}

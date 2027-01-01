@@ -3,6 +3,7 @@ import { BrandLogo } from '../components/logo/BrandLogo';
 import { useTheme } from '../theme/themeContextValue';
 import { THEMES, type ThemeId } from '../services/themeService';
 import { Palette } from 'lucide-react';
+import { settingsService } from '../services/settingsService';
 import { ArrowRight, ArrowUpRight, Search, X } from 'lucide-react';
 import {
   PUBLIC_TOOL_REGISTRY as tools,
@@ -293,22 +294,38 @@ function Journey() {
           <small>
             ACTO 0{step + 1} / {steps[step][2]}
           </small>
-          <svg viewBox="0 0 500 245" aria-hidden="true">
+          <svg viewBox="0 0 500 245" aria-hidden="true" key={step}>
             {Array.from({ length: 19 }, (_, i) => (
               <path
                 key={i}
                 d={`M0 ${40 + i * 9} C 135 ${-120 + 20 * i}, 300 ${380 - 15 * i}, 500 ${40 + i * 9}`}
                 fill="none"
                 stroke={i % 5 ? 'var(--mint)' : 'var(--signal)'}
-                opacity={0.2 + i / 32}
+                opacity={0.08 + i / 85}
                 strokeDasharray="2 6"
                 strokeWidth={i === step * 5 ? 5 : 1.6}
               />
             ))}
+            {Array.from({ length: 8 }, (_, i) => (
+              <g
+                key={`packet-${i}`}
+                className="vx-packet"
+                style={{
+                  animationDelay: `-${i * 0.58}s`,
+                  animationDuration: `${3.6 + step * 0.35}s`,
+                  color: i % 3 ? 'var(--mint)' : 'var(--signal)',
+                  offsetPath: `path("M -20 122 C 125 ${i % 2 ? -40 - step * 15 : 285 + step * 15},375 ${i % 2 ? 285 : -40},520 122")`,
+                }}
+              >
+                <circle r="15" fill="currentColor" opacity=".13" />
+                <circle r="10" stroke="currentColor" fill="none" opacity=".6" />
+                <circle r="5" fill="currentColor" />
+              </g>
+            ))}
           </svg>
           <div className="vx-row">
             {['Entrada', 'Motor', 'Red', 'Salida'].map((t, i) => (
-              <a key={t} aria-current={i === step} href={`#flow-${i}`}>
+              <a key={t} aria-current={i === step} href={`#flow-${i}`} onClick={() => change(i)}>
                 {t}
               </a>
             ))}
@@ -363,7 +380,9 @@ function Engines() {
 
 export default function Presentation() {
   const [checks] = useState(probe);
-  const [boot, setBoot] = useState(() => !location.hash && !reduced());
+  const [boot, setBoot] = useState(
+    () => !location.hash && !reduced() && !settingsService.getSettings().skipIntro,
+  );
   const { theme, setTheme } = useTheme();
   const [log, setLog] = useState<string[]>([]);
   const lines = [
@@ -584,8 +603,18 @@ export default function Presentation() {
           <div className="vx-ticker" aria-hidden="true">
             {[1, 2].map((i) => (
               <span key={i}>
-                IMÁGENES Y SVG ✦ FFMPEG / FFPROBE ✦ LIBREOFFICE → PDF ✦ WEB STUDIO ✦ WEBRTC / USB ✦ SHA /
-                JWT / QR ✦{' '}
+                {[
+                  'IMÁGENES Y SVG',
+                  'FFMPEG / FFPROBE',
+                  'LIBREOFFICE → PDF',
+                  'WEB STUDIO',
+                  'WEBRTC / USB',
+                  'SHA / JWT / QR',
+                  'STICKERS',
+                  'AUDIO Y VÍDEO',
+                ].map((label) => (
+                  <b key={label}>{label}</b>
+                ))}
               </span>
             ))}
           </div>

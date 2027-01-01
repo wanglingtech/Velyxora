@@ -23,6 +23,8 @@ import { ToastContainer } from './components/common/ToastContainer';
 import { toast } from './components/common/toast';
 import { GlobalDropOverlay } from './components/common/GlobalDropOverlay';
 import { favoritesService } from './services/favoritesService';
+import { Profile } from './components/Profile';
+import { trackTool } from './services/profileActivity';
 import { detectFile } from './services/detectionService';
 import { ToolDefinition, DetectedFileInfo } from './types';
 import { getToolById } from './registry/tools';
@@ -74,8 +76,13 @@ export default function App() {
   const [progress, setProgress] = useState(12);
 
   useEffect(() => {
-    setFavorites(favoritesService.getFavorites());
-  }, []);
+    setFavorites(favoritesService.getFavorites(currentUser?.id));
+  }, [currentUser?.id]);
+  const profileId = currentUser?.id;
+  const trackedTool = bootstrapReady && activeView === 'tool' ? activeTool?.id : undefined;
+  useEffect(() => {
+    if (profileId && trackedTool) return trackTool(profileId, trackedTool);
+  }, [profileId, trackedTool]);
   useEffect(() => {
     const started = Date.now();
     const interval = window.setInterval(() => setProgress((value) => Math.min(authLoading ? 82 : 96, value + Math.ceil(Math.random() * 8))), 120);
@@ -122,9 +129,9 @@ export default function App() {
 
   const handleToggleFavorite = (toolId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    favoritesService.toggleFavorite(toolId);
-    setFavorites(favoritesService.getFavorites());
-    const isFav = favoritesService.isFavorite(toolId);
+    const next=favoritesService.toggleFavorite(toolId,currentUser?.id);
+    setFavorites(next);
+    const isFav = next.includes(toolId);
     toast.info(isFav ? 'Añadido a favoritos' : 'Eliminado de favoritos');
   };
 
@@ -289,7 +296,7 @@ export default function App() {
 
         {/* Workspace Container */}
         <main className={`relative z-10 flex-1 min-w-0 ${cvOpen?'min-h-0':'p-4 sm:p-6 lg:p-8'}`}>
-          {activeView === 'home' && <><a href="/" className="mb-2 inline-flex min-h-11 items-center text-sm text-emerald-300 hover:underline">← Volver a la presentación</a><Updates /></>}
+          {activeView === 'home' && <div className="vx-home-actions"><a href="/" className="vx-link">← Volver a la presentación</a><Updates /></div>}
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
@@ -362,7 +369,7 @@ export default function App() {
           {activeView === 'settings' && <SettingsView onBack={() => handleNavigate('home')} />}
 
           {activeView === 'auth' && <AuthView initialMode={authMode} onAuthenticated={completeAuth} onBack={() => handleNavigate('home')} />}
-          {activeView === 'account' && <ProtectedRoute fallback={authFallback}><AccountView onBack={() => handleNavigate('home')} /></ProtectedRoute>}
+          {activeView === 'account' && <ProtectedRoute fallback={authFallback}>{currentUser && <Profile key={currentUser.id} user={currentUser} favorites={favorites}/>}<AccountView key={currentUser?.id} onBack={() => handleNavigate('home')} /></ProtectedRoute>}
           {activeView === 'admin' && <AdminRoute fallback={<section className="mx-auto max-w-xl rounded-2xl border border-red-500/20 bg-[#101218] p-8"><h1 className="text-xl font-bold">Acceso denegado</h1><p className="mt-2 text-slate-400">Esta sección requiere una sesión administrativa.</p><button onClick={() => handleNavigate('home')} className="mt-5 min-h-11 text-indigo-400">Regresar</button></section>}><AdminView onBack={() => handleNavigate('account')} /></AdminRoute>}
           {activeView === 'complaints' && <FeedbackView kind="complaint" onBack={() => handleNavigate('home')} />}
           {activeView === 'suggestions' && <FeedbackView kind="suggestion" onBack={() => handleNavigate('home')} />}

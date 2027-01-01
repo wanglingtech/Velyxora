@@ -13,6 +13,24 @@ const storage = new MemoryStorage();
 Object.defineProperty(globalThis, "localStorage", { value: storage, configurable: true });
 const { settingsService } = await import("../src/services/settingsService");
 const { historyService } = await import("../src/services/historyService");
+const {favoritesService}=await import('../src/services/favoritesService');
+const {dayKey,readDays,clearDays}=await import('../src/services/profileActivity');
+
+test('perfiles separan favoritos, actividad, borrado e invitado',()=>{
+  storage.clear();
+  favoritesService.toggleFavorite('png-to-webp','uno');
+  assert.deepEqual(favoritesService.getFavorites('uno'),['png-to-webp']);
+  assert.deepEqual(favoritesService.getFavorites('dos'),[]);
+  assert.deepEqual(favoritesService.getFavorites(),[]);
+  const today=dayKey(new Date());
+  const day={last:Date.now(),ms:12000,opens:{'png-to-webp':1}};
+  storage.setItem('velyxora.activity.1:uno',JSON.stringify({[today]:day,'2000-12-01':day}));
+  assert.deepEqual(readDays('uno'),{[today]:day});
+  assert.deepEqual(readDays('dos'),{});
+  clearDays('uno');
+  assert.deepEqual(readDays('uno'),{});
+  assert.equal(favoritesService.isFavorite('png-to-webp','uno'),true);
+});
 
 test("settings usa defaults, persiste, recarga y restablece", () => {
   storage.clear();

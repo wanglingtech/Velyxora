@@ -44,6 +44,16 @@ async function request(url: string, options: RequestInit) {
   return response.json();
 }
 
+export function providerAvatar(provider: Provider, value: unknown) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    const allowed = provider === 'github' ? url.hostname === 'avatars.githubusercontent.com'
+      : /^lh\d+\.googleusercontent\.com$/.test(url.hostname);
+    return allowed && url.protocol === 'https:' && !url.username && !url.password && !url.port ? url.href : null;
+  } catch { return null; }
+}
+
 export function verifiedIdentity(provider: Provider, profile: Record<string,unknown>, emails: unknown) {
   const google = provider === 'google';
   const subject = google ? profile.sub : Number.isSafeInteger(profile.id) && String(profile.id);
@@ -119,6 +129,8 @@ export async function socialLogin(req: Request, res: Response,
     ]);
     const identity = verifiedIdentity(provider, profile, emails);
     const id = await resolveUser(provider, identity.subject, identity.email);
+    const avatarUrl = providerAvatar(provider, provider === 'google' ? profile.picture : profile.avatar_url);
+    await prisma.user.update({ where: { id }, data: { avatarUrl } });
     setCookies(res, await authService.createSession(id));
     res.redirect(`${app}/toolkit`);
   } catch {
