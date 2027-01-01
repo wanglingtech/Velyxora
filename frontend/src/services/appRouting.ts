@@ -2,7 +2,8 @@ import { getToolById } from '../registry/tools';
 
 export type AppRoute = { view: string; param?: string; authMode?: 'login' | 'register' };
 const PATH_TO_VIEW: Record<string, AppRoute> = {
-  '/': { view: 'home' },
+  '/toolkit': { view: 'home' },
+  '/': { view: 'presentation' },
   '/login': { view: 'auth', authMode: 'login' },
   '/register': { view: 'auth', authMode: 'register' },
   '/account': { view: 'account' },

@@ -140,7 +140,7 @@ export function resolveToolBackTarget(origin: ToolOrigin | null | undefined): To
   }
 
   if (current.view === 'home' || current.kind === 'home') {
-    return { view: 'home', path: '/', label: 'Volver al inicio' };
+    return { view: 'home', path: pathForView('home'), label: 'Volver al inicio' };
   }
 
   const path = pathForView(current.view);
@@ -148,5 +148,5 @@ export function resolveToolBackTarget(origin: ToolOrigin | null | undefined): To
     return { view: current.view, path, label: 'Volver' };
   }
 
-  return { view: 'home', path: '/', label: 'Volver al inicio' };
+  return { view: 'home', path: pathForView('home'), label: 'Volver al inicio' };
 }

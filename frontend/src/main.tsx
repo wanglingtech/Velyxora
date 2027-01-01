@@ -1,6 +1,7 @@
 import {StrictMode, Suspense, lazy} from 'react';
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
+const App = lazy(()=>import('./App.tsx'));
+const Presentation = lazy(()=>import('./presentation/Presentation'));
 import './index.css';
 import { AuthProvider } from './auth/AuthContext';
 import { ThemeProvider } from './theme/ThemeContext';
@@ -17,6 +18,8 @@ const UmlStudio=lazy(()=>import('./components/tools/subtools/UmlStudio'));
 createRoot(document.getElementById('root')!).render(uml ?
   <Suspense fallback="Cargando UML…"><UmlStudio standalone/></Suspense> :
   <StrictMode>
-    <ThemeProvider><AuthProvider><App /></AuthProvider></ThemeProvider>
+    <Suspense fallback={<div style={{minHeight:'100dvh',background:'#030705',color:'#2ee6a6',display:'grid',placeItems:'center'}}>velyxora</div>}>
+      {location.pathname==='/' ? <Presentation/> : <ThemeProvider><AuthProvider><App /></AuthProvider></ThemeProvider>}
+    </Suspense>
   </StrictMode>,
 );

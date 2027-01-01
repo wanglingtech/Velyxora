@@ -32,7 +32,7 @@ test('Favoritos, historial e Inicio conservan su propio destino', () => {
   });
   assert.deepEqual(resolveToolBackTarget(createToolOrigin('home')), {
     view: 'home',
-    path: '/',
+    path: '/toolkit',
     label: 'Volver al inicio',
   });
 });
@@ -94,7 +94,7 @@ test('normalizeToolOrigin acepta estados válidos y descarta basura', () => {
 test('otras vistas internas vuelven a sí mismas y lo desconocido a Inicio', () => {
   assert.equal(resolveToolBackTarget(createToolOrigin('settings')).path, '/settings');
   assert.equal(resolveToolBackTarget(createToolOrigin('support')).path, '/support');
-  assert.equal(resolveToolBackTarget(null).path, '/');
+  assert.equal(resolveToolBackTarget(null).path, '/toolkit');
 });
 
 test('la app guarda el origen en el historial y lo muestra en Regresar', async () => {
