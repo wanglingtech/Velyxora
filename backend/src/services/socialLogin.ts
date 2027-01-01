@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response } from 'express';
 import { ENV } from '../config/env';
 import { prisma } from '../db/prisma';
+import { hashPassword } from '../security/password';
 import { authService, identityHash, normalizeEmail } from './authService';
 
 const providers = {
@@ -49,7 +50,11 @@ export function verifiedIdentity(provider: Provider, profile: Record<string,unkn
   const address = google ? profile.email_verified === true && profile.email
     : Array.isArray(emails) && emails.find(row => row?.primary === true && row.verified === true)?.email;
   if (typeof subject !== 'string' || !subject || typeof address !== 'string'
-      || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new Error('Unverified identity');
+      || address.length > 254 || /\s/.test(address)) throw new Error('Unverified identity');
+  const [local, domain, ...extra] = address.split('@');
+  if (!local || !domain || extra.length || !domain.includes('.') || domain.split('.').some(part => !part)) {
+    throw new Error('Invalid address');
+  }
   return { subject, email: normalizeEmail(address) };
 }
 
@@ -67,8 +72,10 @@ async function resolveUser(provider: Provider, subject: string, email: string) {
     if (existing.role !== 'USER' || existing[field] !== subject) throw new Error();
     return existing.id;
   }
+  // Password login stays inaccessible; the random credential is never retained.
+  const passwordHash = await hashPassword(randomBytes(48).toString('base64url'));
   const created = await prisma.user.create({ data: {
-    email, [field]: subject, role: 'USER', passwordHash: 'oauth-only', displayName: email.split('@')[0].slice(0,80),
+    email, [field]: subject, role: 'USER', passwordHash, displayName: email.split('@')[0].slice(0,80),
   } });
   return created.id;
 }
