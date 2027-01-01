@@ -11,6 +11,8 @@ test('rutas SPA directas resuelven vistas y short links', () => {
   assert.deepEqual(routeFromPath('/s/s1p1UNU'), { view: 'short-link', param: 's1p1UNU' });
   assert.deepEqual(routeFromPath('/missing-page'), { view: 'not-found' });
   assert.equal(pathForView('tool', 'url-shortener'), '/tools/url-shortener');
+  assert.equal(routeFromPath('/').view, 'presentation');
+  assert.equal(pathForView('home'), '/toolkit');
 });
 
 test('Vercel sirve archivos existentes antes del fallback SPA', async () => {

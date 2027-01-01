@@ -559,7 +559,7 @@ test('OAuth valida state, crea USER, restaura cookie y rechaza otro sujeto con e
   try {
     assert.equal((await callback(true)).headers.location, `${app}/login?oauth=failed`);
     assert.equal(network.mock.callCount(), 0);
-    assert.equal((await callback()).headers.location, `${app}/`);
+    assert.equal((await callback()).headers.location, `${app}/toolkit`);
     const me = await agent.get('/api/auth/me').expect(200);
     assert.equal(me.body.data.user.role, 'USER');
     assert.equal(me.body.data.user.email, email);

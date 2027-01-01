@@ -120,7 +120,7 @@ export async function socialLogin(req: Request, res: Response,
     const identity = verifiedIdentity(provider, profile, emails);
     const id = await resolveUser(provider, identity.subject, identity.email);
     setCookies(res, await authService.createSession(id));
-    res.redirect(`${app}/`);
+    res.redirect(`${app}/toolkit`);
   } catch {
     res.redirect(`${app}/login?oauth=failed`);
   }

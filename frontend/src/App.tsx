@@ -223,6 +223,7 @@ export default function App() {
   };
 
   const navigateInternal = (path: string) => {
+    if (path === '/') { window.location.assign('/'); return; }
     applyRoute(path);
     if (window.location.pathname !== path) window.history.pushState({}, '', path);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -288,7 +289,7 @@ export default function App() {
 
         {/* Workspace Container */}
         <main className={`relative z-10 flex-1 min-w-0 ${cvOpen?'min-h-0':'p-4 sm:p-6 lg:p-8'}`}>
-          {activeView === 'home' && <Updates />}
+          {activeView === 'home' && <><a href="/" className="mb-2 inline-flex min-h-11 items-center text-sm text-emerald-300 hover:underline">← Volver a la presentación</a><Updates /></>}
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
