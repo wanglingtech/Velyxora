@@ -513,6 +513,31 @@ test('los archivos backend legacy retirados ya no existen', async () => {
 import { verifiedIdentity } from '../src/services/socialLogin';
 import { ENV } from '../src/config/env';
 
+test('novedades: protege escritura, publica, retira y registra ambas operaciones', async () => {
+  const app = createBackendApp();
+  const title = randomUUID();
+  const admin = await prisma.user.create({data:{email:`${title}@example.invalid`,passwordHash:randomUUID(),role:'ADMIN'}});
+  const session = await authService.createSession(admin.id);
+  const cookie = `${SESSION_COOKIE}=${session.token}`;
+  const path = '/api/admin/updates';
+  try {
+    await request(app).post(path).send({title}).expect(401);
+    await request(app).post(path).set('Cookie',cookie).send({title}).expect(403);
+    const publish = (message:string) => request(app).post(path).set('Cookie',cookie).set('X-CSRF-Token',session.csrf).send({title,message});
+    await publish('<script>').expect(400);
+    const {body:{data:{id}}} = await publish('Actualización de prueba').expect(201);
+    const visible = async () => (await request(app).get('/api/status/updates').expect(200)).body.data.some((x:{id:string})=>x.id===id);
+    assert.equal(await visible(),true);
+    await request(app).patch(`${path}/${id}`).set('Cookie',cookie).set('X-CSRF-Token',session.csrf).send({}).expect(200);
+    assert.equal(await visible(),false);
+    assert.equal(await prisma.adminAuditLog.count({where:{adminId:admin.id}}),2);
+  } finally {
+    await prisma.productNotice.deleteMany({where:{title}});
+    await prisma.adminAuditLog.deleteMany({where:{adminId:admin.id}});
+    await prisma.user.delete({where:{id:admin.id}});
+  }
+});
+
 test('OAuth valida state, crea USER, restaura cookie y rechaza otro sujeto con el mismo correo', async (t) => {
   const email = `oauth-${randomUUID()}@example.invalid`;
   const app = ENV.CORS_ORIGINS[0];

@@ -180,4 +180,29 @@ router.patch('/short-links/reports/:id', async (req, res) => {
 });
 router.get('/service-status', getAdminServiceStatus);
 router.put('/service-status', updateServiceStatus);
+router.post('/updates', async (req, res) => {
+  const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+  const message = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+  if (!title || !message || title.length > 90 || message.length > 800 || hasMarkup(title + message)) {
+    res.status(400).json({success:false, error:{code:'VALIDATION_ERROR', message:'Escribe título y mensaje sin etiquetas.'}});
+    return;
+  }
+  const data = await prisma.$transaction(async tx => {
+    const item = await tx.productNotice.create({data:{title,message}});
+    await tx.adminAuditLog.create({data:{adminId:req.auth!.userId,action:'UPDATE_PUBLISHED',reason:title,metadata:{id:item.id}}});
+    return item;
+  });
+  res.status(201).json({success:true,data});
+});
+router.patch('/updates/:id', async (req, res) => {
+  const id = req.params.id;
+  if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id)) { res.sendStatus(400); return; }
+  const changed = await prisma.$transaction(async tx => {
+    const result = await tx.productNotice.updateMany({where:{id,withdrawnAt:null},data:{withdrawnAt:new Date()}});
+    if (result.count) await tx.adminAuditLog.create({data:{adminId:req.auth!.userId,action:'UPDATE_WITHDRAWN',reason:'Retirada del inicio',metadata:{id}}});
+    return result.count;
+  });
+  if (!changed) { res.status(404).json({success:false,error:{message:'Aviso no disponible.'}}); return; }
+  res.json({success:true,data:{id}});
+});
 export default router;

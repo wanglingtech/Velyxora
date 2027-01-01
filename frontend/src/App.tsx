@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Header } from './components/layout/Header';
+import { Updates } from './components/Updates';
 import { Sidebar } from './components/layout/Sidebar';
 import { MobileNav } from './components/layout/MobileNav';
 import { Footer } from './components/layout/Footer';
@@ -287,6 +288,7 @@ export default function App() {
 
         {/* Workspace Container */}
         <main className={`relative z-10 flex-1 min-w-0 ${cvOpen?'min-h-0':'p-4 sm:p-6 lg:p-8'}`}>
+          {activeView === 'home' && <Updates />}
           {activeView === 'home' && (
             <HomeView
               onSelectTool={handleSelectTool}
