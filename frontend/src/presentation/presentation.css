@@ -671,10 +671,22 @@ html:has(.vx-boot) {
   display: block;
 }
 .vx-boot progress {
+  appearance: none;
+  border: 0;
+  background: var(--surface-elevated);
   width: 100%;
   height: 5px;
   accent-color: var(--mint);
   margin-bottom: 12px;
+}
+.vx-boot progress::-webkit-progress-bar {
+  background: var(--surface-elevated);
+}
+.vx-boot progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--mint), var(--signal));
+}
+.vx-boot progress::-moz-progress-bar {
+  background: linear-gradient(90deg, var(--mint), var(--signal));
 }
 .vx-curtain {
   display: flex;
